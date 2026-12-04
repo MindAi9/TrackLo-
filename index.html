@@ -1498,7 +1498,8 @@
   const { data: profiles, error } = await supabaseClient
     .from('profiles')
     .select('*')
-    .eq('uid', user.id)
+    .eq('id', user.id)
+
     .limit(1);
 
   if (error) {
