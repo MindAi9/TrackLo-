@@ -1494,25 +1494,34 @@
     // ==========================================
     // SINGLE LOGIN & ROLE ROUTING
     // ==========================================
-    async function routeAuthenticatedUser(user) {
-      const { data: profile, error } = await supabaseClient
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single();
+  async function routeAuthenticatedUser(user) {
+  const { data: profiles, error } = await supabaseClient
+    .from('profiles')
+    .select('*')
+    .eq('uid', user.id)
+    .limit(1);
 
-      if (error || !profile) {
-        showToast('Profile not found. Contact Admin.', true);
-        await supabaseClient.auth.signOut();
-        return;
-      }
+  if (error) {
+    showToast('DB Error: ' + error.message, true);
+    await supabaseClient.auth.signOut();
+    return;
+  }
 
-      if (profile.role === 'admin') {
-        await initAdminDashboard(profile);
-      } else {
-        await initCreatorDashboard(profile);
-      }
-    }
+  const profile = profiles && profiles[0];
+  if (!profile) {
+    showToast('Profile not found. Contact Admin.', true);
+    await supabaseClient.auth.signOut();
+    return;
+  }
+
+  if (profile.role === 'admin') {
+    await initAdminDashboard(profile);
+  } else {
+    await initCreatorDashboard(profile);
+  }
+}
+
+    
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
