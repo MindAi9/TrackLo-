@@ -144,6 +144,13 @@
       border-color: rgba(236, 72, 153, 0.45);
     }
 
+    .btn-subtle.active-filter {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(236, 72, 153, 0.32));
+      border-color: #ec4899;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
     .btn-sm {
       padding: 7px 13px;
       font-size: 0.78rem;
@@ -275,6 +282,78 @@
 
     .hamburger-btn:hover {
       background: rgba(139, 92, 246, 0.28);
+    }
+
+    /* Centered Blur Modal for Balance Adjust & Offer Approval */
+    .blur-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 20, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .blur-modal-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 24px 22px;
+      border-radius: 22px;
+      background: rgba(25, 18, 54, 0.96);
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      box-shadow: 0 22px 54px rgba(6, 3, 18, 0.85);
+    }
+
+    .sign-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sign-box-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      background: rgba(15, 11, 34, 0.72);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .sign-box-btn.active-plus {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #a7f3d0;
+    }
+
+    .sign-box-btn.active-minus {
+      background: rgba(251, 113, 133, 0.22);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+    }
+
+    .signed-amount-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 14px;
+      padding: 0 12px;
+    }
+
+    .signed-prefix {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-right: 8px;
+      min-width: 16px;
+      text-align: center;
     }
 
     /* Login Section */
@@ -411,9 +490,9 @@
 
     .admin-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 20px;
-      margin-bottom: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
     }
 
     .panel-card {
@@ -507,62 +586,102 @@
       border-top: 1px solid rgba(167, 139, 250, 0.14);
     }
 
-    .inline-box {
+    /* Eye Drawer / Panel Inside Offer */
+    .eye-panel-box {
       width: 100%;
-      margin-top: 8px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(25, 18, 56, 0.85);
-      border: 1px solid rgba(167, 139, 250, 0.24);
+      margin-top: 6px;
+      padding: 15px;
+      border-radius: 16px;
+      background: rgba(22, 16, 50, 0.9);
+      border: 1px solid rgba(192, 132, 252, 0.28);
     }
 
-    .creator-check-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 10px;
-      margin: 12px 0;
-    }
-
-    .check-pill {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(15, 11, 34, 0.7);
-      border: 1px solid rgba(167, 139, 250, 0.2);
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .check-pill input[type="checkbox"] {
-      accent-color: #ec4899;
-      width: 15px;
-      height: 15px;
-    }
-
-    /* Filter Toolbar + High Z-Index Date Menu */
-    .filter-toolbar {
-      padding: 16px 20px;
-      margin-bottom: 22px;
+    .eye-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
-      position: relative;
-      z-index: 500;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .filter-left {
-      min-width: 220px;
-      flex: 1;
-      max-width: 340px;
+    .eye-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .eye-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(14, 10, 32, 0.75);
+      border: 1px solid rgba(167, 139, 250, 0.16);
+      margin-bottom: 8px;
+    }
+
+    .eye-user-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .eye-user-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .eye-user-email {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .eye-user-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-approved-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+
+    .status-pending-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      color: var(--text-secondary);
+    }
+
+    /* Date Filter Row with High Z-Index */
+    .date-filter-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 600;
     }
 
     .date-dropdown-wrap {
       position: relative;
-      z-index: 600;
+      z-index: 650;
     }
 
     .date-menu {
@@ -652,6 +771,16 @@
       flex-wrap: wrap;
       gap: 10px;
     }
+
+    .plus-tag {
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .minus-tag {
+      color: #fda4af;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -673,6 +802,68 @@
     </div>
     <div id="drawerNavLinks" style="display:flex; flex-direction:column; gap:6px;"></div>
   </aside>
+
+  <!-- Blur Background Modal for Plus / Minus Payout -->
+  <div id="balanceAdjustModal" class="blur-modal-backdrop hidden">
+    <div class="blur-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="panel-title" style="margin:0;">Adjust User Balance</h3>
+        <button type="button" class="btn-subtle btn-sm" onclick="closeBalanceModal()">✕</button>
+      </div>
+      <p id="modalTargetUserLabel" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">User: —</p>
+
+      <div class="sign-toggle-row">
+        <button type="button" id="signBoxPlus" class="sign-box-btn active-plus" onclick="setAdjustSign(1)">+ Plus (Add)</button>
+        <button type="button" id="signBoxMinus" class="sign-box-btn" onclick="setAdjustSign(-1)">- Minus (Deduct)</button>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label for="modalAdjustAmount">Amount (₹)</label>
+        <div class="signed-amount-wrap">
+          <span id="modalSignPrefix" class="signed-prefix plus-tag">+</span>
+          <input type="number" step="0.01" min="0.01" id="modalAdjustAmount" class="input-field" style="border:none; background:transparent; padding-left:4px;" placeholder="e.g. 20" />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" onclick="closeBalanceModal()">Cancel</button>
+        <button type="button" class="btn-gradient" onclick="applyModalBalanceAdjust()">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blur Background Modal for Offer Approval (Payout & Cap) -->
+  <div id="offerApproveModal" class="blur-modal-backdrop hidden">
+    <div class="blur-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="panel-title" style="margin:0;">Approve Offer Settings</h3>
+        <button type="button" class="btn-subtle btn-sm" onclick="closeOfferApproveModal()">✕</button>
+      </div>
+      <p id="approveModalMeta" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">—</p>
+
+      <div class="form-group">
+        <label for="approveModalPayout">Payout (₹)</label>
+        <input type="number" step="0.01" min="0" id="approveModalPayout" class="input-field" placeholder="e.g. 15.00" />
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-primary);">
+          <input type="checkbox" id="approveUnlimitedCapChk" checked onchange="toggleCapInputState()" style="accent-color:#ec4899; width:16px; height:16px;" />
+          <span>Unlimited Cap</span>
+        </label>
+      </div>
+
+      <div id="approveCapValueGroup" class="form-group hidden" style="margin-bottom:16px;">
+        <label for="approveModalCapValue">Conversion Cap Limit</label>
+        <input type="number" min="1" step="1" id="approveModalCapValue" class="input-field" placeholder="e.g. 100 conversions" />
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" onclick="closeOfferApproveModal()">Cancel</button>
+        <button type="button" id="confirmOfferApproveBtn" class="btn-gradient" onclick="confirmOfferApproval()">Confirm Approve</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Tracking Redirect Overlay -->
   <div id="redirectOverlay" class="login-wrapper hidden">
@@ -706,31 +897,24 @@
     </div>
   </section>
 
-  <!-- 2. ADMIN / PUBLISHER DASHBOARD -->
+  <!-- 2. PUBLISHER / OWNER DASHBOARD -->
   <section id="adminDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
       <div class="topbar-left-group">
         <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
         <div class="topbar-left">
-          <h2 id="staffPanelTitle">Admin Control Center</h2>
+          <h2 id="staffPanelTitle">Dashboard</h2>
           <div class="topbar-meta">
-            <span class="pill-tag" id="adminEmailTag">admin@network</span>
-            <span class="pill-tag" id="staffRoleBadge">Role: Admin</span>
+            <span class="pill-tag" id="adminEmailTag">user@network</span>
+            <span class="pill-tag" id="staffRoleBadge">Role: Publisher</span>
           </div>
         </div>
       </div>
       <button id="adminSignOutBtn" class="btn-subtle">Sign Out</button>
     </header>
 
-    <!-- Date Filter Bar (High Z-Index so never hidden behind forms) -->
-    <div class="glass-card filter-toolbar">
-      <div class="filter-left">
-        <label for="staffOfferSelect" style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px; font-weight:600; letter-spacing:0.5px;">FILTER BY OFFER</label>
-        <select id="staffOfferSelect" class="select-field">
-          <option value="all">All Offers</option>
-        </select>
-      </div>
-
+    <!-- Date Filter Only -->
+    <div class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="staffDateFilterBtn" class="btn-gradient">
           DATE: <span id="staffSelectedDateLabel">All Time</span> ▾
@@ -769,7 +953,7 @@
       <!-- Offer-Wise Payout Breakdown -->
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer-Wise Payout</h3>
-        <p class="panel-sub">See how much payout each offer is generating.</p>
+        <p class="panel-sub">See how much payment each offer is giving.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -816,16 +1000,20 @@
       </div>
     </div>
 
-    <!-- TAB: USERS (Admin & Publisher) -->
+    <!-- TAB: USERS -->
     <div id="staffTabUsers" class="staff-tab-pane hidden">
-      <div id="adminAddUserCard" class="glass-card panel-card">
+      <div id="ownerAddUserCard" class="glass-card panel-card">
         <h3 class="panel-title">Add User</h3>
-        <p class="panel-sub">Create a new partner account directly from the panel.</p>
+        <p class="panel-sub">Create a Publisher or Creator account with name.</p>
         <form id="addUserForm">
           <div class="admin-grid" style="margin-bottom: 0;">
             <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserName">Name</label>
+              <input type="text" id="newUserName" class="input-field" placeholder="Enter full name" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
               <label for="newUserEmail">Email</label>
-              <input type="email" id="newUserEmail" class="input-field" placeholder="creator@example.com" required />
+              <input type="email" id="newUserEmail" class="input-field" placeholder="user@example.com" required />
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="newUserPassword">Password</label>
@@ -836,7 +1024,6 @@
               <select id="newUserRole" class="select-field">
                 <option value="creator" selected>Creator</option>
                 <option value="publisher">Publisher</option>
-                <option value="admin">Admin</option>
               </select>
             </div>
           </div>
@@ -844,33 +1031,53 @@
         </form>
       </div>
 
-      <!-- User Balance Add / Subtract & Summary -->
+      <!-- User Balance Manage Table -->
       <div class="glass-card panel-card">
-        <h3 class="panel-title">Manage Users &amp; Payout Adjustment</h3>
-        <p class="panel-sub">Add or subtract payout adjustment for any creator.</p>
+        <h3 class="panel-title">Users Balance Management</h3>
+        <p class="panel-sub">Click Adjust to open Plus / Minus popup for any user.</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
+                <th>Name</th>
                 <th>Partner ID</th>
                 <th>Email</th>
-                <th>Clicks</th>
-                <th>Conversions</th>
                 <th>Net Payout</th>
-                <th>Add / Subtract (₹)</th>
+                <th>Balance Action</th>
               </tr>
             </thead>
             <tbody id="adminCreatorsTableBody">
-              <tr><td colspan="6" style="color: var(--text-muted);">Loading users...</td></tr>
+              <tr><td colspan="5" style="color: var(--text-muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Plus / Minus Management Details Log -->
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Plus / Minus Adjustment Details</h3>
+        <p class="panel-sub">Full details of every plus or minus balance adjustment done on users.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="balanceLogsTableBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">No adjustments yet.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TAB: OFFERS (Admin & Publisher) -->
+    <!-- TAB: OFFERS -->
     <div id="staffTabOffers" class="staff-tab-pane hidden">
-      <div id="adminAddOfferCard" class="glass-card panel-card">
+      <div class="glass-card panel-card">
         <h3 class="panel-title">Add New Offer</h3>
         <p class="panel-sub">Launch a CPI, CPR, or CPS campaign for your creators.</p>
         <form id="addOfferForm">
@@ -902,7 +1109,7 @@
 
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer Management</h3>
-        <p class="panel-sub">Approve offers for creators or update payout instantly.</p>
+        <p class="panel-sub">Tap the Eye icon on any offer to view users, select creators or publishers, and approve.</p>
         <div id="adminOffersContainer" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
         </div>
@@ -926,15 +1133,8 @@
       <button id="creatorSignOutBtn" class="btn-subtle">Sign Out</button>
     </header>
 
-    <!-- Date Filter Bar (High Z-Index so never hidden behind forms/cards) -->
-    <div class="glass-card filter-toolbar">
-      <div class="filter-left">
-        <label for="creatorOfferSelect" style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px; font-weight:600; letter-spacing:0.5px;">SELECT OFFER</label>
-        <select id="creatorOfferSelect" class="select-field">
-          <option value="all">All Approved Offers</option>
-        </select>
-      </div>
-
+    <!-- Date Filter Only -->
+    <div class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="dateFilterBtn" class="btn-gradient">
           DATE: <span id="selectedDateLabel">All Time</span> ▾
@@ -1036,10 +1236,6 @@
     // ==========================================
     // SIDE NAVIGATION DRAWER & ROLE MENUS
     // ==========================================
-    let activeUserRole = 'creator';
-    let activeStaffTab = 'dashboard';
-    let activeCreatorTab = 'dashboard';
-
     function openSideDrawer() {
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('sideDrawer').classList.add('open');
@@ -1051,7 +1247,6 @@
     }
 
     function buildDrawerMenu(role) {
-      activeUserRole = role;
       const navContainer = document.getElementById('drawerNavLinks');
       const roleSub = document.getElementById('drawerRoleSubtitle');
       navContainer.innerHTML = '';
@@ -1067,8 +1262,7 @@
           </button>
         `;
       } else {
-        const label = role === 'publisher' ? 'Publisher Menu' : 'Admin Menu';
-        roleSub.textContent = label;
+        roleSub.textContent = 'Publisher Menu';
         navContainer.innerHTML = `
           <button type="button" class="drawer-nav-btn active" data-stab="dashboard" onclick="switchStaffTab('dashboard')">
             <span>Dashboard</span><span>›</span>
@@ -1084,7 +1278,6 @@
     }
 
     function switchStaffTab(tabName) {
-      activeStaffTab = tabName;
       document.querySelectorAll('.staff-tab-pane').forEach((p) => p.classList.add('hidden'));
       const target = document.getElementById(
         tabName === 'users' ? 'staffTabUsers' : tabName === 'offers' ? 'staffTabOffers' : 'staffTabDashboard'
@@ -1098,7 +1291,6 @@
     }
 
     function switchCreatorTab(tabName) {
-      activeCreatorTab = tabName;
       document.querySelectorAll('.creator-tab-pane').forEach((p) => p.classList.add('hidden'));
       const target = document.getElementById(
         tabName === 'offers' ? 'creatorTabOffers' : 'creatorTabDashboard'
@@ -1198,52 +1390,141 @@
       }
     }
 
+    // Balance Adjustments & Management Log State
     const manualPayoutAdjustments = {};
+    const balanceAdjustmentLogs = [];
+    let modalTargetUser = null;
+    let modalSign = 1;
+
+    function openBalanceModal(userId, userLabel) {
+      modalTargetUser = { id: userId, label: userLabel };
+      document.getElementById('modalTargetUserLabel').textContent = `User: ${userLabel}`;
+      document.getElementById('modalAdjustAmount').value = '';
+      setAdjustSign(1);
+      document.getElementById('balanceAdjustModal').classList.remove('hidden');
+      document.getElementById('modalAdjustAmount').focus();
+    }
+
+    function closeBalanceModal() {
+      modalTargetUser = null;
+      document.getElementById('balanceAdjustModal').classList.add('hidden');
+    }
+
+    function setAdjustSign(sign) {
+      modalSign = sign;
+      const plusBtn = document.getElementById('signBoxPlus');
+      const minusBtn = document.getElementById('signBoxMinus');
+      const prefix = document.getElementById('modalSignPrefix');
+
+      if (sign === 1) {
+        plusBtn.classList.add('active-plus');
+        minusBtn.classList.remove('active-minus');
+        prefix.textContent = '+';
+        prefix.className = 'signed-prefix plus-tag';
+      } else {
+        minusBtn.classList.add('active-minus');
+        plusBtn.classList.remove('active-plus');
+        prefix.textContent = '-';
+        prefix.className = 'signed-prefix minus-tag';
+      }
+    }
+
+    async function applyModalBalanceAdjust() {
+      if (!modalTargetUser) return;
+      const rawAmt = parseFloat(document.getElementById('modalAdjustAmount').value || '0');
+      if (isNaN(rawAmt) || rawAmt <= 0) {
+        showToast('Enter a valid amount', true);
+        return;
+      }
+
+      const signedChange = modalSign * rawAmt;
+      manualPayoutAdjustments[modalTargetUser.id] = (manualPayoutAdjustments[modalTargetUser.id] || 0) + signedChange;
+
+      balanceAdjustmentLogs.unshift({
+        userLabel: modalTargetUser.label,
+        type: modalSign === 1 ? 'PLUS (+)' : 'MINUS (-)',
+        isPlus: modalSign === 1,
+        amountText: `${modalSign === 1 ? '+' : '-'}₹${rawAmt.toFixed(2)}`,
+        timeText: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      closeBalanceModal();
+      showToast(modalSign === 1 ? `Added +₹${rawAmt.toFixed(2)}` : `Deducted -₹${rawAmt.toFixed(2)}`);
+      renderBalanceLogsTable();
+      await refreshStaffData();
+    }
+
+    function renderBalanceLogsTable() {
+      const tbody = document.getElementById('balanceLogsTableBody');
+      if (!tbody) return;
+
+      if (balanceAdjustmentLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No adjustments yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = balanceAdjustmentLogs
+        .map(
+          (log) => `
+          <tr>
+            <td><strong>${log.userLabel}</strong></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.type}</span></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.amountText}</span></td>
+            <td style="color:var(--text-secondary);">${log.timeText}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
 
     // ==========================================
-    // ADMIN & PUBLISHER DASHBOARD LOGIC
+    // PUBLISHER / STAFF DASHBOARD & OFFER EYE VIEW
     // ==========================================
     let currentStaffProfile = null;
     let staffSelectedRange = 'all';
+    let allPartnerUsersList = []; // Creators + Publishers
     let allCreatorsList = [];
     let allOffersList = [];
     let allApprovalsList = [];
 
+    // Per-offer Eye drawer state: { open, roleFilter, selectedIds: Set }
+    const offerEyeState = {};
+    let pendingApproveContext = null;
+
+    function getOfferEye(offerId, defaultApprovedIds) {
+      if (!offerEyeState[offerId]) {
+        offerEyeState[offerId] = {
+          open: false,
+          roleFilter: 'all', // 'all' | 'creator' | 'publisher'
+          selectedIds: new Set(defaultApprovedIds || [])
+        };
+      }
+      return offerEyeState[offerId];
+    }
+
     async function initStaffDashboard(profile) {
       currentStaffProfile = profile;
-      const role = profile.role === 'publisher' ? 'publisher' : 'admin';
 
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
       document.getElementById('adminDashboard').classList.remove('hidden');
 
       document.getElementById('adminEmailTag').textContent = profile.email;
-      if (role === 'publisher') {
-        document.getElementById('staffPanelTitle').textContent = 'Publisher Control Center';
-        document.getElementById('staffRoleBadge').textContent = 'Role: Publisher';
-        document.getElementById('adminAddUserCard').classList.add('hidden');
-      } else {
-        document.getElementById('staffPanelTitle').textContent = 'Admin Control Center';
-        document.getElementById('staffRoleBadge').textContent = 'Role: Admin';
-        document.getElementById('adminAddUserCard').classList.remove('hidden');
-      }
+      document.getElementById('staffPanelTitle').textContent = 'Publisher Control Center';
+      document.getElementById('staffRoleBadge').textContent = 'Role: Publisher';
 
-      buildDrawerMenu(role);
+      buildDrawerMenu('publisher');
       switchStaffTab('dashboard');
+      renderBalanceLogsTable();
       await refreshStaffData();
     }
 
     async function refreshStaffData() {
-      const selectedOffer = document.getElementById('staffOfferSelect').value || 'all';
       const { start, end } = getDateBounds(staffSelectedRange);
 
       let clicksQuery = supabaseClient.from('clicks').select('id, creator_id, offer_id, is_unique, created_at');
       let convQuery = supabaseClient.from('conversions').select('id, creator_id, offer_id, payout, created_at');
 
-      if (selectedOffer !== 'all') {
-        clicksQuery = clicksQuery.eq('offer_id', selectedOffer);
-        convQuery = convQuery.eq('offer_id', selectedOffer);
-      }
       if (start) {
         clicksQuery = clicksQuery.gte('created_at', start);
         convQuery = convQuery.gte('created_at', start);
@@ -1270,6 +1551,7 @@
       }
 
       const profiles = profilesRes.data || [];
+      allPartnerUsersList = profiles.filter((p) => p.role === 'creator' || p.role === 'publisher');
       allCreatorsList = profiles.filter((p) => p.role === 'creator');
       allOffersList = offersRes.data || [];
       allApprovalsList = approvalsRes.data || [];
@@ -1286,25 +1568,10 @@
       document.getElementById('adminConvRate').textContent = `${convRate}%`;
       document.getElementById('adminTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
 
-      populateStaffOfferFilter(selectedOffer);
       renderOfferWisePayout(conversions);
       renderCreatorTodayEarnings(todayConvRes.data || []);
       renderAdminOffers();
-      renderCreatorSummaryTable(clicks, conversions);
-    }
-
-    function populateStaffOfferFilter(currentVal) {
-      const sel = document.getElementById('staffOfferSelect');
-      sel.innerHTML = '<option value="all">All Offers</option>';
-      allOffersList.forEach((o) => {
-        const opt = document.createElement('option');
-        opt.value = o.id;
-        opt.textContent = `${o.name} (₹${Number(o.payout).toFixed(2)})`;
-        sel.appendChild(opt);
-      });
-      if (currentVal && Array.from(sel.options).some((x) => x.value === currentVal)) {
-        sel.value = currentVal;
-      }
+      renderCreatorSummaryTable(conversions);
     }
 
     function renderOfferWisePayout(conversions) {
@@ -1341,6 +1608,7 @@
       }
 
       allCreatorsList.forEach((creator) => {
+        const displayName = creator.full_name || creator.name || creator.email;
         const todaySum = todayConvs
           .filter((c) => c.creator_id === creator.id)
           .reduce((sum, c) => sum + Number(c.payout || 0), 0);
@@ -1348,8 +1616,8 @@
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>
-            <button type="button" class="creator-row-btn" onclick="selectCreatorForToday('${creator.id}', '${creator.email}', ${todaySum.toFixed(2)})">
-              ${creator.email}
+            <button type="button" class="creator-row-btn" onclick="selectCreatorForToday('${displayName}', ${todaySum.toFixed(2)})">
+              ${displayName}
             </button>
           </td>
           <td>${creator.partner_code || '—'}</td>
@@ -1359,14 +1627,12 @@
       });
     }
 
-    function selectCreatorForToday(creatorId, email, todayAmount) {
+    function selectCreatorForToday(label, todayAmount) {
       const box = document.getElementById('selectedCreatorTodayBox');
-      document.getElementById('selectedCreatorTodayName').textContent = email;
+      document.getElementById('selectedCreatorTodayName').textContent = label;
       document.getElementById('selectedCreatorTodayAmount').textContent = `₹${Number(todayAmount).toFixed(2)}`;
       box.classList.remove('hidden');
     }
-
-    document.getElementById('staffOfferSelect').addEventListener('change', refreshStaffData);
 
     const staffDateBtn = document.getElementById('staffDateFilterBtn');
     const staffDateMenu = document.getElementById('staffDateFilterMenu');
@@ -1393,15 +1659,16 @@
       btn.disabled = true;
       btn.textContent = 'Creating...';
 
+      const name = document.getElementById('newUserName').value.trim();
       const email = document.getElementById('newUserEmail').value.trim();
       const password = document.getElementById('newUserPassword').value;
-      const role = document.getElementById('newUserRole').value || 'creator';
+      const role = document.getElementById('newUserRole').value === 'publisher' ? 'publisher' : 'creator';
 
       const tempClient = getSecondaryAuthClient();
       const { data, error } = await tempClient.auth.signUp({
         email,
         password,
-        options: { data: { role } }
+        options: { data: { role, full_name: name, name } }
       });
 
       btn.disabled = false;
@@ -1415,7 +1682,7 @@
       if (data?.user) {
         document.getElementById('addUserForm').reset();
         document.getElementById('newUserRole').value = 'creator';
-        showToast('User Added Successfully');
+        showToast(`${name} (${role}) Added Successfully`);
         setTimeout(refreshStaffData, 600);
       }
     });
@@ -1454,6 +1721,16 @@
       await refreshStaffData();
     });
 
+    function getFilteredUsersForEye(roleFilter) {
+      if (roleFilter === 'creator') {
+        return allPartnerUsersList.filter((u) => u.role === 'creator');
+      }
+      if (roleFilter === 'publisher') {
+        return allPartnerUsersList.filter((u) => u.role === 'publisher');
+      }
+      return allPartnerUsersList;
+    }
+
     function renderAdminOffers() {
       const container = document.getElementById('adminOffersContainer');
       container.innerHTML = '';
@@ -1464,29 +1741,48 @@
       }
 
       allOffersList.forEach((offer) => {
-        const approvedCreatorIds = new Set(
-          allApprovalsList
-            .filter((a) => a.offer_id === offer.id && a.approved)
-            .map((a) => a.creator_id)
-        );
+        const approvedRecords = allApprovalsList.filter((a) => a.offer_id === offer.id && a.approved);
+        const approvedIdsSet = new Set(approvedRecords.map((a) => a.creator_id));
+        const eye = getOfferEye(offer.id, approvedIdsSet);
+
+        const filteredUsers = getFilteredUsersForEye(eye.roleFilter);
+        const allFilteredChecked =
+          filteredUsers.length > 0 && filteredUsers.every((u) => eye.selectedIds.has(u.id));
+        const hasAnySelected = eye.selectedIds.size > 0;
+
+        const userRowsHtml = filteredUsers.length
+          ? filteredUsers
+              .map((u) => {
+                const nameText = u.full_name || u.name || 'Partner';
+                const isChecked = eye.selectedIds.has(u.id);
+                const isApproved = approvedIdsSet.has(u.id);
+                return `
+                  <div class="eye-user-row">
+                    <div class="eye-user-left">
+                      <input
+                        type="checkbox"
+                        style="accent-color:#ec4899; width:16px; height:16px; cursor:pointer;"
+                        ${isChecked ? 'checked' : ''}
+                        onchange="toggleEyeUserSelection('${offer.id}', '${u.id}', this.checked)"
+                      />
+                      <div>
+                        <div class="eye-user-name">${nameText}</div>
+                        <div class="eye-user-email">${u.email}</div>
+                      </div>
+                    </div>
+                    <div class="eye-user-right">
+                      <span class="${isApproved ? 'status-approved-pill' : 'status-pending-pill'}">
+                        ${isApproved ? 'Approved' : 'Not Approved'}
+                      </span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+          : '<p style="color: var(--text-muted); font-size: 0.82rem;">No users in this filter.</p>';
 
         const card = document.createElement('div');
         card.className = 'offer-item';
-
-        const creatorCheckboxesHtml = allCreatorsList.length
-          ? allCreatorsList
-              .map(
-                (c) => `
-                <label class="check-pill">
-                  <input type="checkbox" class="creator-approval-chk" data-creator-id="${c.id}" ${
-                    approvedCreatorIds.has(c.id) ? 'checked' : ''
-                  } />
-                  <span>${c.email} (${c.partner_code || 'Creator'})</span>
-                </label>
-              `
-              )
-              .join('')
-          : '<p style="color: var(--text-muted); font-size: 0.8rem;">No creators available yet.</p>';
 
         card.innerHTML = `
           <div class="offer-head">
@@ -1497,40 +1793,50 @@
             <div class="offer-badges">
               <span class="type-badge">${offer.offer_type}</span>
               <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
-              <span class="pill-tag">Approved: ${approvedCreatorIds.size}/${allCreatorsList.length}</span>
-            </div>
-          </div>
-
-          <div class="offer-actions">
-            <button type="button" class="btn-gradient btn-sm" onclick="approveAllCreators('${offer.id}')">
-              Approve All
-            </button>
-            <button type="button" class="btn-subtle btn-sm" onclick="toggleInlineBox('selectBox_${offer.id}')">
-              Select Creator
-            </button>
-            <button type="button" class="btn-subtle btn-sm" onclick="toggleInlineBox('payoutBox_${offer.id}')">
-              Payout Change
-            </button>
-          </div>
-
-          <div id="selectBox_${offer.id}" class="inline-box hidden">
-            <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);">
-              Tick creators to approve this offer:
-            </div>
-            <div class="creator-check-grid">
-              ${creatorCheckboxesHtml}
-            </div>
-            <button type="button" class="btn-gradient btn-sm" onclick="saveSelectedCreators('${offer.id}')">
-              Save Approved Creators
-            </button>
-          </div>
-
-          <div id="payoutBox_${offer.id}" class="inline-box hidden">
-            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-              <input type="number" step="0.01" min="0" id="newPayoutInput_${offer.id}" class="input-field" style="max-width: 190px; padding: 9px 13px;" value="${Number(offer.payout).toFixed(2)}" />
-              <button type="button" class="btn-gradient btn-sm" onclick="updateOfferPayout('${offer.id}')">
-                Update Payout
+              <span class="pill-tag">Approved: ${approvedIdsSet.size}/${allPartnerUsersList.length}</span>
+              <button type="button" class="btn-subtle btn-sm" title="View Users &amp; Approve" onclick="toggleOfferEyePanel('${offer.id}')">
+                👁
               </button>
+            </div>
+          </div>
+
+          <div id="eyePanel_${offer.id}" class="eye-panel-box ${eye.open ? '' : 'hidden'}">
+            <div class="eye-toolbar">
+              <div class="eye-filter-group">
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'all' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${offer.id}', 'all')">
+                  All
+                </button>
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'creator' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${offer.id}', 'creator')">
+                  Creator
+                </button>
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'publisher' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${offer.id}', 'publisher')">
+                  Publisher
+                </button>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label class="check-pill" style="margin:0; padding:6px 11px;">
+                  <input
+                    type="checkbox"
+                    ${allFilteredChecked ? 'checked' : ''}
+                    onchange="toggleEyeSelectAll('${offer.id}', this.checked)"
+                  />
+                  <span>Select All</span>
+                </label>
+
+                <button
+                  type="button"
+                  id="eyeApproveBtn_${offer.id}"
+                  class="btn-gradient btn-sm ${hasAnySelected ? '' : 'hidden'}"
+                  onclick="openOfferApproveModal('${offer.id}')"
+                >
+                  Approve (${eye.selectedIds.size})
+                </button>
+              </div>
+            </div>
+
+            <div>
+              ${userRowsHtml}
             </div>
           </div>
         `;
@@ -1539,20 +1845,120 @@
       });
     }
 
-    function toggleInlineBox(boxId) {
-      const el = document.getElementById(boxId);
-      if (el) el.classList.toggle('hidden');
+    function toggleOfferEyePanel(offerId) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      eye.open = !eye.open;
+      renderAdminOffers();
     }
 
-    async function approveAllCreators(offerId) {
-      if (allCreatorsList.length === 0) {
-        showToast('No creators available to approve', true);
+    function setEyeRoleFilter(offerId, roleFilter) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      eye.roleFilter = roleFilter;
+      renderAdminOffers();
+    }
+
+    function toggleEyeUserSelection(offerId, userId, checked) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      if (checked) {
+        eye.selectedIds.add(userId);
+      } else {
+        eye.selectedIds.delete(userId);
+      }
+      renderAdminOffers();
+    }
+
+    function toggleEyeSelectAll(offerId, checked) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      const visibleUsers = getFilteredUsersForEye(eye.roleFilter);
+
+      visibleUsers.forEach((u) => {
+        if (checked) {
+          eye.selectedIds.add(u.id);
+        } else {
+          eye.selectedIds.delete(u.id);
+        }
+      });
+      renderAdminOffers();
+    }
+
+    function openOfferApproveModal(offerId) {
+      const offer = allOffersList.find((o) => o.id === offerId);
+      const eye = getOfferEye(offerId, []);
+      if (!offer || eye.selectedIds.size === 0) {
+        showToast('Select at least one user first', true);
         return;
       }
 
-      const rows = allCreatorsList.map((c) => ({
+      pendingApproveContext = {
+        offerId,
+        selectedIds: Array.from(eye.selectedIds)
+      };
+
+      document.getElementById('approveModalMeta').textContent =
+        `Offer: ${offer.name} • Selected Users: ${pendingApproveContext.selectedIds.length}`;
+      document.getElementById('approveModalPayout').value = Number(offer.payout || 0).toFixed(2);
+      document.getElementById('approveUnlimitedCapChk').checked = true;
+      document.getElementById('approveModalCapValue').value = '';
+      toggleCapInputState();
+
+      document.getElementById('offerApproveModal').classList.remove('hidden');
+    }
+
+    function closeOfferApproveModal() {
+      pendingApproveContext = null;
+      document.getElementById('offerApproveModal').classList.add('hidden');
+    }
+
+    function toggleCapInputState() {
+      const isUnlimited = document.getElementById('approveUnlimitedCapChk').checked;
+      const capGroup = document.getElementById('approveCapValueGroup');
+      if (isUnlimited) {
+        capGroup.classList.add('hidden');
+      } else {
+        capGroup.classList.remove('hidden');
+      }
+    }
+
+    async function confirmOfferApproval() {
+      if (!pendingApproveContext) return;
+      const { offerId, selectedIds } = pendingApproveContext;
+
+      const payoutVal = parseFloat(document.getElementById('approveModalPayout').value);
+      if (isNaN(payoutVal) || payoutVal < 0) {
+        showToast('Enter a valid payout amount', true);
+        return;
+      }
+
+      const isUnlimited = document.getElementById('approveUnlimitedCapChk').checked;
+      const capVal = isUnlimited ? null : parseInt(document.getElementById('approveModalCapValue').value, 10);
+      if (!isUnlimited && (!capVal || capVal <= 0)) {
+        showToast('Enter a valid conversion cap or select Unlimited Cap', true);
+        return;
+      }
+
+      const btn = document.getElementById('confirmOfferApproveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      // Update offer payout so it stays synced
+      await supabaseClient.from('offers').update({ payout: payoutVal }).eq('id', offerId);
+
+      // Upsert approvals for selected users
+      const rows = selectedIds.map((uid) => ({
         offer_id: offerId,
-        creator_id: c.id,
+        creator_id: uid,
         approved: true
       }));
 
@@ -1560,103 +1966,47 @@
         .from('offer_approvals')
         .upsert(rows, { onConflict: 'offer_id,creator_id' });
 
-      if (error) {
-        showToast(error.message, true);
-        return;
-      }
-
-      showToast('Offer Approved for All Creators');
-      await refreshStaffData();
-    }
-
-    async function saveSelectedCreators(offerId) {
-      const box = document.getElementById(`selectBox_${offerId}`);
-      const checkboxes = box.querySelectorAll('.creator-approval-chk');
-
-      const rows = Array.from(checkboxes).map((chk) => ({
-        offer_id: offerId,
-        creator_id: chk.dataset.creatorId,
-        approved: chk.checked
-      }));
-
-      const { error } = await supabaseClient
-        .from('offer_approvals')
-        .upsert(rows, { onConflict: 'offer_id,creator_id' });
+      btn.disabled = false;
+      btn.textContent = 'Confirm Approve';
 
       if (error) {
         showToast(error.message, true);
         return;
       }
 
-      showToast('Creator Access Updated');
+      const capLabel = isUnlimited ? 'Unlimited Cap' : `Cap: ${capVal}`;
+      closeOfferApproveModal();
+      showToast(`Approved (${capLabel}, ₹${payoutVal.toFixed(2)})`);
       await refreshStaffData();
     }
 
-    async function updateOfferPayout(offerId) {
-      const input = document.getElementById(`newPayoutInput_${offerId}`);
-      const newPayout = parseFloat(input.value);
-
-      if (isNaN(newPayout) || newPayout < 0) {
-        showToast('Enter a valid payout amount', true);
-        return;
-      }
-
-      const { error } = await supabaseClient
-        .from('offers')
-        .update({ payout: newPayout })
-        .eq('id', offerId);
-
-      if (error) {
-        showToast(error.message, true);
-        return;
-      }
-
-      showToast('Offer Payout Updated');
-      await refreshStaffData();
-    }
-
-    function adjustCreatorPayout(creatorId, sign) {
-      const input = document.getElementById(`adjInput_${creatorId}`);
-      const amt = parseFloat(input?.value || '0');
-      if (isNaN(amt) || amt <= 0) {
-        showToast('Enter a positive amount first', true);
-        return;
-      }
-      manualPayoutAdjustments[creatorId] = (manualPayoutAdjustments[creatorId] || 0) + (sign * amt);
-      input.value = '';
-      showToast(sign > 0 ? `Added ₹${amt.toFixed(2)}` : `Subtracted ₹${amt.toFixed(2)}`);
-      refreshStaffData();
-    }
-
-    function renderCreatorSummaryTable(clicks, conversions) {
+    function renderCreatorSummaryTable(conversions) {
       const tbody = document.getElementById('adminCreatorsTableBody');
       tbody.innerHTML = '';
 
       if (allCreatorsList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted);">No creators found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">No creators found.</td></tr>';
         return;
       }
 
       allCreatorsList.forEach((creator) => {
-        const cClicks = clicks.filter((x) => x.creator_id === creator.id).length;
+        const displayName = creator.full_name || creator.name || '—';
         const cConvs = conversions.filter((x) => x.creator_id === creator.id);
         const basePayout = cConvs.reduce((sum, x) => sum + Number(x.payout || 0), 0);
         const adj = manualPayoutAdjustments[creator.id] || 0;
         const netPayout = Math.max(0, basePayout + adj);
+        const safeLabel = (creator.full_name || creator.email).replace(/'/g, '');
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${creator.partner_code || '—'}</strong></td>
+          <td><strong>${displayName}</strong></td>
+          <td>${creator.partner_code || '—'}</td>
           <td>${creator.email}</td>
-          <td>${cClicks.toLocaleString()}</td>
-          <td>${cConvs.length.toLocaleString()}</td>
           <td style="color: #a7f3d0; font-weight: 600;">₹${netPayout.toFixed(2)}</td>
           <td>
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <input type="number" step="0.01" min="0" id="adjInput_${creator.id}" class="input-field" style="width:86px; padding:6px 8px; font-size:0.78rem;" placeholder="Amt" />
-              <button type="button" class="btn-gradient btn-sm" onclick="adjustCreatorPayout('${creator.id}', 1)">+ Add</button>
-              <button type="button" class="btn-subtle btn-sm" onclick="adjustCreatorPayout('${creator.id}', -1)">- Sub</button>
-            </div>
+            <button type="button" class="btn-gradient btn-sm" onclick="openBalanceModal('${creator.id}', '${safeLabel}')">
+              + / - Adjust
+            </button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -1697,10 +2047,6 @@
       }
 
       creatorAllOffers = offers || [];
-      const selectEl = document.getElementById('creatorOfferSelect');
-      const prevVal = selectEl.value;
-      selectEl.innerHTML = '<option value="all">All Approved Offers</option>';
-
       const linksContainer = document.getElementById('creatorApprovedLinksList');
       linksContainer.innerHTML = '';
 
@@ -1712,11 +2058,6 @@
       const baseUrl = window.location.origin + window.location.pathname;
 
       creatorAllOffers.forEach((offer) => {
-        const opt = document.createElement('option');
-        opt.value = offer.id;
-        opt.textContent = `${offer.name} (₹${Number(offer.payout).toFixed(2)})`;
-        selectEl.appendChild(opt);
-
         const trackLink = `${baseUrl}?offer_id=${offer.id}&creator_id=${currentCreatorProfile.id}`;
         const item = document.createElement('div');
         item.className = 'offer-item';
@@ -1735,14 +2076,9 @@
         `;
         linksContainer.appendChild(item);
       });
-
-      if (prevVal && Array.from(selectEl.options).some((o) => o.value === prevVal)) {
-        selectEl.value = prevVal;
-      }
     }
 
     async function loadCreatorStats() {
-      const selectedOffer = document.getElementById('creatorOfferSelect').value;
       const { start, end } = getDateBounds(creatorSelectedRange);
 
       let clicksQuery = supabaseClient
@@ -1755,11 +2091,6 @@
         .from('conversions')
         .select('id, payout, offer_id, created_at')
         .eq('creator_id', currentCreatorProfile.id);
-
-      if (selectedOffer !== 'all') {
-        clicksQuery = clicksQuery.eq('offer_id', selectedOffer);
-        convQuery = convQuery.eq('offer_id', selectedOffer);
-      }
 
       if (start) {
         clicksQuery = clicksQuery.gte('created_at', start);
@@ -1788,23 +2119,19 @@
       document.getElementById('creatorConvRate').textContent = `${convRate}%`;
       document.getElementById('creatorTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
 
-      renderCreatorOfferEarnings(convRows, selectedOffer);
+      renderCreatorOfferEarnings(convRows);
     }
 
-    function renderCreatorOfferEarnings(convRows, selectedOffer) {
+    function renderCreatorOfferEarnings(convRows) {
       const tbody = document.getElementById('creatorOfferEarningsBody');
       tbody.innerHTML = '';
 
-      const visibleOffers = selectedOffer === 'all'
-        ? creatorAllOffers
-        : creatorAllOffers.filter((o) => o.id === selectedOffer);
-
-      if (visibleOffers.length === 0) {
+      if (creatorAllOffers.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No offer earnings found.</td></tr>';
         return;
       }
 
-      visibleOffers.forEach((offer) => {
+      creatorAllOffers.forEach((offer) => {
         const rows = convRows.filter((c) => c.offer_id === offer.id);
         const sum = rows.reduce((acc, r) => acc + Number(r.payout || 0), 0);
         const tr = document.createElement('tr');
@@ -1817,8 +2144,6 @@
         tbody.appendChild(tr);
       });
     }
-
-    document.getElementById('creatorOfferSelect').addEventListener('change', loadCreatorStats);
 
     const dateFilterBtn = document.getElementById('dateFilterBtn');
     const dateFilterMenu = document.getElementById('dateFilterMenu');
@@ -1896,6 +2221,8 @@
 
     async function handleSignOut() {
       closeSideDrawer();
+      closeBalanceModal();
+      closeOfferApproveModal();
       await supabaseClient.auth.signOut();
       document.getElementById('adminDashboard').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
