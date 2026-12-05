@@ -861,7 +861,7 @@
         <h3 class="panel-title" style="margin:0;">Add New User</h3>
         <button type="button" class="btn-subtle btn-sm" onclick="closeAddUserModal()">✕</button>
       </div>
-      <p class="panel-sub" style="margin-bottom:14px;">Create a Publisher or Creator account.</p>
+      <p class="panel-sub" style="margin-bottom:14px;">Create a Publisher or Creator account with exact role.</p>
 
       <form id="addUserForm">
         <div class="form-group">
@@ -1161,7 +1161,7 @@
 
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer Management</h3>
-        <p class="panel-sub">Use Eye to approve users; Admin can also Pause or Delete offers across all dashboards.</p>
+        <p class="panel-sub">Use Eye to approve users; Admin can also Pause or Delete offers from backend &amp; all dashboards.</p>
         <div id="adminOffersContainer" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
         </div>
@@ -1507,6 +1507,11 @@
         document.getElementById('redirectOverlay').classList.remove('hidden');
         const statusEl = document.getElementById('redirectStatus');
 
+        if (deletedOfferIds.has(offerId)) {
+          statusEl.textContent = 'This offer has been removed.';
+          return true;
+        }
+
         let visitorHash = localStorage.getItem('pt_visitor_id');
         if (!visitorHash) {
           visitorHash = 'v_' + Math.random().toString(36).slice(2) + Date.now();
@@ -1750,8 +1755,15 @@
     const offerEyeState = {};
     let pendingApproveContext = null;
 
+    function normalizeRole(roleVal) {
+      const clean = String(roleVal || '').trim().toLowerCase();
+      if (clean === 'admin') return 'admin';
+      if (clean === 'publisher') return 'publisher';
+      return 'creator';
+    }
+
     function isAdminRole() {
-      return currentStaffProfile?.role === 'admin';
+      return normalizeRole(currentStaffProfile?.role) === 'admin';
     }
 
     function getOfferEye(offerId, defaultApprovedIds) {
@@ -1767,7 +1779,7 @@
 
     async function initStaffDashboard(profile) {
       currentStaffProfile = profile;
-      const isAdmin = profile.role === 'admin';
+      const isAdmin = normalizeRole(profile.role) === 'admin';
 
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
@@ -1815,7 +1827,11 @@
         return;
       }
 
-      const profiles = profilesRes.data || [];
+      const profiles = (profilesRes.data || []).map((p) => ({
+        ...p,
+        role: normalizeRole(p.role)
+      }));
+
       allPartnerUsersList = profiles.filter((p) => p.role === 'creator' || p.role === 'publisher');
       allCreatorsList = profiles.filter((p) => p.role === 'creator');
       allOffersList = (offersRes.data || []).filter(
@@ -1823,9 +1839,10 @@
       );
       allApprovalsList = approvalsRes.data || [];
 
-      const clicks = clicksRes.data || [];
+      const activeOfferIds = new Set(allOffersList.map((o) => o.id));
+      const clicks = (clicksRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
       const uniqueClicks = clicks.filter((c) => c.is_unique !== false).length;
-      const conversions = convRes.data || [];
+      const conversions = (convRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
       const totalConversions = conversions.length;
       const convRate = uniqueClicks > 0 ? ((totalConversions / uniqueClicks) * 100).toFixed(2) : '0.00';
       const totalPayout = conversions.reduce((sum, c) => sum + Number(c.payout || 0), 0);
@@ -1909,11 +1926,13 @@
 
     function canCurrentStaffSuspend(targetUser) {
       if (!currentStaffProfile) return false;
-      if (currentStaffProfile.role === 'admin') {
-        return targetUser.role === 'creator' || targetUser.role === 'publisher';
+      const myRole = normalizeRole(currentStaffProfile.role);
+      const targetRole = normalizeRole(targetUser.role);
+      if (myRole === 'admin') {
+        return targetRole === 'creator' || targetRole === 'publisher';
       }
-      if (currentStaffProfile.role === 'publisher') {
-        return targetUser.role === 'creator';
+      if (myRole === 'publisher') {
+        return targetRole === 'creator';
       }
       return false;
     }
@@ -2030,6 +2049,33 @@
       });
     });
 
+    async function syncCreatedUserRoleInBackend(userId, email, name, role) {
+      if (!userId) return;
+
+      const partnerCode = 'PRT-' + String(userId).replace(/-/g, '').slice(0, 6).toUpperCase();
+      const payload = {
+        id: userId,
+        email,
+        full_name: name,
+        name,
+        role,
+        partner_code: partnerCode,
+        status: 'active',
+        is_suspended: false
+      };
+
+      const { error: upsertErr } = await supabaseClient
+        .from('profiles')
+        .upsert(payload, { onConflict: 'id' });
+
+      if (upsertErr) {
+        await supabaseClient
+          .from('profiles')
+          .update({ role, full_name: name, name, status: 'active', is_suspended: false })
+          .eq('id', userId);
+      }
+    }
+
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('createUserBtn');
@@ -2039,7 +2085,7 @@
       const name = document.getElementById('newUserName').value.trim();
       const email = document.getElementById('newUserEmail').value.trim();
       const password = document.getElementById('newUserPassword').value;
-      const role = document.getElementById('newUserRole').value === 'publisher' ? 'publisher' : 'creator';
+      const role = normalizeRole(document.getElementById('newUserRole').value);
 
       const tempClient = getSecondaryAuthClient();
       const { data, error } = await tempClient.auth.signUp({
@@ -2048,21 +2094,30 @@
         options: { data: { role, full_name: name, name } }
       });
 
-      btn.disabled = false;
-      btn.textContent = 'Create User';
-
       if (error) {
+        btn.disabled = false;
+        btn.textContent = 'Create User';
         showToast(error.message, true);
         return;
       }
 
-      if (data?.user) {
-        document.getElementById('addUserForm').reset();
-        document.getElementById('newUserRole').value = 'creator';
-        closeAddUserModal();
-        showToast(`${name} (${role}) Added Successfully`);
-        setTimeout(refreshStaffData, 600);
+      if (data?.user?.id) {
+        await syncCreatedUserRoleInBackend(data.user.id, email, name, role);
       }
+
+      btn.disabled = false;
+      btn.textContent = 'Create User';
+      document.getElementById('addUserForm').reset();
+      document.getElementById('newUserRole').value = 'creator';
+      closeAddUserModal();
+      showToast(`${name} (${role}) Added Successfully`);
+
+      setTimeout(async () => {
+        if (data?.user?.id) {
+          await syncCreatedUserRoleInBackend(data.user.id, email, name, role);
+        }
+        await refreshStaffData();
+      }, 650);
     });
 
     document.getElementById('addOfferForm').addEventListener('submit', async (e) => {
@@ -2082,6 +2137,7 @@
           offer_url,
           payout,
           offer_type,
+          status: 'active',
           created_by: currentStaffProfile.id
         }
       ]);
@@ -2125,10 +2181,31 @@
         showToast('Only Admin can delete offers', true);
         return;
       }
+
+      const { error: appDelErr } = await supabaseClient
+        .from('offer_approvals')
+        .delete()
+        .eq('offer_id', offerId);
+
+      const { error: offerDelErr } = await supabaseClient
+        .from('offers')
+        .delete()
+        .eq('id', offerId);
+
+      if (offerDelErr) {
+        // Fallback if foreign keys block hard delete: mark deleted in backend & clean local state
+        await supabaseClient
+          .from('offers')
+          .update({ status: 'deleted' })
+          .eq('id', offerId);
+      }
+
       deletedOfferIds.add(offerId);
-      await supabaseClient.from('offer_approvals').delete().eq('offer_id', offerId);
-      await supabaseClient.from('offers').delete().eq('id', offerId);
-      showToast('Offer Deleted from All Dashboards');
+      delete offerEyeState[offerId];
+      allOffersList = allOffersList.filter((o) => o.id !== offerId);
+      creatorAllOffers = creatorAllOffers.filter((o) => o.id !== offerId);
+
+      showToast(appDelErr && offerDelErr ? offerDelErr.message : 'Offer Removed from Backend & All Dashboards');
       await refreshStaffData();
     }
 
@@ -2572,8 +2649,10 @@
         return;
       }
 
-      const uniqueClicks = (clicksRes.data || []).length;
-      const convRows = convRes.data || [];
+      const activeOfferIds = new Set(creatorAllOffers.map((o) => o.id));
+      const clicks = (clicksRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
+      const uniqueClicks = clicks.length;
+      const convRows = (convRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
       const conversions = convRows.length;
       const convRate = uniqueClicks > 0 ? ((conversions / uniqueClicks) * 100).toFixed(2) : '0.00';
       const totalPayout = convRows.reduce((sum, row) => sum + Number(row.payout || 0), 0);
@@ -2658,10 +2737,13 @@
         return;
       }
 
-      if (profile.role === 'admin' || profile.role === 'publisher') {
-        await initStaffDashboard(profile);
+      const resolvedRole = normalizeRole(profile.role || user.user_metadata?.role);
+      const normalizedProfile = { ...profile, role: resolvedRole };
+
+      if (resolvedRole === 'admin' || resolvedRole === 'publisher') {
+        await initStaffDashboard(normalizedProfile);
       } else {
-        await initCreatorDashboard(profile);
+        await initCreatorDashboard(normalizedProfile);
       }
     }
 
