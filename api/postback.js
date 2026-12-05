@@ -8,41 +8,24 @@ module.exports = async (req, res) => {
   }
 
   try {
-    // 1. Read query parameters
-    const clickId =
-      typeof req.query.click_id === "string"
-        ? req.query.click_id.trim()
-        : "";
+    const clickId = String(req.query.click_id || "").trim();
+    const secret = String(req.query.secret || "").trim();
 
-    const secret =
-      typeof req.query.secret === "string"
-        ? req.query.secret.trim()
-        : "";
+    const baseUrl = (process.env.SUPABASE_URL || "")
+      .trim()
+      .replace(/\/+$/, "");
 
-    // 2. Read environment variables
-    const supabaseUrl = (process.env.SUPABASE_URL || "").trim();
-    const serviceKey =
-      (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-    const postbackSecret =
-      (process.env.POSTBACK_SECRET || "").trim();
+    const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    const postbackSecret = (process.env.POSTBACK_SECRET || "").trim();
 
-    if (!supabaseUrl || !serviceKey || !postbackSecret) {
-      console.error("Missing server environment variable");
-
+    if (!baseUrl || !serviceKey || !postbackSecret) {
       return res.status(500).json({
         success: false,
         error: "Server environment is incomplete"
       });
     }
 
-    // 3. Verify secret
     if (!secret || secret !== postbackSecret) {
-      console.log("Postback authentication failed", {
-        secretReceived: !!secret,
-        receivedLength: secret.length,
-        configuredLength: postbackSecret.length
-      });
-
       return res.status(401).json({
         success: false,
         error: "Invalid postback secret"
@@ -56,60 +39,50 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 4. Validate Supabase URL
-    const baseUrl = supabaseUrl.replace(/\/+$/, "");
-
-    if (!/^https:\/\/.+/i.test(baseUrl)) {
-      throw new Error("Invalid SUPABASE_URL");
-    }
-
     const headers = {
       apikey: serviceKey,
       Authorization: `Bearer ${serviceKey}`,
       "Content-Type": "application/json"
     };
 
-    // Helper: safely read Supabase responses
-    async function readResponse(response) {
-      const text = await response.text();
+    async function request(path, options = {}) {
+      const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          ...headers,
+          ...(options.headers || {})
+        }
+      });
 
-      let data;
+      const text = await response.text();
+      let data = null;
 
       try {
         data = text ? JSON.parse(text) : null;
       } catch {
-        data = { message: text || "Invalid response from Supabase" };
+        data = { message: text };
       }
 
       if (!response.ok) {
-        const message =
-          data?.message ||
-          data?.error_description ||
-          data?.details ||
-          data?.hint ||
-          `Supabase returned HTTP ${response.status}`;
-
-        throw new Error(message);
+        throw new Error(
+          data?.message || data?.details ||
+          `Supabase HTTP ${response.status}`
+        );
       }
 
       return data;
     }
 
-    // 5. Verify click
-    const clickUrl = new URL(`${baseUrl}/rest/v1/clicks`);
+    // Find click
+    const clickQuery = new URLSearchParams({
+      select: "id,click_id,offer_id,creator_id,assignment_id",
+      click_id: `eq.${clickId}`,
+      limit: "1"
+    });
 
-    clickUrl.searchParams.set(
-      "select",
-      "id,click_id,offer_id,creator_id,assignment_id"
-    );
+    const clicks = await request(`clicks?${clickQuery}`);
 
-    clickUrl.searchParams.set("click_id", `eq.${clickId}`);
-    clickUrl.searchParams.set("limit", "1");
-
-    const clickResponse = await fetch(clickUrl, { headers });
-    const clicks = await readResponse(clickResponse);
-
-    if (!Array.isArray(clicks) || clicks.length === 0) {
+    if (!clicks?.length) {
       return res.status(404).json({
         success: false,
         error: "Click not found"
@@ -118,49 +91,45 @@ module.exports = async (req, res) => {
 
     const click = clicks[0];
 
-    if (!click.assignment_id) {
+    // Find assignment using assignment_id first
+    let assignment = null;
+
+    if (click.assignment_id) {
+      const q = new URLSearchParams({
+        select: "id,offer_id,creator_id,network_payout,status",
+        id: `eq.${click.assignment_id}`,
+        limit: "1"
+      });
+
+      const rows = await request(`assignments?${q}`);
+      assignment = rows?.[0] || null;
+    }
+
+    // If assignment_id is NULL, find matching active assignment
+    if (!assignment) {
+      const q = new URLSearchParams({
+        select: "id,offer_id,creator_id,network_payout,status",
+        offer_id: `eq.${click.offer_id}`,
+        creator_id: `eq.${click.creator_id}`,
+        status: "eq.active",
+        order: "created_at.desc",
+        limit: "1"
+      });
+
+      const rows = await request(`assignments?${q}`);
+      assignment = rows?.[0] || null;
+    }
+
+    if (!assignment) {
       return res.status(400).json({
         success: false,
-        error: "Click has no verified assignment"
+        error: "No active assignment found for this creator and offer. Assign this offer first."
       });
     }
-
-    // 6. Verify assignment
-    const assignmentUrl = new URL(
-      `${baseUrl}/rest/v1/assignments`
-    );
-
-    assignmentUrl.searchParams.set(
-      "select",
-      "id,offer_id,creator_id,network_payout,status"
-    );
-
-    assignmentUrl.searchParams.set(
-      "id",
-      `eq.${click.assignment_id}`
-    );
-
-    assignmentUrl.searchParams.set("limit", "1");
-
-    const assignmentResponse = await fetch(
-      assignmentUrl,
-      { headers }
-    );
-
-    const assignments = await readResponse(assignmentResponse);
-
-    if (!Array.isArray(assignments) || assignments.length === 0) {
-      return res.status(404).json({
-        success: false,
-        error: "Assignment not found"
-      });
-    }
-
-    const assignment = assignments[0];
 
     if (
-      String(assignment.creator_id) !== String(click.creator_id) ||
       String(assignment.offer_id) !== String(click.offer_id) ||
+      String(assignment.creator_id) !== String(click.creator_id) ||
       assignment.status !== "active"
     ) {
       return res.status(403).json({
@@ -169,50 +138,52 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 7. Validate payout
-    const payout = Number(assignment.network_payout);
+    // Link the existing click to the verified assignment
+    if (!click.assignment_id) {
+      const q = new URLSearchParams({
+        id: `eq.${click.id}`
+      });
 
-    if (!Number.isFinite(payout) || payout < 0) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid assignment payout"
+      await request(`clicks?${q}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          assignment_id: assignment.id
+        })
       });
     }
 
-    // 8. Insert conversion
-    const insertResponse = await fetch(
-      `${baseUrl}/rest/v1/conversions`,
-      {
-        method: "POST",
-        headers: {
-          ...headers,
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify({
-          click_id: click.click_id,
-          user_id: assignment.creator_id,
-          creator_id: assignment.creator_id,
-          offer_id: assignment.offer_id,
-          payout,
-          status: "pending"
-        })
-      }
-    );
+    const payout = Number(assignment.network_payout);
 
-    const result = await readResponse(insertResponse);
-
-    if (!Array.isArray(result) || !result.length) {
-      throw new Error("Conversion insert returned no record");
+    if (!Number.isFinite(payout) || payout <= 0) {
+      return res.status(400).json({
+        success: false,
+        error: "Assignment network_payout must be set to the real payout before recording a conversion"
+      });
     }
+
+    // Insert conversion
+    const result = await request("conversions", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        click_id: click.click_id,
+        user_id: assignment.creator_id,
+        creator_id: assignment.creator_id,
+        offer_id: assignment.offer_id,
+        payout,
+        status: "pending"
+      })
+    });
 
     return res.status(200).json({
       success: true,
       message: "Conversion recorded for review",
-      conversion: result[0]
+      conversion: result?.[0] || null
     });
 
   } catch (error) {
-    console.error("Postback processing error:", error.message);
+    console.error("Postback error:", error.message);
 
     return res.status(500).json({
       success: false,
