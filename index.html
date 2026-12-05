@@ -854,7 +854,7 @@
     <div id="drawerNavLinks" style="display:flex; flex-direction:column; gap:6px;"></div>
   </aside>
 
-  <!-- Corner Add User Modal -->
+  <!-- Corner Add User Modal (Admin & Publisher) -->
   <div id="addUserModal" class="blur-modal-backdrop hidden">
     <div class="blur-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -990,13 +990,13 @@
     </div>
   </section>
 
-  <!-- 2. PUBLISHER / ADMIN DASHBOARD -->
+  <!-- 2. ADMIN / PUBLISHER DASHBOARD -->
   <section id="adminDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
       <div class="topbar-left-group">
         <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
         <div class="topbar-left">
-          <h2 id="staffPanelTitle">Publisher Control Center</h2>
+          <h2 id="staffPanelTitle">Control Center</h2>
           <div class="topbar-meta">
             <span class="pill-tag" id="adminEmailTag">user@network</span>
             <span class="pill-tag" id="staffRoleBadge">Role: Publisher</span>
@@ -1103,7 +1103,7 @@
         <div class="panel-header-row">
           <div>
             <h3 class="panel-title">Users List &amp; Account Status</h3>
-            <p class="panel-sub">View all users, check status, or suspend/activate an account.</p>
+            <p class="panel-sub">View users and suspend or activate accounts.</p>
           </div>
           <button type="button" class="btn-gradient btn-sm" onclick="openAddUserModal()">+ Add User</button>
         </div>
@@ -1161,16 +1161,16 @@
 
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer Management</h3>
-        <p class="panel-sub">Tap the Eye icon on any offer to view users, select creators or publishers, and approve.</p>
+        <p class="panel-sub">Use Eye to approve users; Admin can also Pause or Delete offers across all dashboards.</p>
         <div id="adminOffersContainer" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
         </div>
       </div>
 
-      <!-- Payment Adjustment Section Below Offers -->
+      <!-- Payment Adjustment Section Below Offers (Admin & Publisher) -->
       <div id="paymentAdjustmentSection" class="glass-card panel-card">
         <h3 class="panel-title">Payment Adjustment</h3>
-        <p class="panel-sub">Select a user and tap the Eye icon to add or deduct balance with description.</p>
+        <p class="panel-sub">Tap the Eye icon on any user to add or deduct balance with description.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1232,9 +1232,49 @@
         </div>
       </div>
     </div>
+
+    <!-- ADJUSTMENT VIEW TAB (Proof Log with Exact Date, Time + Seconds, Creator ID & Description) -->
+    <div id="staffTabAdjustmentView" class="staff-tab-pane hidden">
+      <div class="stats-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="glass-card stat-card">
+          <div class="stat-label">Total Adjustments</div>
+          <div class="stat-value" id="adjViewTotalCount">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Plus Added</div>
+          <div class="stat-value plus-tag" id="adjViewPlusTotal">₹0.00</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Minus Deducted</div>
+          <div class="stat-value minus-tag" id="adjViewMinusTotal">₹0.00</div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Adjustment View — Proof Log</h3>
+        <p class="panel-sub">Complete proof of every balance adjustment with exact date, time (with seconds), user/creator ID, and reason.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Creator / User</th>
+                <th>User ID</th>
+                <th>Action</th>
+                <th>Amount</th>
+                <th>Description / Proof</th>
+                <th>Date &amp; Exact Time</th>
+              </tr>
+            </thead>
+            <tbody id="adjustmentViewProofBody">
+              <tr><td colspan="6" style="color: var(--text-muted);">No adjustment records yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <!-- 3. CREATOR DASHBOARD (Dashboard & Offers Only — No UPI, No Adjustment Notifications) -->
+  <!-- 3. CREATOR DASHBOARD (Dashboard & Offers with Copy Link + View Details Alias Shortener) -->
   <section id="creatorDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
       <div class="topbar-left-group">
@@ -1312,7 +1352,7 @@
     <div id="creatorTabOffers" class="creator-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Available Offers &amp; Tracking Links</h3>
-        <p class="panel-sub">Copy your personal tracking link for any active offer.</p>
+        <p class="panel-sub">Copy your link directly or open View Details to generate an alias short link.</p>
         <div id="creatorApprovedLinksList" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.86rem;">Loading offers...</p>
         </div>
@@ -1379,7 +1419,7 @@
           </button>
         `;
       } else {
-        roleSub.textContent = 'Publisher Menu';
+        roleSub.textContent = role === 'admin' ? 'Admin Menu' : 'Publisher Menu';
         navContainer.innerHTML = `
           <button type="button" class="drawer-nav-btn active" data-stab="dashboard" onclick="switchStaffTab('dashboard')">
             <span>Dashboard</span><span>›</span>
@@ -1393,6 +1433,9 @@
           <button type="button" class="drawer-nav-btn" data-stab="adjustment" onclick="switchStaffTab('adjustment')">
             <span>Payment Adjustment</span><span>›</span>
           </button>
+          <button type="button" class="drawer-nav-btn" data-stab="adjustment_view" onclick="switchStaffTab('adjustment_view')">
+            <span>Adjustment View</span><span>›</span>
+          </button>
         `;
       }
     }
@@ -1403,7 +1446,8 @@
         dashboard: 'staffTabDashboard',
         users: 'staffTabUsers',
         offers: 'staffTabOffers',
-        adjustment: 'staffTabAdjustment'
+        adjustment: 'staffTabAdjustment',
+        adjustment_view: 'staffTabAdjustmentView'
       };
       const target = document.getElementById(map[tabName] || 'staffTabDashboard');
       if (target) target.classList.remove('hidden');
@@ -1411,6 +1455,10 @@
       document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.stab === tabName);
       });
+
+      if (tabName === 'adjustment_view') {
+        renderAdjustmentViewProof();
+      }
       closeSideDrawer();
     }
 
@@ -1527,13 +1575,31 @@
     }
 
     // ==========================================
-    // BALANCE ADJUSTMENT & DESCRIPTION LOG
+    // BALANCE ADJUSTMENT, LOG & ADJUSTMENT VIEW PROOF
     // ==========================================
     const manualPayoutAdjustments = {};
     const balanceAdjustmentLogs = [];
     const suspendedUserIds = new Set();
+    const pausedOfferIds = new Set();
+    const deletedOfferIds = new Set();
     let modalTargetUser = null;
     let modalSign = 1;
+
+    function formatExactDateAndSeconds(dateObj) {
+      const d = dateObj || new Date();
+      const datePart = d.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      const timePart = d.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      return `${datePart} • ${timePart}`;
+    }
 
     function openBalanceModal(userId, userLabel) {
       modalTargetUser = { id: userId, label: userLabel };
@@ -1583,21 +1649,26 @@
         return;
       }
 
+      const nowObj = new Date();
       const signedChange = modalSign * rawAmt;
       manualPayoutAdjustments[modalTargetUser.id] = (manualPayoutAdjustments[modalTargetUser.id] || 0) + signedChange;
 
       balanceAdjustmentLogs.unshift({
+        userId: modalTargetUser.id,
         userLabel: modalTargetUser.label,
         type: modalSign === 1 ? 'PLUS (+)' : 'MINUS (-)',
         isPlus: modalSign === 1,
+        rawAmount: rawAmt,
         amountText: `${modalSign === 1 ? '+' : '-'}₹${rawAmt.toFixed(2)}`,
         description: descText,
-        timeText: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        timeText: nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        exactDateTime: formatExactDateAndSeconds(nowObj)
       });
 
       closeBalanceModal();
       showToast(modalSign === 1 ? `Added +₹${rawAmt.toFixed(2)}` : `Deducted -₹${rawAmt.toFixed(2)}`);
       renderBalanceLogsTable();
+      renderAdjustmentViewProof();
       await refreshStaffData();
     }
 
@@ -1625,8 +1696,49 @@
         .join('');
     }
 
+    function renderAdjustmentViewProof() {
+      const tbody = document.getElementById('adjustmentViewProofBody');
+      const countEl = document.getElementById('adjViewTotalCount');
+      const plusEl = document.getElementById('adjViewPlusTotal');
+      const minusEl = document.getElementById('adjViewMinusTotal');
+
+      const totalCount = balanceAdjustmentLogs.length;
+      const plusSum = balanceAdjustmentLogs
+        .filter((l) => l.isPlus)
+        .reduce((s, l) => s + Number(l.rawAmount || 0), 0);
+      const minusSum = balanceAdjustmentLogs
+        .filter((l) => !l.isPlus)
+        .reduce((s, l) => s + Number(l.rawAmount || 0), 0);
+
+      if (countEl) countEl.textContent = totalCount.toLocaleString();
+      if (plusEl) plusEl.textContent = `+₹${plusSum.toFixed(2)}`;
+      if (minusEl) minusEl.textContent = `-₹${minusSum.toFixed(2)}`;
+
+      if (!tbody) return;
+
+      if (balanceAdjustmentLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted);">No adjustment records yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = balanceAdjustmentLogs
+        .map(
+          (log) => `
+          <tr>
+            <td><strong>${log.userLabel}</strong></td>
+            <td style="font-size:0.76rem; color:var(--text-secondary); word-break:break-all;">${log.userId}</td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.type}</span></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.amountText}</span></td>
+            <td>${log.description}</td>
+            <td style="color:var(--text-primary); font-weight:500; white-space:nowrap;">${log.exactDateTime}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
     // ==========================================
-    // PUBLISHER / STAFF DASHBOARD LOGIC
+    // ADMIN / PUBLISHER DASHBOARD LOGIC
     // ==========================================
     let currentStaffProfile = null;
     let staffSelectedRange = 'all';
@@ -1637,6 +1749,10 @@
 
     const offerEyeState = {};
     let pendingApproveContext = null;
+
+    function isAdminRole() {
+      return currentStaffProfile?.role === 'admin';
+    }
 
     function getOfferEye(offerId, defaultApprovedIds) {
       if (!offerEyeState[offerId]) {
@@ -1651,18 +1767,20 @@
 
     async function initStaffDashboard(profile) {
       currentStaffProfile = profile;
+      const isAdmin = profile.role === 'admin';
 
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
       document.getElementById('adminDashboard').classList.remove('hidden');
 
       document.getElementById('adminEmailTag').textContent = profile.email;
-      document.getElementById('staffPanelTitle').textContent = 'Publisher Control Center';
-      document.getElementById('staffRoleBadge').textContent = 'Role: Publisher';
+      document.getElementById('staffPanelTitle').textContent = isAdmin ? 'Admin Control Center' : 'Publisher Control Center';
+      document.getElementById('staffRoleBadge').textContent = isAdmin ? 'Role: Admin' : 'Role: Publisher';
 
-      buildDrawerMenu('publisher');
+      buildDrawerMenu(isAdmin ? 'admin' : 'publisher');
       switchStaffTab('dashboard');
       renderBalanceLogsTable();
+      renderAdjustmentViewProof();
       await refreshStaffData();
     }
 
@@ -1700,7 +1818,9 @@
       const profiles = profilesRes.data || [];
       allPartnerUsersList = profiles.filter((p) => p.role === 'creator' || p.role === 'publisher');
       allCreatorsList = profiles.filter((p) => p.role === 'creator');
-      allOffersList = offersRes.data || [];
+      allOffersList = (offersRes.data || []).filter(
+        (o) => !deletedOfferIds.has(o.id) && o.status !== 'deleted'
+      );
       allApprovalsList = approvalsRes.data || [];
 
       const clicks = clicksRes.data || [];
@@ -1720,6 +1840,7 @@
       renderUsersDirectoryTable();
       renderAdminOffers();
       renderPaymentAdjustTables(conversions);
+      renderAdjustmentViewProof();
     }
 
     function renderOfferWisePayout(conversions) {
@@ -1786,6 +1907,17 @@
       return suspendedUserIds.has(user.id) || user.is_suspended === true || user.status === 'suspended';
     }
 
+    function canCurrentStaffSuspend(targetUser) {
+      if (!currentStaffProfile) return false;
+      if (currentStaffProfile.role === 'admin') {
+        return targetUser.role === 'creator' || targetUser.role === 'publisher';
+      }
+      if (currentStaffProfile.role === 'publisher') {
+        return targetUser.role === 'creator';
+      }
+      return false;
+    }
+
     async function toggleSuspendUser(userId, currentlySuspended) {
       if (currentlySuspended) {
         suspendedUserIds.delete(userId);
@@ -1811,6 +1943,17 @@
       allPartnerUsersList.forEach((user) => {
         const displayName = user.full_name || user.name || 'Partner';
         const suspended = isUserSuspended(user);
+        const canSuspend = canCurrentStaffSuspend(user);
+
+        const actionBtnHtml = canSuspend
+          ? `<button
+               type="button"
+               class="${suspended ? 'btn-subtle btn-sm' : 'btn-danger-sm'}"
+               onclick="toggleSuspendUser('${user.id}', ${suspended})"
+             >
+               ${suspended ? 'Activate' : 'Suspend'}
+             </button>`
+          : '<span style="color:var(--text-muted); font-size:0.76rem;">—</span>';
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -1822,15 +1965,7 @@
               ${suspended ? 'Suspended' : 'Active'}
             </span>
           </td>
-          <td>
-            <button
-              type="button"
-              class="${suspended ? 'btn-subtle btn-sm' : 'btn-danger-sm'}"
-              onclick="toggleSuspendUser('${user.id}', ${suspended})"
-            >
-              ${suspended ? 'Activate' : 'Suspend'}
-            </button>
-          </td>
+          <td>${actionBtnHtml}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1964,6 +2099,39 @@
       await refreshStaffData();
     });
 
+    function isOfferPaused(offer) {
+      return pausedOfferIds.has(offer.id) || offer.status === 'paused' || offer.is_paused === true;
+    }
+
+    async function togglePauseOffer(offerId, currentlyPaused) {
+      if (!isAdminRole()) {
+        showToast('Only Admin can pause/resume offers', true);
+        return;
+      }
+      if (currentlyPaused) {
+        pausedOfferIds.delete(offerId);
+        await supabaseClient.from('offers').update({ status: 'active', is_paused: false }).eq('id', offerId);
+        showToast('Offer Resumed');
+      } else {
+        pausedOfferIds.add(offerId);
+        await supabaseClient.from('offers').update({ status: 'paused', is_paused: true }).eq('id', offerId);
+        showToast('Offer Paused');
+      }
+      await refreshStaffData();
+    }
+
+    async function deleteOfferEverywhere(offerId) {
+      if (!isAdminRole()) {
+        showToast('Only Admin can delete offers', true);
+        return;
+      }
+      deletedOfferIds.add(offerId);
+      await supabaseClient.from('offer_approvals').delete().eq('offer_id', offerId);
+      await supabaseClient.from('offers').delete().eq('id', offerId);
+      showToast('Offer Deleted from All Dashboards');
+      await refreshStaffData();
+    }
+
     function getFilteredUsersForEye(roleFilter) {
       if (roleFilter === 'creator') {
         return allPartnerUsersList.filter((u) => u.role === 'creator');
@@ -1983,10 +2151,13 @@
         return;
       }
 
+      const showAdminOfferControls = isAdminRole();
+
       allOffersList.forEach((offer) => {
         const approvedRecords = allApprovalsList.filter((a) => a.offer_id === offer.id && a.approved);
         const approvedIdsSet = new Set(approvedRecords.map((a) => a.creator_id));
         const eye = getOfferEye(offer.id, approvedIdsSet);
+        const paused = isOfferPaused(offer);
 
         const filteredUsers = getFilteredUsersForEye(eye.roleFilter);
         const allFilteredChecked =
@@ -2024,6 +2195,17 @@
               .join('')
           : '<p style="color: var(--text-muted); font-size: 0.82rem;">No users in this filter.</p>';
 
+        const adminButtonsHtml = showAdminOfferControls
+          ? `
+            <button type="button" class="btn-subtle btn-sm" onclick="togglePauseOffer('${offer.id}', ${paused})">
+              ${paused ? 'Resume' : 'Pause'}
+            </button>
+            <button type="button" class="btn-danger-sm" onclick="deleteOfferEverywhere('${offer.id}')">
+              Delete
+            </button>
+          `
+          : '';
+
         const card = document.createElement('div');
         card.className = 'offer-item';
 
@@ -2036,10 +2218,11 @@
             <div class="offer-badges">
               <span class="type-badge">${offer.offer_type}</span>
               <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
-              <span class="pill-tag">Approved: ${approvedIdsSet.size}/${allPartnerUsersList.length}</span>
+              <span class="${paused ? 'status-suspended-pill' : 'pill-tag'}">${paused ? 'Paused' : `Approved: ${approvedIdsSet.size}/${allPartnerUsersList.length}`}</span>
               <button type="button" class="btn-subtle btn-sm" title="View Users &amp; Approve" onclick="toggleOfferEyePanel('${offer.id}')">
                 👁
               </button>
+              ${adminButtonsHtml}
             </div>
           </div>
 
@@ -2222,11 +2405,13 @@
     }
 
     // ==========================================
-    // CREATOR DASHBOARD STATE & LOGIC
+    // CREATOR DASHBOARD (Copy Link + View Details Alias)
     // ==========================================
     let currentCreatorProfile = null;
     let creatorSelectedRange = 'all';
     let creatorAllOffers = [];
+    const creatorDetailsOpenState = {};
+    const creatorGeneratedAliases = {};
 
     async function initCreatorDashboard(profile) {
       currentCreatorProfile = profile;
@@ -2243,6 +2428,103 @@
       await loadCreatorStats();
     }
 
+    function buildCreatorBaseLink(offerId) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      return `${baseUrl}?offer_id=${offerId}&creator_id=${currentCreatorProfile.id}`;
+    }
+
+    function buildCreatorFinalLink(offerId) {
+      const base = buildCreatorBaseLink(offerId);
+      const alias = creatorGeneratedAliases[offerId];
+      if (!alias) return base;
+      return `${base}&alias=${encodeURIComponent(alias)}`;
+    }
+
+    function toggleCreatorOfferDetails(offerId) {
+      creatorDetailsOpenState[offerId] = !creatorDetailsOpenState[offerId];
+      renderCreatorOffersList();
+    }
+
+    function generateCreatorAliasLink(offerId) {
+      const inputEl = document.getElementById(`aliasInput_${offerId}`);
+      if (!inputEl) return;
+      const cleanAlias = inputEl.value.trim().replace(/\s+/g, '_');
+      if (!cleanAlias) {
+        showToast('Enter an alias name first', true);
+        return;
+      }
+      creatorGeneratedAliases[offerId] = cleanAlias;
+      showToast('Alias Link Generated');
+      renderCreatorOffersList();
+    }
+
+    function copyCreatorOfferLink(offerId) {
+      const finalLink = buildCreatorFinalLink(offerId);
+      navigator.clipboard.writeText(finalLink).then(() => {
+        showToast('Tracking Link Copied');
+      });
+    }
+
+    function renderCreatorOffersList() {
+      const linksContainer = document.getElementById('creatorApprovedLinksList');
+      linksContainer.innerHTML = '';
+
+      if (creatorAllOffers.length === 0) {
+        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No offers available yet.</p>';
+        return;
+      }
+
+      creatorAllOffers.forEach((offer) => {
+        const finalLink = buildCreatorFinalLink(offer.id);
+        const isDetailsOpen = !!creatorDetailsOpenState[offer.id];
+        const savedAlias = creatorGeneratedAliases[offer.id] || '';
+
+        const item = document.createElement('div');
+        item.className = 'offer-item';
+        item.innerHTML = `
+          <div class="offer-head">
+            <div>
+              <div class="offer-title">${offer.name}</div>
+              <div class="offer-url">${finalLink}</div>
+            </div>
+            <div class="offer-badges">
+              <span class="type-badge">${offer.offer_type}</span>
+              <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
+              <button type="button" class="btn-subtle btn-sm" onclick="toggleCreatorOfferDetails('${offer.id}')">
+                View Details
+              </button>
+              <button type="button" class="btn-gradient btn-sm" onclick="copyCreatorOfferLink('${offer.id}')">
+                Copy Link
+              </button>
+            </div>
+          </div>
+
+          <div id="creatorDetails_${offer.id}" class="eye-panel-box ${isDetailsOpen ? '' : 'hidden'}">
+            <div style="font-size:0.84rem; font-weight:600; margin-bottom:6px;">Offer &amp; Alias Link Builder</div>
+            <div class="offer-url" style="margin-bottom:12px;">Current Link: ${finalLink}</div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <input
+                type="text"
+                id="aliasInput_${offer.id}"
+                class="input-field"
+                style="max-width:240px; padding:9px 13px;"
+                placeholder="Enter alias (e.g. mychannel)"
+                value="${savedAlias}"
+              />
+              <button type="button" class="btn-gradient btn-sm" onclick="generateCreatorAliasLink('${offer.id}')">
+                Generate Alias Link
+              </button>
+              <button type="button" class="btn-subtle btn-sm" onclick="copyCreatorOfferLink('${offer.id}')">
+                Copy Link
+              </button>
+            </div>
+          </div>
+        `;
+        linksContainer.appendChild(item);
+      });
+    }
+
     async function loadCreatorOffers() {
       const { data: offers, error } = await supabaseClient
         .from('offers')
@@ -2254,36 +2536,10 @@
         return;
       }
 
-      creatorAllOffers = offers || [];
-      const linksContainer = document.getElementById('creatorApprovedLinksList');
-      linksContainer.innerHTML = '';
-
-      if (creatorAllOffers.length === 0) {
-        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No offers available yet.</p>';
-        return;
-      }
-
-      const baseUrl = window.location.origin + window.location.pathname;
-
-      creatorAllOffers.forEach((offer) => {
-        const trackLink = `${baseUrl}?offer_id=${offer.id}&creator_id=${currentCreatorProfile.id}`;
-        const item = document.createElement('div');
-        item.className = 'offer-item';
-        item.innerHTML = `
-          <div class="offer-head">
-            <div>
-              <div class="offer-title">${offer.name}</div>
-              <div class="offer-url">${trackLink}</div>
-            </div>
-            <div class="offer-badges">
-              <span class="type-badge">${offer.offer_type}</span>
-              <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
-              <button type="button" class="btn-gradient btn-sm" onclick="navigator.clipboard.writeText('${trackLink}').then(() => showToast('Tracking Link Copied'))">Copy Link</button>
-            </div>
-          </div>
-        `;
-        linksContainer.appendChild(item);
-      });
+      creatorAllOffers = (offers || []).filter(
+        (o) => !deletedOfferIds.has(o.id) && o.status !== 'deleted' && !isOfferPaused(o)
+      );
+      renderCreatorOffersList();
     }
 
     async function loadCreatorStats() {
