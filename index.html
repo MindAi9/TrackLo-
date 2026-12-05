@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseTrack — Affiliate & Partner Network</title>
+  <title>PulseTrack — Affiliate &amp; Partner Network</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,7 +13,7 @@
       --bg-midnight: #0f0a1f;
       --bg-navy: #121738;
       --bg-indigo: #1b113a;
-      --glass-bg: rgba(25, 19, 54, 0.62);
+      --glass-bg: rgba(25, 19, 54, 0.65);
       --glass-border: rgba(182, 132, 255, 0.24);
       --purple-glow: 0 12px 36px rgba(139, 92, 246, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       --btn-gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
@@ -45,16 +45,15 @@
       overflow-x: hidden;
     }
 
-    /* Top Notification Toast */
     .toast-banner {
       position: fixed;
       top: -90px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 9999;
+      z-index: 10000;
       padding: 14px 26px;
       border-radius: 16px;
-      background: rgba(29, 20, 62, 0.94);
+      background: rgba(29, 20, 62, 0.96);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(236, 72, 153, 0.45);
       box-shadow: 0 14px 38px rgba(139, 92, 246, 0.38);
@@ -86,7 +85,6 @@
       box-shadow: 0 0 12px var(--danger);
     }
 
-    /* Glass Card */
     .glass-card {
       background: var(--glass-bg);
       backdrop-filter: blur(18px);
@@ -96,14 +94,13 @@
       box-shadow: var(--purple-glow);
     }
 
-    /* Buttons */
     .btn-gradient {
       background: var(--btn-gradient);
       color: #f8f5ff;
       border: none;
       border-radius: 14px;
-      padding: 12px 22px;
-      font-size: 0.9rem;
+      padding: 11px 20px;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -116,7 +113,7 @@
 
     .btn-gradient:hover {
       background: var(--btn-gradient-hover);
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       box-shadow: 0 12px 28px rgba(236, 72, 153, 0.38);
     }
 
@@ -136,6 +133,10 @@
       font-weight: 500;
       cursor: pointer;
       transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-subtle:hover {
@@ -144,24 +145,22 @@
     }
 
     .btn-sm {
-      padding: 8px 14px;
-      font-size: 0.8rem;
-      border-radius: 12px;
+      padding: 7px 13px;
+      font-size: 0.78rem;
+      border-radius: 11px;
     }
 
-    /* Inputs */
     .form-group {
       display: flex;
       flex-direction: column;
       gap: 7px;
-      margin-bottom: 16px;
+      margin-bottom: 15px;
     }
 
     .form-group label {
       font-size: 0.82rem;
       font-weight: 500;
       color: var(--text-secondary);
-      letter-spacing: 0.2px;
     }
 
     .input-field, .select-field {
@@ -169,9 +168,9 @@
       background: var(--input-bg);
       border: 1px solid rgba(167, 139, 250, 0.26);
       border-radius: 14px;
-      padding: 12px 15px;
+      padding: 11px 14px;
       color: var(--text-primary);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -192,6 +191,90 @@
 
     .hidden {
       display: none !important;
+    }
+
+    /* Side Drawer Navigation */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 18, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      max-width: 82vw;
+      height: 100vh;
+      background: rgba(20, 14, 45, 0.97);
+      border-right: 1px solid rgba(182, 132, 255, 0.28);
+      box-shadow: 16px 0 40px rgba(8, 4, 22, 0.75);
+      z-index: 2001;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.18);
+    }
+
+    .drawer-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .drawer-nav-btn:hover, .drawer-nav-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.22));
+      border-color: rgba(192, 132, 252, 0.35);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      background: rgba(139, 92, 246, 0.16);
+      color: var(--text-primary);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(139, 92, 246, 0.28);
     }
 
     /* Login Section */
@@ -242,35 +325,43 @@
     .dashboard-shell {
       max-width: 1240px;
       margin: 0 auto;
-      padding: 28px 20px 60px;
+      padding: 24px 18px 64px;
     }
 
     .topbar {
-      padding: 18px 24px;
-      margin-bottom: 26px;
+      padding: 16px 22px;
+      margin-bottom: 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 16px;
+      gap: 14px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .topbar-left-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
 
     .topbar-left h2 {
-      font-size: 1.32rem;
+      font-size: 1.25rem;
       font-weight: 600;
     }
 
     .topbar-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       margin-top: 4px;
     }
 
     .pill-tag {
-      font-size: 0.78rem;
-      padding: 4px 12px;
+      font-size: 0.75rem;
+      padding: 4px 11px;
       border-radius: 999px;
       background: rgba(139, 92, 246, 0.2);
       border: 1px solid rgba(192, 132, 252, 0.32);
@@ -278,23 +369,15 @@
       font-weight: 500;
     }
 
-    /* Grid Layouts */
-    .stats-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 18px;
-      margin-bottom: 26px;
-    }
-
     .stats-grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-      margin-bottom: 26px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
     }
 
     .stat-card {
-      padding: 22px 24px;
+      padding: 20px 22px;
       position: relative;
       overflow: hidden;
     }
@@ -302,68 +385,70 @@
     .stat-card::after {
       content: "";
       position: absolute;
-      width: 90px;
-      height: 90px;
-      right: -20px;
-      bottom: -20px;
+      width: 84px;
+      height: 84px;
+      right: -18px;
+      bottom: -18px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(236, 72, 153, 0.22), transparent 70%);
       pointer-events: none;
     }
 
     .stat-label {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: var(--text-secondary);
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .stat-value {
-      font-size: 1.85rem;
+      font-size: 1.75rem;
       font-weight: 700;
       color: var(--text-primary);
     }
 
     .admin-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 22px;
-      margin-bottom: 26px;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 22px;
     }
 
     .panel-card {
-      padding: 24px;
+      padding: 22px;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 1;
     }
 
     .panel-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     .panel-sub {
       font-size: 0.82rem;
       color: var(--text-secondary);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    /* Offers List */
     .offer-list {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .offer-item {
-      padding: 18px 20px;
+      padding: 16px 18px;
       border-radius: 18px;
       background: rgba(16, 12, 38, 0.68);
       border: 1px solid rgba(167, 139, 250, 0.22);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .offer-head {
@@ -375,12 +460,12 @@
     }
 
     .offer-title {
-      font-size: 1.02rem;
+      font-size: 1rem;
       font-weight: 600;
     }
 
     .offer-url {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
       word-break: break-all;
       margin-top: 3px;
@@ -396,7 +481,7 @@
     .type-badge {
       padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       background: rgba(236, 72, 153, 0.2);
       border: 1px solid rgba(236, 72, 153, 0.4);
@@ -406,7 +491,7 @@
     .payout-badge {
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       background: rgba(52, 211, 153, 0.16);
       border: 1px solid rgba(52, 211, 153, 0.35);
@@ -427,13 +512,13 @@
       margin-top: 8px;
       padding: 14px;
       border-radius: 14px;
-      background: rgba(25, 18, 56, 0.8);
+      background: rgba(25, 18, 56, 0.85);
       border: 1px solid rgba(167, 139, 250, 0.24);
     }
 
     .creator-check-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 10px;
       margin: 12px 0;
     }
@@ -446,51 +531,38 @@
       border-radius: 12px;
       background: rgba(15, 11, 34, 0.7);
       border: 1px solid rgba(167, 139, 250, 0.2);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
     .check-pill input[type="checkbox"] {
       accent-color: #ec4899;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
     }
 
-    /* Postback & Tracking Box */
-    .code-output {
-      background: rgba(12, 9, 28, 0.85);
-      border: 1px solid rgba(167, 139, 250, 0.26);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.8rem;
-      color: #e9d5ff;
-      word-break: break-all;
-      margin-top: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    /* Creator Filter Bar */
+    /* Filter Toolbar + High Z-Index Date Menu */
     .filter-toolbar {
-      padding: 18px 22px;
-      margin-bottom: 24px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 16px;
+      position: relative;
+      z-index: 500;
     }
 
     .filter-left {
-      min-width: 240px;
+      min-width: 220px;
       flex: 1;
       max-width: 340px;
     }
 
     .date-dropdown-wrap {
       position: relative;
+      z-index: 600;
     }
 
     .date-menu {
@@ -500,11 +572,11 @@
       min-width: 195px;
       padding: 8px;
       border-radius: 16px;
-      background: rgba(23, 17, 51, 0.96);
+      background: rgba(23, 17, 51, 0.98);
       backdrop-filter: blur(18px);
-      border: 1px solid rgba(192, 132, 252, 0.34);
-      box-shadow: 0 16px 36px rgba(10, 6, 28, 0.7);
-      z-index: 50;
+      border: 1px solid rgba(192, 132, 252, 0.36);
+      box-shadow: 0 18px 42px rgba(8, 4, 24, 0.85);
+      z-index: 999;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -528,16 +600,15 @@
       font-weight: 600;
     }
 
-    /* Table */
     .table-wrap {
       overflow-x: auto;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     th, td {
@@ -549,31 +620,37 @@
     th {
       color: var(--text-secondary);
       font-weight: 600;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.5px;
     }
 
-    /* Payment Section */
-    .payment-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
-      align-items: start;
+    .creator-row-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(236, 72, 153, 0.55);
+      text-underline-offset: 3px;
     }
 
-    .screenshot-note {
-      padding: 18px;
-      border-radius: 16px;
-      background: rgba(139, 92, 246, 0.14);
-      border: 1px dashed rgba(236, 72, 153, 0.45);
-      font-size: 0.86rem;
-      line-height: 1.65;
-      color: var(--text-secondary);
-    }
-
-    .screenshot-note strong {
+    .creator-row-btn:hover {
       color: #f5d0fe;
+    }
+
+    .today-earnings-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: rgba(15, 11, 34, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
   </style>
 </head>
@@ -583,6 +660,19 @@
     <span class="toast-dot"></span>
     <span id="toastMessage">Notification</span>
   </div>
+
+  <!-- Drawer Backdrop & Side Navigation -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeSideDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="Navigation Menu">
+    <div class="drawer-header">
+      <div>
+        <div style="font-size: 0.95rem; font-weight: 700;">PulseTrack</div>
+        <div id="drawerRoleSubtitle" style="font-size: 0.74rem; color: var(--text-secondary);">Menu</div>
+      </div>
+      <button type="button" class="btn-subtle btn-sm" onclick="closeSideDrawer()">✕</button>
+    </div>
+    <div id="drawerNavLinks" style="display:flex; flex-direction:column; gap:6px;"></div>
+  </aside>
 
   <!-- Tracking Redirect Overlay -->
   <div id="redirectOverlay" class="login-wrapper hidden">
@@ -598,7 +688,7 @@
     <div class="glass-card login-box">
       <div class="brand-badge">✦ PulseTrack Partner Network</div>
       <h1>Welcome Back</h1>
-      <p>Sign in with your Email & Password to access your dashboard.</p>
+      <p>Sign in with your Email &amp; Password to access your dashboard.</p>
 
       <form id="loginForm">
         <div class="form-group">
@@ -616,78 +706,188 @@
     </div>
   </section>
 
-  <!-- 2. ADMIN DASHBOARD -->
+  <!-- 2. ADMIN / PUBLISHER DASHBOARD -->
   <section id="adminDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
-      <div class="topbar-left">
-        <h2>Admin Control Center</h2>
-        <div class="topbar-meta">
-          <span class="pill-tag" id="adminEmailTag">admin@network</span>
-          <span class="pill-tag">Role: Admin</span>
+      <div class="topbar-left-group">
+        <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
+        <div class="topbar-left">
+          <h2 id="staffPanelTitle">Admin Control Center</h2>
+          <div class="topbar-meta">
+            <span class="pill-tag" id="adminEmailTag">admin@network</span>
+            <span class="pill-tag" id="staffRoleBadge">Role: Admin</span>
+          </div>
         </div>
       </div>
       <button id="adminSignOutBtn" class="btn-subtle">Sign Out</button>
     </header>
 
-    <div class="stats-grid-3">
-      <div class="glass-card stat-card">
-        <div class="stat-label">Total Creators Clicks</div>
-        <div class="stat-value" id="adminTotalClicks">0</div>
+    <!-- Date Filter Bar (High Z-Index so never hidden behind forms) -->
+    <div class="glass-card filter-toolbar">
+      <div class="filter-left">
+        <label for="staffOfferSelect" style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px; font-weight:600; letter-spacing:0.5px;">FILTER BY OFFER</label>
+        <select id="staffOfferSelect" class="select-field">
+          <option value="all">All Offers</option>
+        </select>
       </div>
-      <div class="glass-card stat-card">
-        <div class="stat-label">Total Conversions</div>
-        <div class="stat-value" id="adminTotalConversions">0</div>
-      </div>
-      <div class="glass-card stat-card">
-        <div class="stat-label">Total Creators Payout</div>
-        <div class="stat-value" id="adminTotalPayout">₹0.00</div>
+
+      <div class="date-dropdown-wrap">
+        <button type="button" id="staffDateFilterBtn" class="btn-gradient">
+          DATE: <span id="staffSelectedDateLabel">All Time</span> ▾
+        </button>
+        <div id="staffDateFilterMenu" class="date-menu hidden">
+          <button type="button" class="date-option" data-range="today">Today</button>
+          <button type="button" class="date-option" data-range="yesterday">Yesterday</button>
+          <button type="button" class="date-option" data-range="last7">Last 7 Days</button>
+          <button type="button" class="date-option" data-range="lastMonth">Last Month</button>
+          <button type="button" class="date-option active" data-range="all">All Time</button>
+        </div>
       </div>
     </div>
 
-    <div class="admin-grid">
-      <!-- Add User -->
+    <!-- TAB: DASHBOARD -->
+    <div id="staffTabDashboard" class="staff-tab-pane">
+      <div class="stats-grid-4">
+        <div class="glass-card stat-card">
+          <div class="stat-label">Unique Clicks</div>
+          <div class="stat-value" id="adminUniqueClicks">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Conversions</div>
+          <div class="stat-value" id="adminTotalConversions">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Conversion Rate</div>
+          <div class="stat-value" id="adminConvRate">0.00%</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Total Payout</div>
+          <div class="stat-value" id="adminTotalPayout">₹0.00</div>
+        </div>
+      </div>
+
+      <!-- Offer-Wise Payout Breakdown -->
       <div class="glass-card panel-card">
+        <h3 class="panel-title">Offer-Wise Payout</h3>
+        <p class="panel-sub">See how much payout each offer is generating.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Offer Name</th>
+                <th>Offer Rate</th>
+                <th>Conversions</th>
+                <th>Total Payout</th>
+              </tr>
+            </thead>
+            <tbody id="offerWisePayoutBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading offer payouts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Creator List (Tap creator to check Today's Earnings) -->
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Creators Today Earnings</h3>
+        <p class="panel-sub">Tap any creator to see how much they earned today.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Creator</th>
+                <th>Partner ID</th>
+                <th>Today Payout</th>
+              </tr>
+            </thead>
+            <tbody id="creatorTodayListBody">
+              <tr><td colspan="3" style="color: var(--text-muted);">Loading creators...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="selectedCreatorTodayBox" class="today-earnings-box hidden">
+          <div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Selected Creator Today Earnings</div>
+            <div id="selectedCreatorTodayName" style="font-size:0.95rem; font-weight:600; margin-top:2px;">—</div>
+          </div>
+          <div id="selectedCreatorTodayAmount" style="font-size:1.25rem; font-weight:700; color:#a7f3d0;">₹0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: USERS (Admin & Publisher) -->
+    <div id="staffTabUsers" class="staff-tab-pane hidden">
+      <div id="adminAddUserCard" class="glass-card panel-card">
         <h3 class="panel-title">Add User</h3>
-        <p class="panel-sub">Create a new partner account directly from admin panel.</p>
+        <p class="panel-sub">Create a new partner account directly from the panel.</p>
         <form id="addUserForm">
-          <div class="form-group">
-            <label for="newUserEmail">Email</label>
-            <input type="email" id="newUserEmail" class="input-field" placeholder="creator@example.com" required />
+          <div class="admin-grid" style="margin-bottom: 0;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserEmail">Email</label>
+              <input type="email" id="newUserEmail" class="input-field" placeholder="creator@example.com" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserPassword">Password</label>
+              <input type="password" id="newUserPassword" class="input-field" placeholder="Minimum 6 characters" minlength="6" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="newUserRole">Role</label>
+              <select id="newUserRole" class="select-field">
+                <option value="creator" selected>Creator</option>
+                <option value="publisher">Publisher</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
           </div>
-          <div class="form-group">
-            <label for="newUserPassword">Password</label>
-            <input type="password" id="newUserPassword" class="input-field" placeholder="Minimum 6 characters" minlength="6" required />
-          </div>
-          <div class="form-group">
-            <label for="newUserRole">Role</label>
-            <select id="newUserRole" class="select-field">
-              <option value="creator" selected>Creator</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
-          <button type="submit" id="createUserBtn" class="btn-gradient" style="width: 100%;">Create</button>
+          <button type="submit" id="createUserBtn" class="btn-gradient" style="margin-top: 14px;">Create User</button>
         </form>
       </div>
 
-      <!-- Add New Offer -->
+      <!-- User Balance Add / Subtract & Summary -->
       <div class="glass-card panel-card">
+        <h3 class="panel-title">Manage Users &amp; Payout Adjustment</h3>
+        <p class="panel-sub">Add or subtract payout adjustment for any creator.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Partner ID</th>
+                <th>Email</th>
+                <th>Clicks</th>
+                <th>Conversions</th>
+                <th>Net Payout</th>
+                <th>Add / Subtract (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="adminCreatorsTableBody">
+              <tr><td colspan="6" style="color: var(--text-muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: OFFERS (Admin & Publisher) -->
+    <div id="staffTabOffers" class="staff-tab-pane hidden">
+      <div id="adminAddOfferCard" class="glass-card panel-card">
         <h3 class="panel-title">Add New Offer</h3>
         <p class="panel-sub">Launch a CPI, CPR, or CPS campaign for your creators.</p>
         <form id="addOfferForm">
-          <div class="form-group">
-            <label for="offerName">Offer Name</label>
-            <input type="text" id="offerName" class="input-field" placeholder="e.g. FinApp Android Install" required />
-          </div>
-          <div class="form-group">
-            <label for="offerUrl">Offer URL (use {click_id} macro)</label>
-            <input type="url" id="offerUrl" class="input-field" placeholder="https://advertiser.com/track?sub_id={click_id}" required />
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-            <div class="form-group">
+          <div class="admin-grid" style="margin-bottom: 0;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="offerName">Offer Name</label>
+              <input type="text" id="offerName" class="input-field" placeholder="e.g. FinApp Android Install" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="offerUrl">Offer URL (use {click_id} macro)</label>
+              <input type="url" id="offerUrl" class="input-field" placeholder="https://advertiser.com/track?sub_id={click_id}" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
               <label for="offerPayout">Payout (₹)</label>
               <input type="number" step="0.01" min="0" id="offerPayout" class="input-field" placeholder="25.00" required />
             </div>
-            <div class="form-group">
+            <div class="form-group" style="margin-bottom:0;">
               <label for="offerType">Offer Type</label>
               <select id="offerType" class="select-field" required>
                 <option value="CPI">CPI</option>
@@ -696,94 +896,40 @@
               </select>
             </div>
           </div>
-          <button type="submit" id="addOfferBtn" class="btn-gradient" style="width: 100%;">Add Offer</button>
+          <button type="submit" id="addOfferBtn" class="btn-gradient" style="margin-top: 14px;">Add Offer</button>
         </form>
       </div>
-    </div>
 
-    <!-- Offer Management List -->
-    <div class="glass-card panel-card" style="margin-bottom: 26px;">
-      <h3 class="panel-title">Offer Management</h3>
-      <p class="panel-sub">Approve offers for all creators, select specific creators, or update payout instantly.</p>
-      <div id="adminOffersContainer" class="offer-list">
-        <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
-      </div>
-    </div>
-
-    <!-- Generate Postback & Tracking Link -->
-    <div class="glass-card panel-card" style="margin-bottom: 26px;">
-      <h3 class="panel-title">Tracking & Postback Generator</h3>
-      <p class="panel-sub">Select an Offer & Creator to generate a ready-to-use Tracking Link and S2S Postback URL.</p>
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; align-items: end;">
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="pbOfferSelect">Select Offer</label>
-          <select id="pbOfferSelect" class="select-field"></select>
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Offer Management</h3>
+        <p class="panel-sub">Approve offers for creators or update payout instantly.</p>
+        <div id="adminOffersContainer" class="offer-list">
+          <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
         </div>
-        <div class="form-group" style="margin-bottom: 0;">
-          <label for="pbCreatorSelect">Select Creator</label>
-          <select id="pbCreatorSelect" class="select-field"></select>
-        </div>
-        <button type="button" id="generatePostbackBtn" class="btn-gradient">Generate Postback</button>
-      </div>
-
-      <div id="generatedLinksBox" class="hidden" style="margin-top: 18px;">
-        <div style="margin-bottom: 12px;">
-          <span style="font-size: 0.8rem; color: var(--text-secondary);">Creator Tracking Link:</span>
-          <div class="code-output">
-            <span id="generatedTrackingUrl"></span>
-            <button type="button" class="btn-subtle btn-sm" onclick="copyText('generatedTrackingUrl')">Copy</button>
-          </div>
-        </div>
-        <div>
-          <span style="font-size: 0.8rem; color: var(--text-secondary);">Advertiser S2S Postback URL:</span>
-          <div class="code-output">
-            <span id="generatedPostbackUrl"></span>
-            <button type="button" class="btn-subtle btn-sm" onclick="copyText('generatedPostbackUrl')">Copy</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Creator Performance Summary -->
-    <div class="glass-card panel-card">
-      <h3 class="panel-title">Creator Performance Summary</h3>
-      <p class="panel-sub">Real-time clicks, conversions, and payout across all creators.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Partner ID</th>
-              <th>Creator Email</th>
-              <th>Payment Details</th>
-              <th>Total Clicks</th>
-              <th>Conversions</th>
-              <th>Total Payout</th>
-            </tr>
-          </thead>
-          <tbody id="adminCreatorsTableBody">
-            <tr><td colspan="6" style="color: var(--text-muted);">Loading creator stats...</td></tr>
-          </tbody>
-        </table>
       </div>
     </div>
   </section>
 
-  <!-- 3. CREATOR DASHBOARD -->
+  <!-- 3. CREATOR DASHBOARD (Dashboard & Offers Only — No UPI/Payment Form) -->
   <section id="creatorDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
-      <div class="topbar-left">
-        <h2>Welcome Partner</h2>
-        <div class="topbar-meta">
-          <span class="pill-tag" id="creatorPartnerId">ID: PRT-000000</span>
-          <span class="pill-tag" id="creatorEmailTag">creator@network</span>
+      <div class="topbar-left-group">
+        <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
+        <div class="topbar-left">
+          <h2>Welcome Partner</h2>
+          <div class="topbar-meta">
+            <span class="pill-tag" id="creatorPartnerId">ID: PRT-000000</span>
+            <span class="pill-tag" id="creatorEmailTag">creator@network</span>
+          </div>
         </div>
       </div>
       <button id="creatorSignOutBtn" class="btn-subtle">Sign Out</button>
     </header>
 
+    <!-- Date Filter Bar (High Z-Index so never hidden behind forms/cards) -->
     <div class="glass-card filter-toolbar">
       <div class="filter-left">
-        <label for="creatorOfferSelect" style="display:block; font-size:0.76rem; color:var(--text-secondary); margin-bottom:6px; font-weight:600; letter-spacing:0.5px;">SELECT OFFER</label>
+        <label for="creatorOfferSelect" style="display:block; font-size:0.74rem; color:var(--text-secondary); margin-bottom:6px; font-weight:600; letter-spacing:0.5px;">SELECT OFFER</label>
         <select id="creatorOfferSelect" class="select-field">
           <option value="all">All Approved Offers</option>
         </select>
@@ -791,69 +937,67 @@
 
       <div class="date-dropdown-wrap">
         <button type="button" id="dateFilterBtn" class="btn-gradient">
-          DATE FILTER: <span id="selectedDateLabel">All Time</span> ▾
+          DATE: <span id="selectedDateLabel">All Time</span> ▾
         </button>
         <div id="dateFilterMenu" class="date-menu hidden">
           <button type="button" class="date-option" data-range="today">Today</button>
           <button type="button" class="date-option" data-range="yesterday">Yesterday</button>
           <button type="button" class="date-option" data-range="last7">Last 7 Days</button>
-          <button type="button" class="date-option" data-range="lastWeek">Last Week</button>
           <button type="button" class="date-option" data-range="lastMonth">Last Month</button>
           <button type="button" class="date-option active" data-range="all">All Time</button>
         </div>
       </div>
     </div>
 
-    <div class="stats-grid-4">
-      <div class="glass-card stat-card">
-        <div class="stat-label">UNIQUE CLICKS</div>
-        <div class="stat-value" id="creatorUniqueClicks">0</div>
+    <!-- CREATOR TAB: DASHBOARD -->
+    <div id="creatorTabDashboard" class="creator-tab-pane">
+      <div class="stats-grid-4">
+        <div class="glass-card stat-card">
+          <div class="stat-label">UNIQUE CLICKS</div>
+          <div class="stat-value" id="creatorUniqueClicks">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">CONVERSIONS</div>
+          <div class="stat-value" id="creatorConversions">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">CONVERSION RATE</div>
+          <div class="stat-value" id="creatorConvRate">0.00%</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">TOTAL PAYOUT</div>
+          <div class="stat-value" id="creatorTotalPayout">₹0.00</div>
+        </div>
       </div>
-      <div class="glass-card stat-card">
-        <div class="stat-label">CONVERSIONS</div>
-        <div class="stat-value" id="creatorConversions">0</div>
-      </div>
-      <div class="glass-card stat-card">
-        <div class="stat-label">CONVERSION RATE</div>
-        <div class="stat-value" id="creatorConvRate">0.00%</div>
-      </div>
-      <div class="glass-card stat-card">
-        <div class="stat-label">TOTAL PAYOUT</div>
-        <div class="stat-value" id="creatorTotalPayout">₹0.00</div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Offer-Wise Earnings</h3>
+        <p class="panel-sub">Payout breakdown across your offers.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Offer</th>
+                <th>Rate</th>
+                <th>Conversions</th>
+                <th>Payout</th>
+              </tr>
+            </thead>
+            <tbody id="creatorOfferEarningsBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading offer earnings...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <div class="glass-card panel-card" style="margin-bottom: 24px;">
-      <h3 class="panel-title">Your Approved Tracking Links</h3>
-      <p class="panel-sub">Copy your personal tracking URL for any admin-approved offer.</p>
-      <div id="creatorApprovedLinksList" class="offer-list">
-        <p style="color: var(--text-muted); font-size: 0.86rem;">No approved offers yet.</p>
-      </div>
-    </div>
-
-    <div class="glass-card panel-card">
-      <h3 class="panel-title">Payment Information</h3>
-      <p class="panel-sub">Save your payment details for manual settlement verification.</p>
-      <div class="payment-grid">
-        <form id="creatorPaymentForm">
-          <div class="form-group">
-            <label for="paymentMethodInput">Payment Method</label>
-            <select id="paymentMethodInput" class="select-field">
-              <option value="UPI">UPI</option>
-              <option value="Bank Transfer">Bank Transfer</option>
-              <option value="USDT (TRC20)">USDT (TRC20)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="paymentUpiInput">UPI ID / Account Details</label>
-            <input type="text" id="paymentUpiInput" class="input-field" placeholder="e.g. partner@upi or Bank A/C + IFSC" required />
-          </div>
-          <button type="submit" class="btn-gradient">Save Payment Details</button>
-        </form>
-
-        <div class="screenshot-note">
-          <strong>Manual Payout Verification:</strong><br /><br />
-          Take a clear screenshot of your dashboard stats (showing your <strong>Partner ID</strong>, <strong>Conversions</strong>, and <strong>Total Payout</strong>) and send it directly to Admin on WhatsApp / Telegram to receive your payment.
+    <!-- CREATOR TAB: OFFERS -->
+    <div id="creatorTabOffers" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Available Offers &amp; Tracking Links</h3>
+        <p class="panel-sub">Copy your personal tracking link for any active offer.</p>
+        <div id="creatorApprovedLinksList" class="offer-list">
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Loading offers...</p>
         </div>
       </div>
     </div>
@@ -861,7 +1005,7 @@
 
   <script>
     // ==========================================
-    // SUPABASE CONFIGURATION (Apni keys yahan daalein)
+    // SUPABASE CONFIGURATION
     // ==========================================
     const SUPABASE_URL = 'https://jywfntcndixujkfwricn.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_oyyxjb2AoabxF9cBM3sJ5A_slS-rtol';
@@ -878,7 +1022,6 @@
       });
     }
 
-    // Top Notification Toast Helper
     let toastTimer = null;
     function showToast(message, isError = false) {
       const banner = document.getElementById('toastBanner');
@@ -890,11 +1033,82 @@
       toastTimer = setTimeout(() => banner.classList.remove('show'), 3500);
     }
 
-    function copyText(elementId) {
-      const text = document.getElementById(elementId).textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('Copied to clipboard');
+    // ==========================================
+    // SIDE NAVIGATION DRAWER & ROLE MENUS
+    // ==========================================
+    let activeUserRole = 'creator';
+    let activeStaffTab = 'dashboard';
+    let activeCreatorTab = 'dashboard';
+
+    function openSideDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('sideDrawer').classList.add('open');
+    }
+
+    function closeSideDrawer() {
+      document.getElementById('sideDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    function buildDrawerMenu(role) {
+      activeUserRole = role;
+      const navContainer = document.getElementById('drawerNavLinks');
+      const roleSub = document.getElementById('drawerRoleSubtitle');
+      navContainer.innerHTML = '';
+
+      if (role === 'creator') {
+        roleSub.textContent = 'Creator Menu';
+        navContainer.innerHTML = `
+          <button type="button" class="drawer-nav-btn active" data-ctab="dashboard" onclick="switchCreatorTab('dashboard')">
+            <span>Dashboard</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="offers" onclick="switchCreatorTab('offers')">
+            <span>Offers</span><span>›</span>
+          </button>
+        `;
+      } else {
+        const label = role === 'publisher' ? 'Publisher Menu' : 'Admin Menu';
+        roleSub.textContent = label;
+        navContainer.innerHTML = `
+          <button type="button" class="drawer-nav-btn active" data-stab="dashboard" onclick="switchStaffTab('dashboard')">
+            <span>Dashboard</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="users" onclick="switchStaffTab('users')">
+            <span>Users</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="offers" onclick="switchStaffTab('offers')">
+            <span>Offers</span><span>›</span>
+          </button>
+        `;
+      }
+    }
+
+    function switchStaffTab(tabName) {
+      activeStaffTab = tabName;
+      document.querySelectorAll('.staff-tab-pane').forEach((p) => p.classList.add('hidden'));
+      const target = document.getElementById(
+        tabName === 'users' ? 'staffTabUsers' : tabName === 'offers' ? 'staffTabOffers' : 'staffTabDashboard'
+      );
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.stab === tabName);
       });
+      closeSideDrawer();
+    }
+
+    function switchCreatorTab(tabName) {
+      activeCreatorTab = tabName;
+      document.querySelectorAll('.creator-tab-pane').forEach((p) => p.classList.add('hidden'));
+      const target = document.getElementById(
+        tabName === 'offers' ? 'creatorTabOffers' : 'creatorTabDashboard'
+      );
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.ctab === tabName);
+      });
+      closeSideDrawer();
     }
 
     // ==========================================
@@ -954,29 +1168,100 @@
     }
 
     // ==========================================
-    // ADMIN DASHBOARD LOGIC
+    // DATE RANGE HELPER
     // ==========================================
-    let currentAdminProfile = null;
+    function getDateBounds(range) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      switch (range) {
+        case 'today':
+          return { start: startOfToday.toISOString(), end: null };
+        case 'yesterday': {
+          const yStart = new Date(startOfToday);
+          yStart.setDate(yStart.getDate() - 1);
+          return { start: yStart.toISOString(), end: startOfToday.toISOString() };
+        }
+        case 'last7': {
+          const d7 = new Date(startOfToday);
+          d7.setDate(d7.getDate() - 6);
+          return { start: d7.toISOString(), end: null };
+        }
+        case 'lastMonth': {
+          const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+          const firstOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          return { start: firstOfLastMonth.toISOString(), end: firstOfThisMonth.toISOString() };
+        }
+        case 'all':
+        default:
+          return { start: null, end: null };
+      }
+    }
+
+    const manualPayoutAdjustments = {};
+
+    // ==========================================
+    // ADMIN & PUBLISHER DASHBOARD LOGIC
+    // ==========================================
+    let currentStaffProfile = null;
+    let staffSelectedRange = 'all';
     let allCreatorsList = [];
     let allOffersList = [];
     let allApprovalsList = [];
 
-    async function initAdminDashboard(profile) {
-      currentAdminProfile = profile;
+    async function initStaffDashboard(profile) {
+      currentStaffProfile = profile;
+      const role = profile.role === 'publisher' ? 'publisher' : 'admin';
+
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
       document.getElementById('adminDashboard').classList.remove('hidden');
+
       document.getElementById('adminEmailTag').textContent = profile.email;
-      await refreshAdminData();
+      if (role === 'publisher') {
+        document.getElementById('staffPanelTitle').textContent = 'Publisher Control Center';
+        document.getElementById('staffRoleBadge').textContent = 'Role: Publisher';
+        document.getElementById('adminAddUserCard').classList.add('hidden');
+      } else {
+        document.getElementById('staffPanelTitle').textContent = 'Admin Control Center';
+        document.getElementById('staffRoleBadge').textContent = 'Role: Admin';
+        document.getElementById('adminAddUserCard').classList.remove('hidden');
+      }
+
+      buildDrawerMenu(role);
+      switchStaffTab('dashboard');
+      await refreshStaffData();
     }
 
-    async function refreshAdminData() {
-      const [profilesRes, offersRes, approvalsRes, clicksRes, convRes] = await Promise.all([
+    async function refreshStaffData() {
+      const selectedOffer = document.getElementById('staffOfferSelect').value || 'all';
+      const { start, end } = getDateBounds(staffSelectedRange);
+
+      let clicksQuery = supabaseClient.from('clicks').select('id, creator_id, offer_id, is_unique, created_at');
+      let convQuery = supabaseClient.from('conversions').select('id, creator_id, offer_id, payout, created_at');
+
+      if (selectedOffer !== 'all') {
+        clicksQuery = clicksQuery.eq('offer_id', selectedOffer);
+        convQuery = convQuery.eq('offer_id', selectedOffer);
+      }
+      if (start) {
+        clicksQuery = clicksQuery.gte('created_at', start);
+        convQuery = convQuery.gte('created_at', start);
+      }
+      if (end) {
+        clicksQuery = clicksQuery.lt('created_at', end);
+        convQuery = convQuery.lt('created_at', end);
+      }
+
+      const startOfTodayIso = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toISOString();
+
+      const [profilesRes, offersRes, approvalsRes, clicksRes, convRes, todayConvRes] = await Promise.all([
         supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
         supabaseClient.from('offers').select('*').order('created_at', { ascending: false }),
         supabaseClient.from('offer_approvals').select('*'),
-        supabaseClient.from('clicks').select('id, creator_id, is_unique'),
-        supabaseClient.from('conversions').select('id, creator_id, payout')
+        clicksQuery,
+        convQuery,
+        supabaseClient.from('conversions').select('creator_id, payout').gte('created_at', startOfTodayIso)
       ]);
 
       if (profilesRes.error) {
@@ -990,20 +1275,117 @@
       allApprovalsList = approvalsRes.data || [];
 
       const clicks = clicksRes.data || [];
+      const uniqueClicks = clicks.filter((c) => c.is_unique !== false).length;
       const conversions = convRes.data || [];
-
-      const totalClicks = clicks.length;
       const totalConversions = conversions.length;
+      const convRate = uniqueClicks > 0 ? ((totalConversions / uniqueClicks) * 100).toFixed(2) : '0.00';
       const totalPayout = conversions.reduce((sum, c) => sum + Number(c.payout || 0), 0);
 
-      document.getElementById('adminTotalClicks').textContent = totalClicks.toLocaleString();
+      document.getElementById('adminUniqueClicks').textContent = uniqueClicks.toLocaleString();
       document.getElementById('adminTotalConversions').textContent = totalConversions.toLocaleString();
+      document.getElementById('adminConvRate').textContent = `${convRate}%`;
       document.getElementById('adminTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
 
+      populateStaffOfferFilter(selectedOffer);
+      renderOfferWisePayout(conversions);
+      renderCreatorTodayEarnings(todayConvRes.data || []);
       renderAdminOffers();
-      populatePostbackSelectors();
       renderCreatorSummaryTable(clicks, conversions);
     }
+
+    function populateStaffOfferFilter(currentVal) {
+      const sel = document.getElementById('staffOfferSelect');
+      sel.innerHTML = '<option value="all">All Offers</option>';
+      allOffersList.forEach((o) => {
+        const opt = document.createElement('option');
+        opt.value = o.id;
+        opt.textContent = `${o.name} (₹${Number(o.payout).toFixed(2)})`;
+        sel.appendChild(opt);
+      });
+      if (currentVal && Array.from(sel.options).some((x) => x.value === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+
+    function renderOfferWisePayout(conversions) {
+      const tbody = document.getElementById('offerWisePayoutBody');
+      tbody.innerHTML = '';
+
+      if (allOffersList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No offers available.</td></tr>';
+        return;
+      }
+
+      allOffersList.forEach((offer) => {
+        const oConvs = conversions.filter((c) => c.offer_id === offer.id);
+        const oTotal = oConvs.reduce((sum, c) => sum + Number(c.payout || 0), 0);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${offer.name}</strong></td>
+          <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
+          <td>${oConvs.length}</td>
+          <td style="color:#a7f3d0; font-weight:600;">₹${oTotal.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCreatorTodayEarnings(todayConvs) {
+      const tbody = document.getElementById('creatorTodayListBody');
+      tbody.innerHTML = '';
+
+      if (allCreatorsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color: var(--text-muted);">No creators found.</td></tr>';
+        return;
+      }
+
+      allCreatorsList.forEach((creator) => {
+        const todaySum = todayConvs
+          .filter((c) => c.creator_id === creator.id)
+          .reduce((sum, c) => sum + Number(c.payout || 0), 0);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <button type="button" class="creator-row-btn" onclick="selectCreatorForToday('${creator.id}', '${creator.email}', ${todaySum.toFixed(2)})">
+              ${creator.email}
+            </button>
+          </td>
+          <td>${creator.partner_code || '—'}</td>
+          <td style="color:#a7f3d0; font-weight:600;">₹${todaySum.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectCreatorForToday(creatorId, email, todayAmount) {
+      const box = document.getElementById('selectedCreatorTodayBox');
+      document.getElementById('selectedCreatorTodayName').textContent = email;
+      document.getElementById('selectedCreatorTodayAmount').textContent = `₹${Number(todayAmount).toFixed(2)}`;
+      box.classList.remove('hidden');
+    }
+
+    document.getElementById('staffOfferSelect').addEventListener('change', refreshStaffData);
+
+    const staffDateBtn = document.getElementById('staffDateFilterBtn');
+    const staffDateMenu = document.getElementById('staffDateFilterMenu');
+    staffDateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      staffDateMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => staffDateMenu.classList.add('hidden'));
+
+    document.querySelectorAll('#staffDateFilterMenu .date-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#staffDateFilterMenu .date-option').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        staffSelectedRange = btn.dataset.range;
+        document.getElementById('staffSelectedDateLabel').textContent = btn.textContent;
+        staffDateMenu.classList.add('hidden');
+        refreshStaffData();
+      });
+    });
 
     document.getElementById('addUserForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1023,7 +1405,7 @@
       });
 
       btn.disabled = false;
-      btn.textContent = 'Create';
+      btn.textContent = 'Create User';
 
       if (error) {
         showToast(error.message, true);
@@ -1033,8 +1415,8 @@
       if (data?.user) {
         document.getElementById('addUserForm').reset();
         document.getElementById('newUserRole').value = 'creator';
-        showToast(role === 'creator' ? 'Creator Added Successfully' : 'Admin Added Successfully');
-        setTimeout(refreshAdminData, 600);
+        showToast('User Added Successfully');
+        setTimeout(refreshStaffData, 600);
       }
     });
 
@@ -1055,7 +1437,7 @@
           offer_url,
           payout,
           offer_type,
-          created_by: currentAdminProfile.id
+          created_by: currentStaffProfile.id
         }
       ]);
 
@@ -1069,7 +1451,7 @@
 
       document.getElementById('addOfferForm').reset();
       showToast('Offer Added Successfully');
-      await refreshAdminData();
+      await refreshStaffData();
     });
 
     function renderAdminOffers() {
@@ -1077,7 +1459,7 @@
       container.innerHTML = '';
 
       if (allOffersList.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">No offers created yet. Add an offer above.</p>';
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">No offers created yet.</p>';
         return;
       }
 
@@ -1099,7 +1481,7 @@
                   <input type="checkbox" class="creator-approval-chk" data-creator-id="${c.id}" ${
                     approvedCreatorIds.has(c.id) ? 'checked' : ''
                   } />
-                  <span>${c.email} (${c.partner_code})</span>
+                  <span>${c.email} (${c.partner_code || 'Creator'})</span>
                 </label>
               `
               )
@@ -1114,7 +1496,7 @@
             </div>
             <div class="offer-badges">
               <span class="type-badge">${offer.offer_type}</span>
-              <span class="payout-badge">Payout: ₹${Number(offer.payout).toFixed(2)}</span>
+              <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
               <span class="pill-tag">Approved: ${approvedCreatorIds.size}/${allCreatorsList.length}</span>
             </div>
           </div>
@@ -1184,7 +1566,7 @@
       }
 
       showToast('Offer Approved for All Creators');
-      await refreshAdminData();
+      await refreshStaffData();
     }
 
     async function saveSelectedCreators(offerId) {
@@ -1207,7 +1589,7 @@
       }
 
       showToast('Creator Access Updated');
-      await refreshAdminData();
+      await refreshStaffData();
     }
 
     async function updateOfferPayout(offerId) {
@@ -1230,41 +1612,21 @@
       }
 
       showToast('Offer Payout Updated');
-      await refreshAdminData();
+      await refreshStaffData();
     }
 
-    function populatePostbackSelectors() {
-      const offerSel = document.getElementById('pbOfferSelect');
-      const creatorSel = document.getElementById('pbCreatorSelect');
-
-      offerSel.innerHTML = allOffersList.length
-        ? allOffersList.map((o) => `<option value="${o.id}">${o.name} (${o.offer_type})</option>`).join('')
-        : '<option value="">No Offers</option>';
-
-      creatorSel.innerHTML = allCreatorsList.length
-        ? allCreatorsList.map((c) => `<option value="${c.id}">${c.email} (${c.partner_code})</option>`).join('')
-        : '<option value="">No Creators</option>';
-    }
-
-    document.getElementById('generatePostbackBtn').addEventListener('click', () => {
-      const offerId = document.getElementById('pbOfferSelect').value;
-      const creatorId = document.getElementById('pbCreatorSelect').value;
-
-      if (!offerId || !creatorId) {
-        showToast('Please select both Offer and Creator', true);
+    function adjustCreatorPayout(creatorId, sign) {
+      const input = document.getElementById(`adjInput_${creatorId}`);
+      const amt = parseFloat(input?.value || '0');
+      if (isNaN(amt) || amt <= 0) {
+        showToast('Enter a positive amount first', true);
         return;
       }
-
-      const baseUrl = window.location.origin + window.location.pathname;
-      const trackingLink = `${baseUrl}?offer_id=${offerId}&creator_id=${creatorId}`;
-      const postbackUrl = `${baseUrl}?postback=1&click_id={click_id}`;
-
-      document.getElementById('generatedTrackingUrl').textContent = trackingLink;
-      document.getElementById('generatedPostbackUrl').textContent = postbackUrl;
-      document.getElementById('generatedLinksBox').classList.remove('hidden');
-
-      showToast('Tracking Link & Postback URL Generated');
-    });
+      manualPayoutAdjustments[creatorId] = (manualPayoutAdjustments[creatorId] || 0) + (sign * amt);
+      input.value = '';
+      showToast(sign > 0 ? `Added ₹${amt.toFixed(2)}` : `Subtracted ₹${amt.toFixed(2)}`);
+      refreshStaffData();
+    }
 
     function renderCreatorSummaryTable(clicks, conversions) {
       const tbody = document.getElementById('adminCreatorsTableBody');
@@ -1278,19 +1640,24 @@
       allCreatorsList.forEach((creator) => {
         const cClicks = clicks.filter((x) => x.creator_id === creator.id).length;
         const cConvs = conversions.filter((x) => x.creator_id === creator.id);
-        const cPayout = cConvs.reduce((sum, x) => sum + Number(x.payout || 0), 0);
-        const payInfo = creator.payment_upi
-          ? `${creator.payment_method || 'UPI'}: ${creator.payment_upi}`
-          : '<span style="color:var(--text-muted);">Not added</span>';
+        const basePayout = cConvs.reduce((sum, x) => sum + Number(x.payout || 0), 0);
+        const adj = manualPayoutAdjustments[creator.id] || 0;
+        const netPayout = Math.max(0, basePayout + adj);
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${creator.partner_code}</strong></td>
+          <td><strong>${creator.partner_code || '—'}</strong></td>
           <td>${creator.email}</td>
-          <td>${payInfo}</td>
           <td>${cClicks.toLocaleString()}</td>
           <td>${cConvs.length.toLocaleString()}</td>
-          <td style="color: #a7f3d0; font-weight: 600;">₹${cPayout.toFixed(2)}</td>
+          <td style="color: #a7f3d0; font-weight: 600;">₹${netPayout.toFixed(2)}</td>
+          <td>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <input type="number" step="0.01" min="0" id="adjInput_${creator.id}" class="input-field" style="width:86px; padding:6px 8px; font-size:0.78rem;" placeholder="Amt" />
+              <button type="button" class="btn-gradient btn-sm" onclick="adjustCreatorPayout('${creator.id}', 1)">+ Add</button>
+              <button type="button" class="btn-subtle btn-sm" onclick="adjustCreatorPayout('${creator.id}', -1)">- Sub</button>
+            </div>
+          </td>
         `;
         tbody.appendChild(tr);
       });
@@ -1301,43 +1668,7 @@
     // ==========================================
     let currentCreatorProfile = null;
     let creatorSelectedRange = 'all';
-    let creatorApprovedOffers = [];
-
-    function getDateBounds(range) {
-      const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-      switch (range) {
-        case 'today':
-          return { start: startOfToday.toISOString(), end: null };
-        case 'yesterday': {
-          const yStart = new Date(startOfToday);
-          yStart.setDate(yStart.getDate() - 1);
-          return { start: yStart.toISOString(), end: startOfToday.toISOString() };
-        }
-        case 'last7': {
-          const d7 = new Date(startOfToday);
-          d7.setDate(d7.getDate() - 6);
-          return { start: d7.toISOString(), end: null };
-        }
-        case 'lastWeek': {
-          const day = startOfToday.getDay();
-          const thisWeekStart = new Date(startOfToday);
-          thisWeekStart.setDate(startOfToday.getDate() - day);
-          const lastWeekStart = new Date(thisWeekStart);
-          lastWeekStart.setDate(lastWeekStart.getDate() - 7);
-          return { start: lastWeekStart.toISOString(), end: thisWeekStart.toISOString() };
-        }
-        case 'lastMonth': {
-          const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-          const firstOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-          return { start: firstOfLastMonth.toISOString(), end: firstOfThisMonth.toISOString() };
-        }
-        case 'all':
-        default:
-          return { start: null, end: null };
-      }
-    }
+    let creatorAllOffers = [];
 
     async function initCreatorDashboard(profile) {
       currentCreatorProfile = profile;
@@ -1345,11 +1676,11 @@
       document.getElementById('adminDashboard').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.remove('hidden');
 
-      document.getElementById('creatorPartnerId').textContent = `ID: ${profile.partner_code}`;
+      document.getElementById('creatorPartnerId').textContent = `ID: ${profile.partner_code || 'PARTNER'}`;
       document.getElementById('creatorEmailTag').textContent = profile.email;
-      document.getElementById('paymentMethodInput').value = profile.payment_method || 'UPI';
-      document.getElementById('paymentUpiInput').value = profile.payment_upi || '';
 
+      buildDrawerMenu('creator');
+      switchCreatorTab('dashboard');
       await loadCreatorOffers();
       await loadCreatorStats();
     }
@@ -1365,24 +1696,25 @@
         return;
       }
 
-      creatorApprovedOffers = offers || [];
+      creatorAllOffers = offers || [];
       const selectEl = document.getElementById('creatorOfferSelect');
+      const prevVal = selectEl.value;
       selectEl.innerHTML = '<option value="all">All Approved Offers</option>';
 
       const linksContainer = document.getElementById('creatorApprovedLinksList');
       linksContainer.innerHTML = '';
 
-      if (creatorApprovedOffers.length === 0) {
-        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No approved offers assigned by Admin yet.</p>';
+      if (creatorAllOffers.length === 0) {
+        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No offers available yet.</p>';
         return;
       }
 
       const baseUrl = window.location.origin + window.location.pathname;
 
-      creatorApprovedOffers.forEach((offer) => {
+      creatorAllOffers.forEach((offer) => {
         const opt = document.createElement('option');
         opt.value = offer.id;
-        opt.textContent = `${offer.name} (${offer.offer_type} · ₹${Number(offer.payout).toFixed(2)})`;
+        opt.textContent = `${offer.name} (₹${Number(offer.payout).toFixed(2)})`;
         selectEl.appendChild(opt);
 
         const trackLink = `${baseUrl}?offer_id=${offer.id}&creator_id=${currentCreatorProfile.id}`;
@@ -1396,13 +1728,17 @@
             </div>
             <div class="offer-badges">
               <span class="type-badge">${offer.offer_type}</span>
-              <span class="payout-badge">Payout: ₹${Number(offer.payout).toFixed(2)}</span>
+              <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
               <button type="button" class="btn-gradient btn-sm" onclick="navigator.clipboard.writeText('${trackLink}').then(() => showToast('Tracking Link Copied'))">Copy Link</button>
             </div>
           </div>
         `;
         linksContainer.appendChild(item);
       });
+
+      if (prevVal && Array.from(selectEl.options).some((o) => o.value === prevVal)) {
+        selectEl.value = prevVal;
+      }
     }
 
     async function loadCreatorStats() {
@@ -1442,14 +1778,44 @@
       }
 
       const uniqueClicks = (clicksRes.data || []).length;
-      const conversions = (convRes.data || []).length;
+      const convRows = convRes.data || [];
+      const conversions = convRows.length;
       const convRate = uniqueClicks > 0 ? ((conversions / uniqueClicks) * 100).toFixed(2) : '0.00';
-      const totalPayout = (convRes.data || []).reduce((sum, row) => sum + Number(row.payout || 0), 0);
+      const totalPayout = convRows.reduce((sum, row) => sum + Number(row.payout || 0), 0);
 
       document.getElementById('creatorUniqueClicks').textContent = uniqueClicks.toLocaleString();
       document.getElementById('creatorConversions').textContent = conversions.toLocaleString();
       document.getElementById('creatorConvRate').textContent = `${convRate}%`;
       document.getElementById('creatorTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
+
+      renderCreatorOfferEarnings(convRows, selectedOffer);
+    }
+
+    function renderCreatorOfferEarnings(convRows, selectedOffer) {
+      const tbody = document.getElementById('creatorOfferEarningsBody');
+      tbody.innerHTML = '';
+
+      const visibleOffers = selectedOffer === 'all'
+        ? creatorAllOffers
+        : creatorAllOffers.filter((o) => o.id === selectedOffer);
+
+      if (visibleOffers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No offer earnings found.</td></tr>';
+        return;
+      }
+
+      visibleOffers.forEach((offer) => {
+        const rows = convRows.filter((c) => c.offer_id === offer.id);
+        const sum = rows.reduce((acc, r) => acc + Number(r.payout || 0), 0);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${offer.name}</strong></td>
+          <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
+          <td>${rows.length}</td>
+          <td style="color:#a7f3d0; font-weight:600;">₹${sum.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     document.getElementById('creatorOfferSelect').addEventListener('change', loadCreatorStats);
@@ -1463,9 +1829,9 @@
 
     document.addEventListener('click', () => dateFilterMenu.classList.add('hidden'));
 
-    document.querySelectorAll('.date-option').forEach((btn) => {
+    document.querySelectorAll('#dateFilterMenu .date-option').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.date-option').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('#dateFilterMenu .date-option').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         creatorSelectedRange = btn.dataset.range;
         document.getElementById('selectedDateLabel').textContent = btn.textContent;
@@ -1474,55 +1840,35 @@
       });
     });
 
-    document.getElementById('creatorPaymentForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const method = document.getElementById('paymentMethodInput').value;
-      const upi = document.getElementById('paymentUpiInput').value.trim();
-
-      const { error } = await supabaseClient
-        .from('profiles')
-        .update({ payment_method: method, payment_upi: upi })
-        .eq('id', currentCreatorProfile.id);
-
-      if (error) {
-        showToast(error.message, true);
-      } else {
-        showToast('Payment details saved successfully');
-      }
-    });
-
     // ==========================================
     // SINGLE LOGIN & ROLE ROUTING
     // ==========================================
-  async function routeAuthenticatedUser(user) {
-  const { data: profiles, error } = await supabaseClient
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
+    async function routeAuthenticatedUser(user) {
+      const { data: profiles, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .limit(1);
 
-    .limit(1);
+      if (error) {
+        showToast('DB Error: ' + error.message, true);
+        await supabaseClient.auth.signOut();
+        return;
+      }
 
-  if (error) {
-    showToast('DB Error: ' + error.message, true);
-    await supabaseClient.auth.signOut();
-    return;
-  }
+      const profile = profiles && profiles[0];
+      if (!profile) {
+        showToast('Profile not found. Contact Admin.', true);
+        await supabaseClient.auth.signOut();
+        return;
+      }
 
-  const profile = profiles && profiles[0];
-  if (!profile) {
-    showToast('Profile not found. Contact Admin.', true);
-    await supabaseClient.auth.signOut();
-    return;
-  }
-
-  if (profile.role === 'admin') {
-    await initAdminDashboard(profile);
-  } else {
-    await initCreatorDashboard(profile);
-  }
-}
-
-    
+      if (profile.role === 'admin' || profile.role === 'publisher') {
+        await initStaffDashboard(profile);
+      } else {
+        await initCreatorDashboard(profile);
+      }
+    }
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1549,6 +1895,7 @@
     });
 
     async function handleSignOut() {
+      closeSideDrawer();
       await supabaseClient.auth.signOut();
       document.getElementById('adminDashboard').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.add('hidden');
