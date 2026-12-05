@@ -4,10 +4,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const {
-      click_id,
-      secret
-    } = req.query;
+    const { click_id, secret } = req.query;
 
     const supabaseUrl = process.env.SUPABASE_URL;
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -34,11 +31,12 @@ module.exports = async (req, res) => {
       });
     }
 
-    const baseUrl = supabaseUrl.replace(/\/$/, "");
+    const baseUrl = supabaseUrl.trim().replace(/\/$/, "");
+    const cleanServiceKey = serviceKey.trim();
 
     const headers = {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
+      apikey: cleanServiceKey,
+      Authorization: `Bearer ${cleanServiceKey}`,
       "Content-Type": "application/json"
     };
 
@@ -55,7 +53,9 @@ module.exports = async (req, res) => {
     const clicks = await clickResponse.json();
 
     if (!clickResponse.ok) {
-      throw new Error("Could not verify click");
+      throw new Error(
+        clicks.message || clicks.error_description || "Could not verify click"
+      );
     }
 
     if (!clicks.length) {
@@ -73,29 +73,21 @@ module.exports = async (req, res) => {
     }
 
     // 2. Verify the assignment
-    const assignmentUrl = new URL(
-      `${baseUrl}/rest/v1/assignments`
-    );
-
+    const assignmentUrl = new URL(`${baseUrl}/rest/v1/assignments`);
     assignmentUrl.searchParams.set(
       "select",
       "id,offer_id,creator_id,network_payout,status"
     );
-    assignmentUrl.searchParams.set(
-      "id",
-      `eq.${click.assignment_id}`
-    );
+    assignmentUrl.searchParams.set("id", `eq.${click.assignment_id}`);
     assignmentUrl.searchParams.set("limit", "1");
 
-    const assignmentResponse = await fetch(
-      assignmentUrl,
-      { headers }
-    );
-
+    const assignmentResponse = await fetch(assignmentUrl, { headers });
     const assignments = await assignmentResponse.json();
 
     if (!assignmentResponse.ok) {
-      throw new Error("Could not verify assignment");
+      throw new Error(
+        assignments.message || assignments.error_description || "Could not verify assignment"
+      );
     }
 
     if (!assignments.length) {
@@ -117,38 +109,32 @@ module.exports = async (req, res) => {
     }
 
     // 3. Record a pending conversion
-    const insertResponse = await fetch(
-      `${baseUrl}/rest/v1/conversions`,
-      {
-        method: "POST",
-        headers: {
-          ...headers,
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify({
-          click_id: click.click_id,
-          user_id: assignment.creator_id,
-          creator_id: assignment.creator_id,
-          offer_id: assignment.offer_id,
-          payout: assignment.network_payout,
-          status: "pending"
-        })
-      }
-    );
+    const insertResponse = await fetch(`${baseUrl}/rest/v1/conversions`, {
+      method: "POST",
+      headers: {
+        ...headers,
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({
+        click_id: click.click_id,
+        user_id: assignment.creator_id,
+        creator_id: assignment.creator_id,
+        offer_id: assignment.offer_id,
+        payout: assignment.network_payout,
+        status: "pending"
+      })
+    });
 
     const result = await insertResponse.json();
 
-    if (insertResponse.status === 409 ||
-        result.code === "23505") {
+    if (insertResponse.status === 409 || result.code === "23505") {
       return res.status(409).json({
         error: "Conversion already recorded"
       });
     }
 
     if (!insertResponse.ok) {
-      throw new Error(
-        result.message || "Conversion insert failed"
-      );
+      throw new Error(result.message || "Conversion insert failed");
     }
 
     return res.status(200).json({
@@ -156,12 +142,12 @@ module.exports = async (req, res) => {
       message: "Conversion recorded for review",
       conversion: result[0]
     });
-
   } catch (error) {
     console.error("Postback error:", error.message);
 
     return res.status(500).json({
-      error: "Postback processing failed"
+      error: "Postback processing failed",
+      details: error.message
     });
   }
 };
