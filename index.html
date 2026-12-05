@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PulseTrack — Affiliate &amp; Partner Network</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/Ndxpxrq4/1796473787067.png" />
+  <link rel="apple-touch-icon" href="https://i.ibb.co/Ndxpxrq4/1796473787067.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -151,6 +153,21 @@
       font-weight: 600;
     }
 
+    .btn-danger-sm {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background: rgba(251, 113, 133, 0.3);
+    }
+
     .btn-sm {
       padding: 7px 13px;
       font-size: 0.78rem;
@@ -161,7 +178,7 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
 
     .form-group label {
@@ -284,7 +301,7 @@
       background: rgba(139, 92, 246, 0.28);
     }
 
-    /* Centered Blur Modal for Balance Adjust & Offer Approval */
+    /* Centered Blur Modal */
     .blur-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -300,7 +317,7 @@
 
     .blur-modal-card {
       width: 100%;
-      max-width: 410px;
+      max-width: 420px;
       padding: 24px 22px;
       border-radius: 22px;
       background: rgba(25, 18, 54, 0.96);
@@ -438,6 +455,13 @@
       margin-top: 4px;
     }
 
+    .topbar-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .pill-tag {
       font-size: 0.75rem;
       padding: 4px 11px;
@@ -502,16 +526,25 @@
       z-index: 1;
     }
 
+    .panel-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
     .panel-title {
       font-size: 1.06rem;
       font-weight: 600;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .panel-sub {
       font-size: 0.82rem;
       color: var(--text-secondary);
-      margin-bottom: 18px;
+      margin-bottom: 0;
     }
 
     .offer-list {
@@ -577,16 +610,6 @@
       color: #a7f3d0;
     }
 
-    .offer-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 10px;
-      border-top: 1px solid rgba(167, 139, 250, 0.14);
-    }
-
-    /* Eye Drawer / Panel Inside Offer */
     .eye-panel-box {
       width: 100%;
       margin-top: 6px;
@@ -668,6 +691,34 @@
       background: rgba(167, 139, 250, 0.14);
       border: 1px solid rgba(167, 139, 250, 0.25);
       color: var(--text-secondary);
+    }
+
+    .status-suspended-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(251, 113, 133, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(15, 11, 34, 0.7);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .check-pill input[type="checkbox"] {
+      accent-color: #ec4899;
+      width: 15px;
+      height: 15px;
     }
 
     /* Date Filter Row with High Z-Index */
@@ -803,11 +854,48 @@
     <div id="drawerNavLinks" style="display:flex; flex-direction:column; gap:6px;"></div>
   </aside>
 
-  <!-- Blur Background Modal for Plus / Minus Payout -->
+  <!-- Corner Add User Modal -->
+  <div id="addUserModal" class="blur-modal-backdrop hidden">
+    <div class="blur-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="panel-title" style="margin:0;">Add New User</h3>
+        <button type="button" class="btn-subtle btn-sm" onclick="closeAddUserModal()">✕</button>
+      </div>
+      <p class="panel-sub" style="margin-bottom:14px;">Create a Publisher or Creator account.</p>
+
+      <form id="addUserForm">
+        <div class="form-group">
+          <label for="newUserName">Name</label>
+          <input type="text" id="newUserName" class="input-field" placeholder="Enter user name" required />
+        </div>
+        <div class="form-group">
+          <label for="newUserEmail">Email</label>
+          <input type="email" id="newUserEmail" class="input-field" placeholder="user@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="newUserPassword">Password</label>
+          <input type="password" id="newUserPassword" class="input-field" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="newUserRole">Role</label>
+          <select id="newUserRole" class="select-field">
+            <option value="creator" selected>Creator</option>
+            <option value="publisher">Publisher</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn-subtle" onclick="closeAddUserModal()">Cancel</button>
+          <button type="submit" id="createUserBtn" class="btn-gradient">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Blur Background Modal for Payment Adjustment (Plus / Minus + Description) -->
   <div id="balanceAdjustModal" class="blur-modal-backdrop hidden">
     <div class="blur-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 class="panel-title" style="margin:0;">Adjust User Balance</h3>
+        <h3 class="panel-title" style="margin:0;">Payment Adjustment</h3>
         <button type="button" class="btn-subtle btn-sm" onclick="closeBalanceModal()">✕</button>
       </div>
       <p id="modalTargetUserLabel" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">User: —</p>
@@ -817,12 +905,17 @@
         <button type="button" id="signBoxMinus" class="sign-box-btn" onclick="setAdjustSign(-1)">- Minus (Deduct)</button>
       </div>
 
-      <div class="form-group" style="margin-bottom:16px;">
+      <div class="form-group">
         <label for="modalAdjustAmount">Amount (₹)</label>
         <div class="signed-amount-wrap">
           <span id="modalSignPrefix" class="signed-prefix plus-tag">+</span>
-          <input type="number" step="0.01" min="0.01" id="modalAdjustAmount" class="input-field" style="border:none; background:transparent; padding-left:4px;" placeholder="e.g. 20" />
+          <input type="number" step="0.01" min="0.01" id="modalAdjustAmount" class="input-field" style="border:none; background:transparent; padding-left:4px;" placeholder="e.g. 5" />
         </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label for="modalAdjustDescription">Description (Purpose / Reason)</label>
+        <input type="text" id="modalAdjustDescription" class="input-field" placeholder="e.g. Bhai ko ₹5 ki zaroorat thi isliye minus kiya" required />
       </div>
 
       <div style="display:flex; gap:10px; justify-content:flex-end;">
@@ -897,20 +990,24 @@
     </div>
   </section>
 
-  <!-- 2. PUBLISHER / OWNER DASHBOARD -->
+  <!-- 2. PUBLISHER / ADMIN DASHBOARD -->
   <section id="adminDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
       <div class="topbar-left-group">
         <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
         <div class="topbar-left">
-          <h2 id="staffPanelTitle">Dashboard</h2>
+          <h2 id="staffPanelTitle">Publisher Control Center</h2>
           <div class="topbar-meta">
             <span class="pill-tag" id="adminEmailTag">user@network</span>
             <span class="pill-tag" id="staffRoleBadge">Role: Publisher</span>
           </div>
         </div>
       </div>
-      <button id="adminSignOutBtn" class="btn-subtle">Sign Out</button>
+
+      <div class="topbar-right-group">
+        <button type="button" class="btn-gradient btn-sm" onclick="openAddUserModal()">+ Add User</button>
+        <button id="adminSignOutBtn" class="btn-subtle btn-sm">Sign Out</button>
+      </div>
     </header>
 
     <!-- Date Filter Only -->
@@ -1000,82 +1097,37 @@
       </div>
     </div>
 
-    <!-- TAB: USERS -->
+    <!-- TAB: USERS (User List + Suspend / Activate) -->
     <div id="staffTabUsers" class="staff-tab-pane hidden">
-      <div id="ownerAddUserCard" class="glass-card panel-card">
-        <h3 class="panel-title">Add User</h3>
-        <p class="panel-sub">Create a Publisher or Creator account with name.</p>
-        <form id="addUserForm">
-          <div class="admin-grid" style="margin-bottom: 0;">
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="newUserName">Name</label>
-              <input type="text" id="newUserName" class="input-field" placeholder="Enter full name" required />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="newUserEmail">Email</label>
-              <input type="email" id="newUserEmail" class="input-field" placeholder="user@example.com" required />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="newUserPassword">Password</label>
-              <input type="password" id="newUserPassword" class="input-field" placeholder="Minimum 6 characters" minlength="6" required />
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="newUserRole">Role</label>
-              <select id="newUserRole" class="select-field">
-                <option value="creator" selected>Creator</option>
-                <option value="publisher">Publisher</option>
-              </select>
-            </div>
-          </div>
-          <button type="submit" id="createUserBtn" class="btn-gradient" style="margin-top: 14px;">Create User</button>
-        </form>
-      </div>
-
-      <!-- User Balance Manage Table -->
       <div class="glass-card panel-card">
-        <h3 class="panel-title">Users Balance Management</h3>
-        <p class="panel-sub">Click Adjust to open Plus / Minus popup for any user.</p>
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Users List &amp; Account Status</h3>
+            <p class="panel-sub">View all users, check status, or suspend/activate an account.</p>
+          </div>
+          <button type="button" class="btn-gradient btn-sm" onclick="openAddUserModal()">+ Add User</button>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Partner ID</th>
                 <th>Email</th>
-                <th>Net Payout</th>
-                <th>Balance Action</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
-            <tbody id="adminCreatorsTableBody">
+            <tbody id="usersDirectoryTableBody">
               <tr><td colspan="5" style="color: var(--text-muted);">Loading users...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Plus / Minus Management Details Log -->
-      <div class="glass-card panel-card">
-        <h3 class="panel-title">Plus / Minus Adjustment Details</h3>
-        <p class="panel-sub">Full details of every plus or minus balance adjustment done on users.</p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>User</th>
-                <th>Type</th>
-                <th>Amount</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody id="balanceLogsTableBody">
-              <tr><td colspan="4" style="color: var(--text-muted);">No adjustments yet.</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- TAB: OFFERS -->
+    <!-- TAB: OFFERS + PAYMENT ADJUSTMENT SECTION BELOW -->
     <div id="staffTabOffers" class="staff-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Add New Offer</h3>
@@ -1114,10 +1166,75 @@
           <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
         </div>
       </div>
+
+      <!-- Payment Adjustment Section Below Offers -->
+      <div id="paymentAdjustmentSection" class="glass-card panel-card">
+        <h3 class="panel-title">Payment Adjustment</h3>
+        <p class="panel-sub">Select a user and tap the Eye icon to add or deduct balance with description.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Net Payout</th>
+                <th>Adjust</th>
+              </tr>
+            </thead>
+            <tbody id="paymentAdjustUsersBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 22px;">
+          <h4 class="panel-title" style="font-size: 0.96rem;">Payment Adjustment Log</h4>
+          <p class="panel-sub" style="margin-bottom: 10px;">Details of every plus/minus adjustment and its description.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Description</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="balanceLogsTableBody">
+                <tr><td colspan="5" style="color: var(--text-muted);">No adjustments yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEDICATED PAYMENT ADJUSTMENT TAB (Accessible from Drawer) -->
+    <div id="staffTabAdjustment" class="staff-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Payment Adjustment</h3>
+        <p class="panel-sub">Tap the Eye icon next to any user to adjust balance with description.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Net Payout</th>
+                <th>Adjust</th>
+              </tr>
+            </thead>
+            <tbody id="drawerAdjustUsersBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- 3. CREATOR DASHBOARD (Dashboard & Offers Only — No UPI/Payment Form) -->
+  <!-- 3. CREATOR DASHBOARD (Dashboard & Offers Only — No UPI, No Adjustment Notifications) -->
   <section id="creatorDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
       <div class="topbar-left-group">
@@ -1273,15 +1390,22 @@
           <button type="button" class="drawer-nav-btn" data-stab="offers" onclick="switchStaffTab('offers')">
             <span>Offers</span><span>›</span>
           </button>
+          <button type="button" class="drawer-nav-btn" data-stab="adjustment" onclick="switchStaffTab('adjustment')">
+            <span>Payment Adjustment</span><span>›</span>
+          </button>
         `;
       }
     }
 
     function switchStaffTab(tabName) {
       document.querySelectorAll('.staff-tab-pane').forEach((p) => p.classList.add('hidden'));
-      const target = document.getElementById(
-        tabName === 'users' ? 'staffTabUsers' : tabName === 'offers' ? 'staffTabOffers' : 'staffTabDashboard'
-      );
+      const map = {
+        dashboard: 'staffTabDashboard',
+        users: 'staffTabUsers',
+        offers: 'staffTabOffers',
+        adjustment: 'staffTabAdjustment'
+      };
+      const target = document.getElementById(map[tabName] || 'staffTabDashboard');
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
@@ -1390,9 +1514,24 @@
       }
     }
 
-    // Balance Adjustments & Management Log State
+    // ==========================================
+    // CORNER ADD USER MODAL
+    // ==========================================
+    function openAddUserModal() {
+      document.getElementById('addUserModal').classList.remove('hidden');
+      document.getElementById('newUserName').focus();
+    }
+
+    function closeAddUserModal() {
+      document.getElementById('addUserModal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // BALANCE ADJUSTMENT & DESCRIPTION LOG
+    // ==========================================
     const manualPayoutAdjustments = {};
     const balanceAdjustmentLogs = [];
+    const suspendedUserIds = new Set();
     let modalTargetUser = null;
     let modalSign = 1;
 
@@ -1400,6 +1539,7 @@
       modalTargetUser = { id: userId, label: userLabel };
       document.getElementById('modalTargetUserLabel').textContent = `User: ${userLabel}`;
       document.getElementById('modalAdjustAmount').value = '';
+      document.getElementById('modalAdjustDescription').value = '';
       setAdjustSign(1);
       document.getElementById('balanceAdjustModal').classList.remove('hidden');
       document.getElementById('modalAdjustAmount').focus();
@@ -1432,8 +1572,14 @@
     async function applyModalBalanceAdjust() {
       if (!modalTargetUser) return;
       const rawAmt = parseFloat(document.getElementById('modalAdjustAmount').value || '0');
+      const descText = document.getElementById('modalAdjustDescription').value.trim();
+
       if (isNaN(rawAmt) || rawAmt <= 0) {
         showToast('Enter a valid amount', true);
+        return;
+      }
+      if (!descText) {
+        showToast('Please enter description / purpose', true);
         return;
       }
 
@@ -1445,6 +1591,7 @@
         type: modalSign === 1 ? 'PLUS (+)' : 'MINUS (-)',
         isPlus: modalSign === 1,
         amountText: `${modalSign === 1 ? '+' : '-'}₹${rawAmt.toFixed(2)}`,
+        description: descText,
         timeText: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
 
@@ -1459,7 +1606,7 @@
       if (!tbody) return;
 
       if (balanceAdjustmentLogs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No adjustments yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">No adjustments yet.</td></tr>';
         return;
       }
 
@@ -1470,6 +1617,7 @@
             <td><strong>${log.userLabel}</strong></td>
             <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.type}</span></td>
             <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.amountText}</span></td>
+            <td>${log.description}</td>
             <td style="color:var(--text-secondary);">${log.timeText}</td>
           </tr>
         `
@@ -1478,16 +1626,15 @@
     }
 
     // ==========================================
-    // PUBLISHER / STAFF DASHBOARD & OFFER EYE VIEW
+    // PUBLISHER / STAFF DASHBOARD LOGIC
     // ==========================================
     let currentStaffProfile = null;
     let staffSelectedRange = 'all';
-    let allPartnerUsersList = []; // Creators + Publishers
+    let allPartnerUsersList = [];
     let allCreatorsList = [];
     let allOffersList = [];
     let allApprovalsList = [];
 
-    // Per-offer Eye drawer state: { open, roleFilter, selectedIds: Set }
     const offerEyeState = {};
     let pendingApproveContext = null;
 
@@ -1495,7 +1642,7 @@
       if (!offerEyeState[offerId]) {
         offerEyeState[offerId] = {
           open: false,
-          roleFilter: 'all', // 'all' | 'creator' | 'publisher'
+          roleFilter: 'all',
           selectedIds: new Set(defaultApprovedIds || [])
         };
       }
@@ -1570,8 +1717,9 @@
 
       renderOfferWisePayout(conversions);
       renderCreatorTodayEarnings(todayConvRes.data || []);
+      renderUsersDirectoryTable();
       renderAdminOffers();
-      renderCreatorSummaryTable(conversions);
+      renderPaymentAdjustTables(conversions);
     }
 
     function renderOfferWisePayout(conversions) {
@@ -1634,6 +1782,100 @@
       box.classList.remove('hidden');
     }
 
+    function isUserSuspended(user) {
+      return suspendedUserIds.has(user.id) || user.is_suspended === true || user.status === 'suspended';
+    }
+
+    async function toggleSuspendUser(userId, currentlySuspended) {
+      if (currentlySuspended) {
+        suspendedUserIds.delete(userId);
+        await supabaseClient.from('profiles').update({ status: 'active', is_suspended: false }).eq('id', userId);
+        showToast('User Activated');
+      } else {
+        suspendedUserIds.add(userId);
+        await supabaseClient.from('profiles').update({ status: 'suspended', is_suspended: true }).eq('id', userId);
+        showToast('User Suspended');
+      }
+      await refreshStaffData();
+    }
+
+    function renderUsersDirectoryTable() {
+      const tbody = document.getElementById('usersDirectoryTableBody');
+      tbody.innerHTML = '';
+
+      if (allPartnerUsersList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">No users found.</td></tr>';
+        return;
+      }
+
+      allPartnerUsersList.forEach((user) => {
+        const displayName = user.full_name || user.name || 'Partner';
+        const suspended = isUserSuspended(user);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${displayName}</strong></td>
+          <td>${user.email}</td>
+          <td><span class="pill-tag">${user.role}</span></td>
+          <td>
+            <span class="${suspended ? 'status-suspended-pill' : 'status-approved-pill'}">
+              ${suspended ? 'Suspended' : 'Active'}
+            </span>
+          </td>
+          <td>
+            <button
+              type="button"
+              class="${suspended ? 'btn-subtle btn-sm' : 'btn-danger-sm'}"
+              onclick="toggleSuspendUser('${user.id}', ${suspended})"
+            >
+              ${suspended ? 'Activate' : 'Suspend'}
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPaymentAdjustTables(conversions) {
+      const targets = [
+        document.getElementById('paymentAdjustUsersBody'),
+        document.getElementById('drawerAdjustUsersBody')
+      ];
+
+      targets.forEach((tbody) => {
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (allPartnerUsersList.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No users available.</td></tr>';
+          return;
+        }
+
+        allPartnerUsersList.forEach((u) => {
+          const displayName = u.full_name || u.name || 'Partner';
+          const basePayout = conversions
+            .filter((x) => x.creator_id === u.id)
+            .reduce((sum, x) => sum + Number(x.payout || 0), 0);
+          const adj = manualPayoutAdjustments[u.id] || 0;
+          const netPayout = Math.max(0, basePayout + adj);
+          const safeLabel = (u.full_name || u.email).replace(/'/g, '');
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${displayName}</strong></td>
+            <td>${u.email}</td>
+            <td style="color:#a7f3d0; font-weight:600;">₹${netPayout.toFixed(2)}</td>
+            <td>
+              <button type="button" class="btn-subtle btn-sm" title="Adjust Payment" onclick="openBalanceModal('${u.id}', '${safeLabel}')">
+                👁 Adjust
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
     const staffDateBtn = document.getElementById('staffDateFilterBtn');
     const staffDateMenu = document.getElementById('staffDateFilterMenu');
     staffDateBtn.addEventListener('click', (e) => {
@@ -1682,6 +1924,7 @@
       if (data?.user) {
         document.getElementById('addUserForm').reset();
         document.getElementById('newUserRole').value = 'creator';
+        closeAddUserModal();
         showToast(`${name} (${role}) Added Successfully`);
         setTimeout(refreshStaffData, 600);
       }
@@ -1772,7 +2015,7 @@
                     </div>
                     <div class="eye-user-right">
                       <span class="${isApproved ? 'status-approved-pill' : 'status-pending-pill'}">
-                        ${isApproved ? 'Approved' : 'Not Approved'}
+                        ${isApproved ? 'Approved' : 'Pending'}
                       </span>
                     </div>
                   </div>
@@ -1952,10 +2195,8 @@
       btn.disabled = true;
       btn.textContent = 'Saving...';
 
-      // Update offer payout so it stays synced
       await supabaseClient.from('offers').update({ payout: payoutVal }).eq('id', offerId);
 
-      // Upsert approvals for selected users
       const rows = selectedIds.map((uid) => ({
         offer_id: offerId,
         creator_id: uid,
@@ -1978,39 +2219,6 @@
       closeOfferApproveModal();
       showToast(`Approved (${capLabel}, ₹${payoutVal.toFixed(2)})`);
       await refreshStaffData();
-    }
-
-    function renderCreatorSummaryTable(conversions) {
-      const tbody = document.getElementById('adminCreatorsTableBody');
-      tbody.innerHTML = '';
-
-      if (allCreatorsList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">No creators found.</td></tr>';
-        return;
-      }
-
-      allCreatorsList.forEach((creator) => {
-        const displayName = creator.full_name || creator.name || '—';
-        const cConvs = conversions.filter((x) => x.creator_id === creator.id);
-        const basePayout = cConvs.reduce((sum, x) => sum + Number(x.payout || 0), 0);
-        const adj = manualPayoutAdjustments[creator.id] || 0;
-        const netPayout = Math.max(0, basePayout + adj);
-        const safeLabel = (creator.full_name || creator.email).replace(/'/g, '');
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><strong>${displayName}</strong></td>
-          <td>${creator.partner_code || '—'}</td>
-          <td>${creator.email}</td>
-          <td style="color: #a7f3d0; font-weight: 600;">₹${netPayout.toFixed(2)}</td>
-          <td>
-            <button type="button" class="btn-gradient btn-sm" onclick="openBalanceModal('${creator.id}', '${safeLabel}')">
-              + / - Adjust
-            </button>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
     }
 
     // ==========================================
@@ -2188,6 +2396,12 @@
         return;
       }
 
+      if (isUserSuspended(profile)) {
+        showToast('Account is suspended.', true);
+        await supabaseClient.auth.signOut();
+        return;
+      }
+
       if (profile.role === 'admin' || profile.role === 'publisher') {
         await initStaffDashboard(profile);
       } else {
@@ -2221,6 +2435,7 @@
 
     async function handleSignOut() {
       closeSideDrawer();
+      closeAddUserModal();
       closeBalanceModal();
       closeOfferApproveModal();
       await supabaseClient.auth.signOut();
