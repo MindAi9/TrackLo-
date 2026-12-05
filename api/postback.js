@@ -19,10 +19,15 @@ module.exports = async (req, res) => {
       });
     }
 
-    if (!secret || secret !== postbackSecret) {
+        const cleanSecret = typeof secret === "string" ? secret.trim() : "";
+    const cleanEnvSecret = postbackSecret.trim();
+
+    if (!cleanSecret || cleanSecret !== cleanEnvSecret) {
       return res.status(401).json({
         error: "Invalid postback secret"
       });
+    }
+    
     }
 
     if (!click_id) {
