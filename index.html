@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PulseTrack — Affiliate &amp; Partner Network</title>
+  <title>TrackLo — Affiliate &amp; Partner Network</title>
   <link rel="icon" type="image/png" href="https://i.ibb.co/Ndxpxrq4/1796473787067.png" />
   <link rel="apple-touch-icon" href="https://i.ibb.co/Ndxpxrq4/1796473787067.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -45,6 +45,24 @@
         linear-gradient(135deg, var(--bg-midnight) 0%, var(--bg-indigo) 48%, var(--bg-navy) 100%);
       background-attachment: fixed;
       overflow-x: hidden;
+    }
+
+    .svg-eye-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .source-badge {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex-shrink: 0;
     }
 
     .toast-banner {
@@ -217,7 +235,6 @@
       display: none !important;
     }
 
-    /* Side Drawer Navigation */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -301,7 +318,6 @@
       background: rgba(139, 92, 246, 0.28);
     }
 
-    /* Centered Blur Modal */
     .blur-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -373,7 +389,6 @@
       text-align: center;
     }
 
-    /* Login Section */
     .login-wrapper {
       min-height: 100vh;
       display: flex;
@@ -417,7 +432,6 @@
       margin-bottom: 26px;
     }
 
-    /* Dashboard Container */
     .dashboard-shell {
       max-width: 1240px;
       margin: 0 auto;
@@ -619,6 +633,43 @@
       border: 1px solid rgba(192, 132, 252, 0.28);
     }
 
+    .custom-link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .source-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .source-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(167, 139, 250, 0.26);
+      background: rgba(15, 11, 34, 0.72);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .source-chip-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(236, 72, 153, 0.32));
+      border-color: #ec4899;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
     .eye-toolbar {
       display: flex;
       align-items: center;
@@ -721,7 +772,6 @@
       height: 15px;
     }
 
-    /* Date Filter Row with High Z-Index */
     .date-filter-row {
       display: flex;
       justify-content: flex-end;
@@ -835,6 +885,26 @@
   </style>
 </head>
 <body>
+  <!-- Custom Theme SVG Symbols -->
+  <svg style="display:none;" aria-hidden="true">
+    <symbol id="icon-theme-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </symbol>
+    <symbol id="icon-source-youtube" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.4 3.6-6.4 3.6z" />
+    </symbol>
+    <symbol id="icon-source-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </symbol>
+    <symbol id="icon-source-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </symbol>
+  </svg>
+
   <!-- Top Notification -->
   <div id="toastBanner" class="toast-banner">
     <span class="toast-dot"></span>
@@ -891,7 +961,7 @@
     </div>
   </div>
 
-  <!-- Blur Background Modal for Payment Adjustment (Plus / Minus + Description) -->
+  <!-- Blur Background Modal for Payment Adjustment -->
   <div id="balanceAdjustModal" class="blur-modal-backdrop hidden">
     <div class="blur-modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -915,7 +985,7 @@
 
       <div class="form-group" style="margin-bottom:16px;">
         <label for="modalAdjustDescription">Description (Purpose / Reason)</label>
-        <input type="text" id="modalAdjustDescription" class="input-field" placeholder="e.g. Bhai ko ₹5 ki zaroorat thi isliye minus kiya" required />
+        <input type="text" id="modalAdjustDescription" class="input-field" placeholder="e.g. Bonus or balance adjustment reason" required />
       </div>
 
       <div style="display:flex; gap:10px; justify-content:flex-end;">
@@ -1010,7 +1080,6 @@
       </div>
     </header>
 
-    <!-- Date Filter Only -->
     <div class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="staffDateFilterBtn" class="btn-gradient">
@@ -1026,7 +1095,6 @@
       </div>
     </div>
 
-    <!-- TAB: DASHBOARD -->
     <div id="staffTabDashboard" class="staff-tab-pane">
       <div class="stats-grid-4">
         <div class="glass-card stat-card">
@@ -1047,7 +1115,6 @@
         </div>
       </div>
 
-      <!-- Offer-Wise Payout Breakdown -->
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer-Wise Payout</h3>
         <p class="panel-sub">See how much payment each offer is giving.</p>
@@ -1068,7 +1135,6 @@
         </div>
       </div>
 
-      <!-- Creator List (Tap creator to check Today's Earnings) -->
       <div class="glass-card panel-card">
         <h3 class="panel-title">Creators Today Earnings</h3>
         <p class="panel-sub">Tap any creator to see how much they earned today.</p>
@@ -1097,7 +1163,6 @@
       </div>
     </div>
 
-    <!-- TAB: USERS (User List + Suspend / Activate) -->
     <div id="staffTabUsers" class="staff-tab-pane hidden">
       <div class="glass-card panel-card">
         <div class="panel-header-row">
@@ -1127,11 +1192,10 @@
       </div>
     </div>
 
-    <!-- TAB: OFFERS + PAYMENT ADJUSTMENT SECTION BELOW -->
     <div id="staffTabOffers" class="staff-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Add New Offer</h3>
-        <p class="panel-sub">Launch a CPI, CPR, or CPS campaign for your creators.</p>
+        <p class="panel-sub">New offers stay hidden from creators until you approve them.</p>
         <form id="addOfferForm">
           <div class="admin-grid" style="margin-bottom: 0;">
             <div class="form-group" style="margin-bottom:0;">
@@ -1161,13 +1225,12 @@
 
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer Management</h3>
-        <p class="panel-sub">Use Eye to approve users; Admin can also Pause or Delete offers from backend &amp; all dashboards.</p>
+        <p class="panel-sub">Use Eye to approve creators; removing an offer archives it safely without deleting clicks or conversions.</p>
         <div id="adminOffersContainer" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
         </div>
       </div>
 
-      <!-- Payment Adjustment Section Below Offers (Admin & Publisher) -->
       <div id="paymentAdjustmentSection" class="glass-card panel-card">
         <h3 class="panel-title">Payment Adjustment</h3>
         <p class="panel-sub">Tap the Eye icon on any user to add or deduct balance with description.</p>
@@ -1210,7 +1273,6 @@
       </div>
     </div>
 
-    <!-- DEDICATED PAYMENT ADJUSTMENT TAB (Accessible from Drawer) -->
     <div id="staffTabAdjustment" class="staff-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Payment Adjustment</h3>
@@ -1233,7 +1295,6 @@
       </div>
     </div>
 
-    <!-- ADJUSTMENT VIEW TAB (Proof Log with Exact Date, Time + Seconds, Creator ID & Description) -->
     <div id="staffTabAdjustmentView" class="staff-tab-pane hidden">
       <div class="stats-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
         <div class="glass-card stat-card">
@@ -1274,7 +1335,7 @@
     </div>
   </section>
 
-  <!-- 3. CREATOR DASHBOARD (Dashboard & Offers with Copy Link + View Details Alias Shortener) -->
+  <!-- 3. CREATOR DASHBOARD -->
   <section id="creatorDashboard" class="dashboard-shell hidden">
     <header class="glass-card topbar">
       <div class="topbar-left-group">
@@ -1290,7 +1351,6 @@
       <button id="creatorSignOutBtn" class="btn-subtle">Sign Out</button>
     </header>
 
-    <!-- Date Filter Only -->
     <div class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="dateFilterBtn" class="btn-gradient">
@@ -1306,7 +1366,6 @@
       </div>
     </div>
 
-    <!-- CREATOR TAB: DASHBOARD -->
     <div id="creatorTabDashboard" class="creator-tab-pane">
       <div class="stats-grid-4">
         <div class="glass-card stat-card">
@@ -1348,26 +1407,79 @@
       </div>
     </div>
 
-    <!-- CREATOR TAB: OFFERS -->
     <div id="creatorTabOffers" class="creator-tab-pane hidden">
       <div class="glass-card panel-card">
-        <h3 class="panel-title">Available Offers &amp; Tracking Links</h3>
-        <p class="panel-sub">Copy your link directly or open View Details to generate an alias short link.</p>
+        <h3 class="panel-title">Approved Offers &amp; Custom Short Links</h3>
+        <p class="panel-sub">Only offers approved for your account appear here. Copy your link or open View Details to build a clean custom / source link.</p>
         <div id="creatorApprovedLinksList" class="offer-list">
-          <p style="color: var(--text-muted); font-size: 0.86rem;">Loading offers...</p>
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Loading approved offers...</p>
         </div>
       </div>
     </div>
   </section>
 
   <script>
-    // ==========================================
-    // SUPABASE CONFIGURATION
-    // ==========================================
     const SUPABASE_URL = 'https://jywfntcndixujkfwricn.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_oyyxjb2AoabxF9cBM3sJ5A_slS-rtol';
+    const SHORT_MAP_STORAGE_KEY = 'pt_short_link_map_v1';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderEyeSvg() {
+      return `<svg class="svg-eye-icon" aria-hidden="true"><use href="#icon-theme-eye"></use></svg>`;
+    }
+
+    function renderSourceIcon(sourceKey) {
+      const k = String(sourceKey || 'custom').toLowerCase();
+      if (k === 'youtube') {
+        return `<span class="source-badge" style="color:#fb7185;"><svg width="15" height="15" aria-hidden="true"><use href="#icon-source-youtube"></use></svg></span>`;
+      }
+      if (k === 'instagram') {
+        return `<span class="source-badge" style="color:#f472b6;"><svg width="15" height="15" aria-hidden="true"><use href="#icon-source-instagram"></use></svg></span>`;
+      }
+      return `<span class="source-badge" style="color:#c084fc;"><svg width="15" height="15" aria-hidden="true"><use href="#icon-source-custom"></use></svg></span>`;
+    }
+
+    function isRecordApproved(row) {
+      if (!row) return false;
+      if (row.approved === true) return true;
+      return String(row.status || '').trim().toLowerCase() === 'approved';
+    }
+
+    function getShortLinkStorageMap() {
+      try {
+        const raw = localStorage.getItem(SHORT_MAP_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveShortLinkLocal(slug, payload) {
+      try {
+        const map = getShortLinkStorageMap();
+        map[slug] = payload;
+        localStorage.setItem(SHORT_MAP_STORAGE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    function sanitizeSlugPart(input) {
+      return String(input || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 28);
+    }
 
     function getSecondaryAuthClient() {
       return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
@@ -1390,9 +1502,6 @@
       toastTimer = setTimeout(() => banner.classList.remove('show'), 3500);
     }
 
-    // ==========================================
-    // SIDE NAVIGATION DRAWER & ROLE MENUS
-    // ==========================================
     function openSideDrawer() {
       document.getElementById('drawerBackdrop').classList.remove('hidden');
       document.getElementById('sideDrawer').classList.add('open');
@@ -1476,8 +1585,33 @@
     }
 
     // ==========================================
-    // TRACKING LINK & POSTBACK URL HANDLER
+    // TRACKING LINK, SHORT SLUG (?go=) & POSTBACK HANDLER
     // ==========================================
+    async function resolveShortSlug(slug) {
+      const cleanSlug = String(slug || '').trim().toLowerCase();
+      if (!cleanSlug) return null;
+
+      // 1. Check Supabase short_links table if present
+      try {
+        const { data } = await supabaseClient
+          .from('short_links')
+          .select('slug, offer_id, creator_id, source, custom_name')
+          .eq('slug', cleanSlug)
+          .maybeSingle();
+        if (data && data.offer_id && data.creator_id) {
+          return data;
+        }
+      } catch (_) {}
+
+      // 2. Fallback to local storage map
+      const localMap = getShortLinkStorageMap();
+      if (localMap[cleanSlug] && localMap[cleanSlug].offer_id && localMap[cleanSlug].creator_id) {
+        return localMap[cleanSlug];
+      }
+
+      return null;
+    }
+
     async function handleIncomingTrackingOrPostback() {
       const params = new URLSearchParams(window.location.search);
 
@@ -1500,15 +1634,44 @@
         return true;
       }
 
-      const offerId = params.get('offer_id');
-      const creatorId = params.get('creator_id');
+      let offerId = params.get('offer_id');
+      let creatorId = params.get('creator_id');
+      const goSlug = params.get('go');
+
+      if ((!offerId || !creatorId) && goSlug) {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('redirectOverlay').classList.remove('hidden');
+        const statusEl = document.getElementById('redirectStatus');
+        statusEl.textContent = 'Resolving custom link...';
+
+        const resolved = await resolveShortSlug(goSlug);
+        if (!resolved) {
+          statusEl.textContent = 'Invalid or expired custom short link.';
+          return true;
+        }
+        offerId = resolved.offer_id;
+        creatorId = resolved.creator_id;
+      }
+
       if (offerId && creatorId) {
         document.getElementById('loginSection').classList.add('hidden');
         document.getElementById('redirectOverlay').classList.remove('hidden');
         const statusEl = document.getElementById('redirectStatus');
 
-        if (deletedOfferIds.has(offerId)) {
-          statusEl.textContent = 'This offer has been removed.';
+        if (archivedOfferIds.has(offerId)) {
+          statusEl.textContent = 'This offer is currently inactive or archived.';
+          return true;
+        }
+
+        const { data: approvalRow, error: appCheckErr } = await supabaseClient
+          .from('offer_approvals')
+          .select('approved, status')
+          .eq('offer_id', offerId)
+          .eq('creator_id', creatorId)
+          .maybeSingle();
+
+        if (appCheckErr || !isRecordApproved(approvalRow)) {
+          statusEl.textContent = 'This offer is not approved for your partner account yet.';
           return true;
         }
 
@@ -1524,7 +1687,7 @@
           p_visitor_hash: visitorHash
         });
 
-        if (error || !data || !data.length) {
+        if (error || !data || !data.length || !data[0].redirect_url) {
           statusEl.textContent = error ? error.message : 'Invalid or unapproved tracking link.';
           return true;
         }
@@ -1536,9 +1699,6 @@
       return false;
     }
 
-    // ==========================================
-    // DATE RANGE HELPER
-    // ==========================================
     function getDateBounds(range) {
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1567,9 +1727,6 @@
       }
     }
 
-    // ==========================================
-    // CORNER ADD USER MODAL
-    // ==========================================
     function openAddUserModal() {
       document.getElementById('addUserModal').classList.remove('hidden');
       document.getElementById('newUserName').focus();
@@ -1579,14 +1736,11 @@
       document.getElementById('addUserModal').classList.add('hidden');
     }
 
-    // ==========================================
-    // BALANCE ADJUSTMENT, LOG & ADJUSTMENT VIEW PROOF
-    // ==========================================
     const manualPayoutAdjustments = {};
     const balanceAdjustmentLogs = [];
     const suspendedUserIds = new Set();
     const pausedOfferIds = new Set();
-    const deletedOfferIds = new Set();
+    const archivedOfferIds = new Set();
     let modalTargetUser = null;
     let modalSign = 1;
 
@@ -1690,11 +1844,11 @@
         .map(
           (log) => `
           <tr>
-            <td><strong>${log.userLabel}</strong></td>
-            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.type}</span></td>
-            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.amountText}</span></td>
-            <td>${log.description}</td>
-            <td style="color:var(--text-secondary);">${log.timeText}</td>
+            <td><strong>${escapeHtml(log.userLabel)}</strong></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.type)}</span></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.amountText)}</span></td>
+            <td>${escapeHtml(log.description)}</td>
+            <td style="color:var(--text-secondary);">${escapeHtml(log.timeText)}</td>
           </tr>
         `
         )
@@ -1730,21 +1884,18 @@
         .map(
           (log) => `
           <tr>
-            <td><strong>${log.userLabel}</strong></td>
-            <td style="font-size:0.76rem; color:var(--text-secondary); word-break:break-all;">${log.userId}</td>
-            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.type}</span></td>
-            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${log.amountText}</span></td>
-            <td>${log.description}</td>
-            <td style="color:var(--text-primary); font-weight:500; white-space:nowrap;">${log.exactDateTime}</td>
+            <td><strong>${escapeHtml(log.userLabel)}</strong></td>
+            <td style="font-size:0.76rem; color:var(--text-secondary); word-break:break-all;">${escapeHtml(log.userId)}</td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.type)}</span></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.amountText)}</span></td>
+            <td>${escapeHtml(log.description)}</td>
+            <td style="color:var(--text-primary); font-weight:500; white-space:nowrap;">${escapeHtml(log.exactDateTime)}</td>
           </tr>
         `
         )
         .join('');
     }
 
-    // ==========================================
-    // ADMIN / PUBLISHER DASHBOARD LOGIC
-    // ==========================================
     let currentStaffProfile = null;
     let staffSelectedRange = 'all';
     let allPartnerUsersList = [];
@@ -1835,14 +1986,13 @@
       allPartnerUsersList = profiles.filter((p) => p.role === 'creator' || p.role === 'publisher');
       allCreatorsList = profiles.filter((p) => p.role === 'creator');
       allOffersList = (offersRes.data || []).filter(
-        (o) => !deletedOfferIds.has(o.id) && o.status !== 'deleted'
+        (o) => !archivedOfferIds.has(o.id) && o.status !== 'archived' && o.status !== 'deleted'
       );
       allApprovalsList = approvalsRes.data || [];
 
-      const activeOfferIds = new Set(allOffersList.map((o) => o.id));
-      const clicks = (clicksRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
+      const clicks = clicksRes.data || [];
       const uniqueClicks = clicks.filter((c) => c.is_unique !== false).length;
-      const conversions = (convRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
+      const conversions = convRes.data || [];
       const totalConversions = conversions.length;
       const convRate = uniqueClicks > 0 ? ((totalConversions / uniqueClicks) * 100).toFixed(2) : '0.00';
       const totalPayout = conversions.reduce((sum, c) => sum + Number(c.payout || 0), 0);
@@ -1865,7 +2015,7 @@
       tbody.innerHTML = '';
 
       if (allOffersList.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No offers available.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No active offers available.</td></tr>';
         return;
       }
 
@@ -1875,7 +2025,7 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${offer.name}</strong></td>
+          <td><strong>${escapeHtml(offer.name)}</strong></td>
           <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
           <td>${oConvs.length}</td>
           <td style="color:#a7f3d0; font-weight:600;">₹${oTotal.toFixed(2)}</td>
@@ -1902,11 +2052,11 @@
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>
-            <button type="button" class="creator-row-btn" onclick="selectCreatorForToday('${displayName}', ${todaySum.toFixed(2)})">
-              ${displayName}
+            <button type="button" class="creator-row-btn" onclick="selectCreatorForToday('${escapeHtml(displayName)}', ${todaySum.toFixed(2)})">
+              ${escapeHtml(displayName)}
             </button>
           </td>
-          <td>${creator.partner_code || '—'}</td>
+          <td>${escapeHtml(creator.partner_code || '—')}</td>
           <td style="color:#a7f3d0; font-weight:600;">₹${todaySum.toFixed(2)}</td>
         `;
         tbody.appendChild(tr);
@@ -1968,7 +2118,7 @@
           ? `<button
                type="button"
                class="${suspended ? 'btn-subtle btn-sm' : 'btn-danger-sm'}"
-               onclick="toggleSuspendUser('${user.id}', ${suspended})"
+               onclick="toggleSuspendUser('${escapeHtml(user.id)}', ${suspended})"
              >
                ${suspended ? 'Activate' : 'Suspend'}
              </button>`
@@ -1976,9 +2126,9 @@
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${displayName}</strong></td>
-          <td>${user.email}</td>
-          <td><span class="pill-tag">${user.role}</span></td>
+          <td><strong>${escapeHtml(displayName)}</strong></td>
+          <td>${escapeHtml(user.email)}</td>
+          <td><span class="pill-tag">${escapeHtml(user.role)}</span></td>
           <td>
             <span class="${suspended ? 'status-suspended-pill' : 'status-approved-pill'}">
               ${suspended ? 'Suspended' : 'Active'}
@@ -2016,12 +2166,12 @@
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td><strong>${displayName}</strong></td>
-            <td>${u.email}</td>
+            <td><strong>${escapeHtml(displayName)}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
             <td style="color:#a7f3d0; font-weight:600;">₹${netPayout.toFixed(2)}</td>
             <td>
-              <button type="button" class="btn-subtle btn-sm" title="Adjust Payment" onclick="openBalanceModal('${u.id}', '${safeLabel}')">
-                👁 Adjust
+              <button type="button" class="btn-subtle btn-sm" title="Adjust Payment" onclick="openBalanceModal('${escapeHtml(u.id)}', '${escapeHtml(safeLabel)}')">
+                ${renderEyeSvg()} Adjust
               </button>
             </td>
           `;
@@ -2151,7 +2301,7 @@
       }
 
       document.getElementById('addOfferForm').reset();
-      showToast('Offer Added Successfully');
+      showToast('Offer Added (Hidden Until Approved for Creators)');
       await refreshStaffData();
     });
 
@@ -2178,34 +2328,26 @@
 
     async function deleteOfferEverywhere(offerId) {
       if (!isAdminRole()) {
-        showToast('Only Admin can delete offers', true);
+        showToast('Only Admin can archive/remove offers', true);
         return;
       }
 
-      const { error: appDelErr } = await supabaseClient
-        .from('offer_approvals')
-        .delete()
-        .eq('offer_id', offerId);
-
-      const { error: offerDelErr } = await supabaseClient
+      const { error } = await supabaseClient
         .from('offers')
-        .delete()
+        .update({ status: 'archived', is_paused: true })
         .eq('id', offerId);
 
-      if (offerDelErr) {
-        // Fallback if foreign keys block hard delete: mark deleted in backend & clean local state
-        await supabaseClient
-          .from('offers')
-          .update({ status: 'deleted' })
-          .eq('id', offerId);
+      if (error) {
+        showToast(error.message, true);
+        return;
       }
 
-      deletedOfferIds.add(offerId);
+      archivedOfferIds.add(offerId);
       delete offerEyeState[offerId];
       allOffersList = allOffersList.filter((o) => o.id !== offerId);
       creatorAllOffers = creatorAllOffers.filter((o) => o.id !== offerId);
 
-      showToast(appDelErr && offerDelErr ? offerDelErr.message : 'Offer Removed from Backend & All Dashboards');
+      showToast('Offer Archived Safely (Clicks & Conversions Preserved)');
       await refreshStaffData();
     }
 
@@ -2231,7 +2373,7 @@
       const showAdminOfferControls = isAdminRole();
 
       allOffersList.forEach((offer) => {
-        const approvedRecords = allApprovalsList.filter((a) => a.offer_id === offer.id && a.approved);
+        const approvedRecords = allApprovalsList.filter((a) => a.offer_id === offer.id && isRecordApproved(a));
         const approvedIdsSet = new Set(approvedRecords.map((a) => a.creator_id));
         const eye = getOfferEye(offer.id, approvedIdsSet);
         const paused = isOfferPaused(offer);
@@ -2254,11 +2396,11 @@
                         type="checkbox"
                         style="accent-color:#ec4899; width:16px; height:16px; cursor:pointer;"
                         ${isChecked ? 'checked' : ''}
-                        onchange="toggleEyeUserSelection('${offer.id}', '${u.id}', this.checked)"
+                        onchange="toggleEyeUserSelection('${escapeHtml(offer.id)}', '${escapeHtml(u.id)}', this.checked)"
                       />
                       <div>
-                        <div class="eye-user-name">${nameText}</div>
-                        <div class="eye-user-email">${u.email}</div>
+                        <div class="eye-user-name">${escapeHtml(nameText)}</div>
+                        <div class="eye-user-email">${escapeHtml(u.email)}</div>
                       </div>
                     </div>
                     <div class="eye-user-right">
@@ -2274,11 +2416,11 @@
 
         const adminButtonsHtml = showAdminOfferControls
           ? `
-            <button type="button" class="btn-subtle btn-sm" onclick="togglePauseOffer('${offer.id}', ${paused})">
+            <button type="button" class="btn-subtle btn-sm" onclick="togglePauseOffer('${escapeHtml(offer.id)}', ${paused})">
               ${paused ? 'Resume' : 'Pause'}
             </button>
-            <button type="button" class="btn-danger-sm" onclick="deleteOfferEverywhere('${offer.id}')">
-              Delete
+            <button type="button" class="btn-danger-sm" onclick="deleteOfferEverywhere('${escapeHtml(offer.id)}')">
+              Archive
             </button>
           `
           : '';
@@ -2289,30 +2431,30 @@
         card.innerHTML = `
           <div class="offer-head">
             <div>
-              <div class="offer-title">${offer.name}</div>
-              <div class="offer-url">${offer.offer_url}</div>
+              <div class="offer-title">${escapeHtml(offer.name)}</div>
+              <div class="offer-url">${escapeHtml(offer.offer_url)}</div>
             </div>
             <div class="offer-badges">
-              <span class="type-badge">${offer.offer_type}</span>
+              <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
               <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
               <span class="${paused ? 'status-suspended-pill' : 'pill-tag'}">${paused ? 'Paused' : `Approved: ${approvedIdsSet.size}/${allPartnerUsersList.length}`}</span>
-              <button type="button" class="btn-subtle btn-sm" title="View Users &amp; Approve" onclick="toggleOfferEyePanel('${offer.id}')">
-                👁
+              <button type="button" class="btn-subtle btn-sm" title="View Users &amp; Approve" onclick="toggleOfferEyePanel('${escapeHtml(offer.id)}')">
+                ${renderEyeSvg()}
               </button>
               ${adminButtonsHtml}
             </div>
           </div>
 
-          <div id="eyePanel_${offer.id}" class="eye-panel-box ${eye.open ? '' : 'hidden'}">
+          <div id="eyePanel_${escapeHtml(offer.id)}" class="eye-panel-box ${eye.open ? '' : 'hidden'}">
             <div class="eye-toolbar">
               <div class="eye-filter-group">
-                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'all' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${offer.id}', 'all')">
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'all' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${escapeHtml(offer.id)}', 'all')">
                   All
                 </button>
-                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'creator' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${offer.id}', 'creator')">
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'creator' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${escapeHtml(offer.id)}', 'creator')">
                   Creator
                 </button>
-                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'publisher' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${offer.id}', 'publisher')">
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'publisher' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${escapeHtml(offer.id)}', 'publisher')">
                   Publisher
                 </button>
               </div>
@@ -2322,16 +2464,16 @@
                   <input
                     type="checkbox"
                     ${allFilteredChecked ? 'checked' : ''}
-                    onchange="toggleEyeSelectAll('${offer.id}', this.checked)"
+                    onchange="toggleEyeSelectAll('${escapeHtml(offer.id)}', this.checked)"
                   />
                   <span>Select All</span>
                 </label>
 
                 <button
                   type="button"
-                  id="eyeApproveBtn_${offer.id}"
+                  id="eyeApproveBtn_${escapeHtml(offer.id)}"
                   class="btn-gradient btn-sm ${hasAnySelected ? '' : 'hidden'}"
-                  onclick="openOfferApproveModal('${offer.id}')"
+                  onclick="openOfferApproveModal('${escapeHtml(offer.id)}')"
                 >
                   Approve (${eye.selectedIds.size})
                 </button>
@@ -2350,7 +2492,7 @@
 
     function toggleOfferEyePanel(offerId) {
       const approvedIds = new Set(
-        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
       );
       const eye = getOfferEye(offerId, approvedIds);
       eye.open = !eye.open;
@@ -2359,7 +2501,7 @@
 
     function setEyeRoleFilter(offerId, roleFilter) {
       const approvedIds = new Set(
-        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
       );
       const eye = getOfferEye(offerId, approvedIds);
       eye.roleFilter = roleFilter;
@@ -2368,7 +2510,7 @@
 
     function toggleEyeUserSelection(offerId, userId, checked) {
       const approvedIds = new Set(
-        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
       );
       const eye = getOfferEye(offerId, approvedIds);
       if (checked) {
@@ -2381,7 +2523,7 @@
 
     function toggleEyeSelectAll(offerId, checked) {
       const approvedIds = new Set(
-        allApprovalsList.filter((a) => a.offer_id === offerId && a.approved).map((a) => a.creator_id)
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
       );
       const eye = getOfferEye(offerId, approvedIds);
       const visibleUsers = getFilteredUsersForEye(eye.roleFilter);
@@ -2460,7 +2602,8 @@
       const rows = selectedIds.map((uid) => ({
         offer_id: offerId,
         creator_id: uid,
-        approved: true
+        approved: true,
+        status: 'approved'
       }));
 
       const { error } = await supabaseClient
@@ -2482,13 +2625,25 @@
     }
 
     // ==========================================
-    // CREATOR DASHBOARD (Copy Link + View Details Alias)
+    // CREATOR DASHBOARD (ONLY APPROVED OFFERS + CUSTOM SHORT LINK)
     // ==========================================
     let currentCreatorProfile = null;
     let creatorSelectedRange = 'all';
     let creatorAllOffers = [];
     const creatorDetailsOpenState = {};
-    const creatorGeneratedAliases = {};
+    const creatorCustomConfigs = {};
+
+    function getCreatorCustomConfig(offerId) {
+      if (!creatorCustomConfigs[offerId]) {
+        creatorCustomConfigs[offerId] = {
+          source: 'youtube',
+          customName: '',
+          shortUrl: '',
+          slug: ''
+        };
+      }
+      return creatorCustomConfigs[offerId];
+    }
 
     async function initCreatorDashboard(profile) {
       currentCreatorProfile = profile;
@@ -2507,14 +2662,13 @@
 
     function buildCreatorBaseLink(offerId) {
       const baseUrl = window.location.origin + window.location.pathname;
-      return `${baseUrl}?offer_id=${offerId}&creator_id=${currentCreatorProfile.id}`;
+      return `${baseUrl}?offer_id=${encodeURIComponent(offerId)}&creator_id=${encodeURIComponent(currentCreatorProfile.id)}`;
     }
 
-    function buildCreatorFinalLink(offerId) {
-      const base = buildCreatorBaseLink(offerId);
-      const alias = creatorGeneratedAliases[offerId];
-      if (!alias) return base;
-      return `${base}&alias=${encodeURIComponent(alias)}`;
+    function buildCreatorActiveDisplayLink(offerId) {
+      const cfg = getCreatorCustomConfig(offerId);
+      if (cfg.shortUrl) return cfg.shortUrl;
+      return buildCreatorBaseLink(offerId);
     }
 
     function toggleCreatorOfferDetails(offerId) {
@@ -2522,24 +2676,91 @@
       renderCreatorOffersList();
     }
 
-    function generateCreatorAliasLink(offerId) {
-      const inputEl = document.getElementById(`aliasInput_${offerId}`);
-      if (!inputEl) return;
-      const cleanAlias = inputEl.value.trim().replace(/\s+/g, '_');
-      if (!cleanAlias) {
-        showToast('Enter an alias name first', true);
+    function selectCustomSource(offerId, sourceType) {
+      const cfg = getCreatorCustomConfig(offerId);
+      cfg.source = sourceType;
+      renderCreatorOffersList();
+    }
+
+    async function generateCustomShortLink(offerId) {
+      const linkInputEl = document.getElementById(`sourceLinkInput_${offerId}`);
+      const nameInputEl = document.getElementById(`customNameInput_${offerId}`);
+      const cfg = getCreatorCustomConfig(offerId);
+
+      const pastedLink = (linkInputEl ? linkInputEl.value : '').trim() || buildCreatorBaseLink(offerId);
+      const rawCustomName = (nameInputEl ? nameInputEl.value : '').trim();
+      const safeName = sanitizeSlugPart(rawCustomName);
+
+      if (!safeName) {
+        showToast('Enter a custom or channel name first', true);
         return;
       }
-      creatorGeneratedAliases[offerId] = cleanAlias;
-      showToast('Alias Link Generated');
+
+      const prefixMap = {
+        youtube: 'yt',
+        instagram: 'ig',
+        custom: 'go'
+      };
+      const prefix = prefixMap[cfg.source] || 'go';
+      const baseSlug = `${prefix}-${safeName}`;
+      const shortToken = `${baseSlug}-${String(offerId).replace(/-/g, '').slice(0, 4)}`;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const cleanShortUrl = `${baseUrl}?go=${encodeURIComponent(shortToken)}`;
+
+      let targetOfferId = offerId;
+      let targetCreatorId = currentCreatorProfile.id;
+
+      try {
+        const parsed = new URL(pastedLink);
+        const qOffer = parsed.searchParams.get('offer_id');
+        const qCreator = parsed.searchParams.get('creator_id');
+        const qGo = parsed.searchParams.get('go');
+        if (qOffer && qCreator) {
+          targetOfferId = qOffer;
+          targetCreatorId = qCreator;
+        } else if (qGo) {
+          const resolved = await resolveShortSlug(qGo);
+          if (resolved) {
+            targetOfferId = resolved.offer_id;
+            targetCreatorId = resolved.creator_id;
+          }
+        }
+      } catch (_) {}
+
+      const record = {
+        slug: shortToken,
+        offer_id: targetOfferId,
+        creator_id: targetCreatorId,
+        source: cfg.source,
+        custom_name: rawCustomName
+      };
+
+      saveShortLinkLocal(shortToken, record);
+
+      try {
+        await supabaseClient
+          .from('short_links')
+          .upsert(record, { onConflict: 'slug' });
+      } catch (_) {}
+
+      cfg.customName = rawCustomName;
+      cfg.slug = shortToken;
+      cfg.shortUrl = cleanShortUrl;
+
+      showToast('Custom Short Link Generated');
       renderCreatorOffersList();
     }
 
     function copyCreatorOfferLink(offerId) {
-      const finalLink = buildCreatorFinalLink(offerId);
-      navigator.clipboard.writeText(finalLink).then(() => {
-        showToast('Tracking Link Copied');
-      });
+      const finalLink = buildCreatorActiveDisplayLink(offerId);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalLink)
+          .then(() => showToast('Link Copied'))
+          .catch(() => showToast('Could not copy link', true));
+      } else {
+        showToast('Clipboard not supported in this browser', true);
+      }
     }
 
     function renderCreatorOffersList() {
@@ -2547,55 +2768,103 @@
       linksContainer.innerHTML = '';
 
       if (creatorAllOffers.length === 0) {
-        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No offers available yet.</p>';
+        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No approved offers assigned to your account yet.</p>';
         return;
       }
 
       creatorAllOffers.forEach((offer) => {
-        const finalLink = buildCreatorFinalLink(offer.id);
+        const defaultLink = buildCreatorBaseLink(offer.id);
+        const activeLink = buildCreatorActiveDisplayLink(offer.id);
         const isDetailsOpen = !!creatorDetailsOpenState[offer.id];
-        const savedAlias = creatorGeneratedAliases[offer.id] || '';
+        const cfg = getCreatorCustomConfig(offer.id);
 
         const item = document.createElement('div');
         item.className = 'offer-item';
         item.innerHTML = `
           <div class="offer-head">
             <div>
-              <div class="offer-title">${offer.name}</div>
-              <div class="offer-url">${finalLink}</div>
+              <div class="offer-title">${escapeHtml(offer.name)}</div>
+              <div class="offer-url">${escapeHtml(activeLink)}</div>
             </div>
             <div class="offer-badges">
-              <span class="type-badge">${offer.offer_type}</span>
+              <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
               <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
-              <button type="button" class="btn-subtle btn-sm" onclick="toggleCreatorOfferDetails('${offer.id}')">
+              <button type="button" class="btn-subtle btn-sm" onclick="toggleCreatorOfferDetails('${escapeHtml(offer.id)}')">
                 View Details
               </button>
-              <button type="button" class="btn-gradient btn-sm" onclick="copyCreatorOfferLink('${offer.id}')">
+              <button type="button" class="btn-gradient btn-sm" onclick="copyCreatorOfferLink('${escapeHtml(offer.id)}')">
                 Copy Link
               </button>
             </div>
           </div>
 
-          <div id="creatorDetails_${offer.id}" class="eye-panel-box ${isDetailsOpen ? '' : 'hidden'}">
-            <div style="font-size:0.84rem; font-weight:600; margin-bottom:6px;">Offer &amp; Alias Link Builder</div>
-            <div class="offer-url" style="margin-bottom:12px;">Current Link: ${finalLink}</div>
+          <div id="creatorDetails_${escapeHtml(offer.id)}" class="eye-panel-box ${isDetailsOpen ? '' : 'hidden'}">
+            <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px;">Custom / Source Short Link Builder</div>
+
+            <div class="source-pill-row">
+              <button
+                type="button"
+                class="source-chip-btn ${cfg.source === 'youtube' ? 'active' : ''}"
+                onclick="selectCustomSource('${escapeHtml(offer.id)}', 'youtube')"
+              >
+                ${renderSourceIcon('youtube')}
+                <span>YouTube</span>
+              </button>
+              <button
+                type="button"
+                class="source-chip-btn ${cfg.source === 'instagram' ? 'active' : ''}"
+                onclick="selectCustomSource('${escapeHtml(offer.id)}', 'instagram')"
+              >
+                ${renderSourceIcon('instagram')}
+                <span>Instagram</span>
+              </button>
+              <button
+                type="button"
+                class="source-chip-btn ${cfg.source === 'custom' ? 'active' : ''}"
+                onclick="selectCustomSource('${escapeHtml(offer.id)}', 'custom')"
+              >
+                ${renderSourceIcon('custom')}
+                <span>Custom</span>
+              </button>
+            </div>
+
+            <div class="custom-link-grid">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="sourceLinkInput_${escapeHtml(offer.id)}">Offer Link</label>
+                <input
+                  type="text"
+                  id="sourceLinkInput_${escapeHtml(offer.id)}"
+                  class="input-field"
+                  style="padding:9px 12px; font-size:0.82rem;"
+                  value="${escapeHtml(defaultLink)}"
+                />
+              </div>
+
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="customNameInput_${escapeHtml(offer.id)}">
+                  ${cfg.source === 'youtube' ? 'YouTube Channel Name' : cfg.source === 'instagram' ? 'Instagram Page Name' : 'Custom Name'}
+                </label>
+                <input
+                  type="text"
+                  id="customNameInput_${escapeHtml(offer.id)}"
+                  class="input-field"
+                  style="padding:9px 12px; font-size:0.82rem;"
+                  placeholder="${cfg.source === 'youtube' ? 'e.g. my_yt_channel' : cfg.source === 'instagram' ? 'e.g. my_ig_page' : 'e.g. my_custom_tag'}"
+                  value="${escapeHtml(cfg.customName)}"
+                />
+              </div>
+            </div>
 
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <input
-                type="text"
-                id="aliasInput_${offer.id}"
-                class="input-field"
-                style="max-width:240px; padding:9px 13px;"
-                placeholder="Enter alias (e.g. mychannel)"
-                value="${savedAlias}"
-              />
-              <button type="button" class="btn-gradient btn-sm" onclick="generateCreatorAliasLink('${offer.id}')">
-                Generate Alias Link
+              <button type="button" class="btn-gradient btn-sm" onclick="generateCustomShortLink('${escapeHtml(offer.id)}')">
+                Generate Short Link
               </button>
-              <button type="button" class="btn-subtle btn-sm" onclick="copyCreatorOfferLink('${offer.id}')">
+              <button type="button" class="btn-subtle btn-sm" onclick="copyCreatorOfferLink('${escapeHtml(offer.id)}')">
                 Copy Link
               </button>
             </div>
+
+            ${cfg.shortUrl ? `<div class="offer-url" style="margin-top:10px; color:#e9d5ff;">Generated Link: ${escapeHtml(cfg.shortUrl)}</div>` : ''}
           </div>
         `;
         linksContainer.appendChild(item);
@@ -2603,18 +2872,32 @@
     }
 
     async function loadCreatorOffers() {
-      const { data: offers, error } = await supabaseClient
-        .from('offers')
-        .select('*')
-        .order('created_at', { ascending: false });
+      const [{ data: offers, error: offerErr }, { data: approvals, error: appErr }] = await Promise.all([
+        supabaseClient.from('offers').select('*').order('created_at', { ascending: false }),
+        supabaseClient
+          .from('offer_approvals')
+          .select('offer_id, approved, status')
+          .eq('creator_id', currentCreatorProfile.id)
+      ]);
 
-      if (error) {
-        showToast(error.message, true);
+      if (offerErr || appErr) {
+        showToast((offerErr || appErr).message, true);
         return;
       }
 
+      const approvedOfferIds = new Set(
+        (approvals || [])
+          .filter((a) => isRecordApproved(a))
+          .map((a) => a.offer_id)
+      );
+
       creatorAllOffers = (offers || []).filter(
-        (o) => !deletedOfferIds.has(o.id) && o.status !== 'deleted' && !isOfferPaused(o)
+        (o) =>
+          approvedOfferIds.has(o.id) &&
+          !archivedOfferIds.has(o.id) &&
+          o.status !== 'archived' &&
+          o.status !== 'deleted' &&
+          !isOfferPaused(o)
       );
       renderCreatorOffersList();
     }
@@ -2649,10 +2932,9 @@
         return;
       }
 
-      const activeOfferIds = new Set(creatorAllOffers.map((o) => o.id));
-      const clicks = (clicksRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
+      const clicks = clicksRes.data || [];
       const uniqueClicks = clicks.length;
-      const convRows = (convRes.data || []).filter((c) => !c.offer_id || activeOfferIds.has(c.offer_id));
+      const convRows = convRes.data || [];
       const conversions = convRows.length;
       const convRate = uniqueClicks > 0 ? ((conversions / uniqueClicks) * 100).toFixed(2) : '0.00';
       const totalPayout = convRows.reduce((sum, row) => sum + Number(row.payout || 0), 0);
@@ -2670,7 +2952,7 @@
       tbody.innerHTML = '';
 
       if (creatorAllOffers.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No offer earnings found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No approved offers or earnings yet.</td></tr>';
         return;
       }
 
@@ -2679,7 +2961,7 @@
         const sum = rows.reduce((acc, r) => acc + Number(r.payout || 0), 0);
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${offer.name}</strong></td>
+          <td><strong>${escapeHtml(offer.name)}</strong></td>
           <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
           <td>${rows.length}</td>
           <td style="color:#a7f3d0; font-weight:600;">₹${sum.toFixed(2)}</td>
@@ -2708,9 +2990,6 @@
       });
     });
 
-    // ==========================================
-    // SINGLE LOGIN & ROLE ROUTING
-    // ==========================================
     async function routeAuthenticatedUser(user) {
       const { data: profiles, error } = await supabaseClient
         .from('profiles')
