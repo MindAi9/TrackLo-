@@ -187,16 +187,16 @@
     }
 
     .btn-sm {
-      padding: 7px 13px;
-      font-size: 0.78rem;
+      padding: 8px 14px;
+      font-size: 0.8rem;
       border-radius: 11px;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-bottom: 14px;
+      gap: 6px;
+      margin-bottom: 12px;
     }
 
     .form-group label {
@@ -210,7 +210,7 @@
       background: var(--input-bg);
       border: 1px solid rgba(167, 139, 250, 0.26);
       border-radius: 14px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       color: var(--text-primary);
       font-size: 0.88rem;
       outline: none;
@@ -416,42 +416,42 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
     }
 
     .login-box {
       width: 100%;
-      max-width: 430px;
-      padding: 38px 32px;
+      max-width: 410px;
+      padding: 28px 26px;
     }
 
     .brand-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
       background: rgba(139, 92, 246, 0.18);
       border: 1px solid rgba(167, 139, 250, 0.3);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       color: #d8b4fe;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .login-box h1 {
-      font-size: 1.7rem;
+      font-size: 1.55rem;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       background: linear-gradient(90deg, #f5f3ff, #f0abfc);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .login-box p {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       color: var(--text-secondary);
-      margin-bottom: 26px;
+      margin-bottom: 18px;
     }
 
     .dashboard-shell {
@@ -462,7 +462,7 @@
 
     .topbar {
       padding: 16px 22px;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -905,7 +905,7 @@
       font-weight: 700;
     }
 
-    /* Interactive Touch/Hover Chart Styles */
+    /* Interactive Touch/Hover Chart with Floating Callout Above Thumb */
     .chart-shell {
       margin-top: 16px;
       padding: 16px;
@@ -941,24 +941,10 @@
       margin-right: 5px;
     }
 
-    .chart-tooltip-box {
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: rgba(28, 19, 62, 0.96);
-      border: 1px solid rgba(236, 72, 153, 0.45);
-      font-size: 0.78rem;
-      color: var(--text-primary);
-      min-height: 36px;
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
     .chart-canvas-wrap {
       position: relative;
       width: 100%;
-      height: 210px;
+      height: 220px;
       cursor: crosshair;
       user-select: none;
     }
@@ -967,6 +953,23 @@
       width: 100%;
       height: 100%;
       display: block;
+    }
+
+    .chart-floating-callout {
+      position: absolute;
+      z-index: 25;
+      pointer-events: none;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: rgba(24, 16, 54, 0.97);
+      border: 1px solid rgba(236, 72, 153, 0.75);
+      box-shadow: 0 10px 26px rgba(8, 4, 24, 0.85);
+      font-size: 0.74rem;
+      line-height: 1.38;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transform: translate(-50%, calc(-100% - 14px));
+      transition: left 0.06s ease-out, top 0.06s ease-out;
     }
 
     /* Profile & Withdrawal Styles */
@@ -1186,11 +1189,11 @@
           <label for="loginEmail">Email Address</label>
           <input type="email" id="loginEmail" class="input-field" placeholder="you@example.com" required />
         </div>
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom:10px;">
           <label for="loginPassword">Password</label>
           <input type="password" id="loginPassword" class="input-field" placeholder="••••••••" required />
         </div>
-        <button type="submit" id="loginBtn" class="btn-gradient" style="width: 100%; margin-top: 6px;">
+        <button type="submit" id="loginBtn" class="btn-gradient btn-sm" style="margin-top:2px;">
           Sign In
         </button>
       </form>
@@ -1545,7 +1548,8 @@
       </div>
     </header>
 
-    <div class="date-filter-row">
+    <!-- Shown ONLY on Dashboard & Reports tabs -->
+    <div id="creatorDateFilterRow" class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="dateFilterBtn" class="btn-gradient">
           DATE: <span id="selectedDateLabel">Today</span> ▾
@@ -1560,7 +1564,7 @@
       </div>
     </div>
 
-    <!-- OVERVIEW / DASHBOARD TAB -->
+    <!-- DASHBOARD TAB -->
     <div id="creatorTabDashboard" class="creator-tab-pane">
       <div class="stats-grid-4">
         <div class="glass-card stat-card">
@@ -1600,12 +1604,12 @@
           </table>
         </div>
 
-        <!-- Interactive Touch/Hover Time-Series Graph -->
+        <!-- Interactive Touch/Hover Time-Series Graph with Callout Above Thumb -->
         <div class="chart-shell">
           <div class="chart-header">
             <div>
-              <div style="font-size:0.88rem; font-weight:600;">Conversions &amp; Clicks Activity (<span id="creatorChartRangeLabel">Today</span>)</div>
-              <div style="font-size:0.74rem; color:var(--text-secondary);">Touch or slide across the chart to inspect time &amp; count.</div>
+              <div style="font-size:0.88rem; font-weight:600;">Conversions &amp; Clicks (<span id="creatorChartRangeLabel">Today</span>)</div>
+              <div style="font-size:0.74rem; color:var(--text-secondary);">Touch or slide on the graph to view exact time, conversions &amp; clicks.</div>
             </div>
             <div class="chart-legend">
               <span><i class="legend-dot" style="background:#34d399;"></i>Conversions</span>
@@ -1613,12 +1617,9 @@
             </div>
           </div>
 
-          <div id="creatorChartTooltip" class="chart-tooltip-box">
-            Touch or move finger/cursor on the graph to view exact time &amp; conversions.
-          </div>
-
           <div class="chart-canvas-wrap" id="creatorChartWrap">
             <canvas id="creatorActivityCanvas"></canvas>
+            <div id="chartFloatingCallout" class="chart-floating-callout hidden"></div>
           </div>
         </div>
       </div>
@@ -1679,7 +1680,7 @@
     <div id="creatorTabWithdrawals" class="creator-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Withdrawals</h3>
-        <p class="panel-sub">Request payout via UPI, Bank Transfer, or QR Code.</p>
+        <p class="panel-sub">Minimum withdrawal is ₹500. Request payout via UPI, Bank Transfer, or QR Code.</p>
 
         <div id="creatorWithdrawLockedBox" class="withdraw-locked-banner hidden" style="margin-top:14px;">
           <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">🔒 Withdrawals Locked</div>
@@ -1730,12 +1731,12 @@
           </div>
 
           <div class="form-group">
-            <label for="withdrawAmount">Payout Amount (₹)</label>
-            <input type="number" step="0.01" min="1" id="withdrawAmount" class="input-field" placeholder="e.g. 500" required />
+            <label for="withdrawAmount">Payout Amount (₹) — Minimum ₹500</label>
+            <input type="number" step="0.01" min="500" id="withdrawAmount" class="input-field" placeholder="Minimum ₹500" required />
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
-              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(100)">₹100</button>
               <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(500)">₹500</button>
               <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(1000)">₹1,000</button>
+              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(2500)">₹2,500</button>
             </div>
           </div>
 
@@ -1829,6 +1830,7 @@
     const SUPABASE_URL = 'https://jywfntcndixujkfwricn.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_oyyxjb2AoabxF9cBM3sJ5A_slS-rtol';
     const API_GO_ENDPOINT = 'https://tracklo-eight.vercel.app/api/go';
+    const MIN_WITHDRAW_AMOUNT = 500;
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1912,7 +1914,7 @@
         roleSub.textContent = 'Creator Menu';
         navContainer.innerHTML = `
           <button type="button" class="drawer-nav-btn active" data-ctab="dashboard" onclick="switchCreatorTab('dashboard')">
-            <span>Overview</span><span>›</span>
+            <span>Dashboard</span><span>›</span>
           </button>
           <button type="button" class="drawer-nav-btn" data-ctab="offers" onclick="switchCreatorTab('offers')">
             <span>Offers</span><span>›</span>
@@ -1999,6 +2001,13 @@
       const target = document.getElementById(map[tabName] || 'creatorTabDashboard');
       if (target) target.classList.remove('hidden');
 
+      // Show Date filter ONLY on Dashboard & Reports
+      const dateRow = document.getElementById('creatorDateFilterRow');
+      if (dateRow) {
+        const showDate = tabName === 'dashboard' || tabName === 'reports';
+        dateRow.classList.toggle('hidden', !showDate);
+      }
+
       document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.ctab === tabName);
       });
@@ -2012,9 +2021,6 @@
       closeSideDrawer();
     }
 
-    // ==========================================
-    // DIRECT /api/go LINK & POSTBACK HANDLER
-    // ==========================================
     function getAssignmentShortCode(offerId, creatorId) {
       const match = allAssignmentsList.find(
         (a) => a.offer_id === offerId && a.creator_id === creatorId && String(a.status || '').toLowerCase() === 'active' && a.short_code
@@ -2107,7 +2113,6 @@
     let modalTargetUser = null;
     let modalSign = 1;
 
-    // Withdrawal state (Admin toggle + requests)
     let withdrawalSystemOpen = true;
     let withdrawalSystemMessage = 'Withdrawal is currently off';
     const withdrawalRequestsList = [];
@@ -2555,7 +2560,6 @@
       });
     }
 
-    // Admin Withdrawals Management
     function setWithdrawalSystemState(isOpen) {
       const noteInput = document.getElementById('adminWithdrawNoteInput');
       const customMsg = noteInput ? noteInput.value.trim() : '';
@@ -3063,7 +3067,7 @@
     }
 
     // ==========================================
-    // CREATOR DASHBOARD (ONLY APPROVED OFFERS + /api/go SHORT LINK + CHARTS + PROFILE + WITHDRAWAL + REPORTS)
+    // CREATOR DASHBOARD
     // ==========================================
     let currentCreatorProfile = null;
     let creatorSelectedRange = 'today';
@@ -3385,7 +3389,6 @@
       document.getElementById('creatorConvRate').textContent = `${convRate}%`;
       document.getElementById('creatorTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
 
-      // Sync Reports tab KPIs
       document.getElementById('reportClicksValue').textContent = uniqueClicks.toLocaleString();
       document.getElementById('reportConversionsValue').textContent = conversions.toLocaleString();
       document.getElementById('reportCrValue').textContent = `CR: ${convRate}%`;
@@ -3480,9 +3483,10 @@
     }
 
     // ==========================================
-    // INTERACTIVE TOUCH/HOVER TIME-SERIES CHART
+    // INTERACTIVE TOUCH/HOVER TIME-SERIES CHART WITH CALLOUT ABOVE THUMB
     // ==========================================
     let chartBuckets = [];
+    let chartPoints = [];
     let activeChartIdx = null;
 
     function buildChartBuckets(clicks, convs, range) {
@@ -3493,7 +3497,6 @@
         const baseDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         if (range === 'yesterday') baseDay.setDate(baseDay.getDate() - 1);
 
-        // 8 time slots of 3 hours each across the day
         for (let h = 0; h < 24; h += 3) {
           const startSlot = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate(), h, 0, 0);
           const endSlot = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate(), h + 3, 0, 0);
@@ -3553,11 +3556,12 @@
       ctx.clearRect(0, 0, rect.width, rect.height);
 
       chartBuckets = buildChartBuckets(latestCreatorClicks, latestCreatorConversions, creatorSelectedRange);
+      chartPoints = [];
       if (!chartBuckets.length) return;
 
-      const padLeft = 32;
+      const padLeft = 28;
       const padRight = 16;
-      const padTop = 18;
+      const padTop = 26;
       const padBottom = 30;
       const plotW = Math.max(10, rect.width - padLeft - padRight);
       const plotH = Math.max(10, rect.height - padTop - padBottom);
@@ -3567,7 +3571,6 @@
         ...chartBuckets.map((b) => Math.max(b.clicks, b.conversions))
       );
 
-      // Horizontal grid lines
       ctx.strokeStyle = 'rgba(167, 139, 250, 0.14)';
       ctx.lineWidth = 1;
       for (let g = 0; g <= 4; g++) {
@@ -3579,17 +3582,17 @@
       }
 
       const stepX = chartBuckets.length > 1 ? plotW / (chartBuckets.length - 1) : plotW / 2;
-      const points = chartBuckets.map((b, idx) => {
+      chartPoints = chartBuckets.map((b, idx) => {
         const x = chartBuckets.length > 1 ? padLeft + idx * stepX : padLeft + plotW / 2;
         const yClicks = padTop + plotH - (b.clicks / maxVal) * plotH;
         const yConvs = padTop + plotH - (b.conversions / maxVal) * plotH;
-        return { x, yClicks, yConvs, bucket: b };
+        const topPointY = Math.min(yClicks, yConvs);
+        return { x, yClicks, yConvs, topPointY, bucket: b };
       });
 
-      // Vertical hover/touch indicator
-      if (activeChartIdx !== null && points[activeChartIdx]) {
-        const pt = points[activeChartIdx];
-        ctx.strokeStyle = 'rgba(236, 72, 153, 0.55)';
+      if (activeChartIdx !== null && chartPoints[activeChartIdx]) {
+        const pt = chartPoints[activeChartIdx];
+        ctx.strokeStyle = 'rgba(236, 72, 153, 0.6)';
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(pt.x, padTop);
@@ -3598,32 +3601,28 @@
         ctx.setLineDash([]);
       }
 
-      // Clicks line (#a78bfa)
       ctx.strokeStyle = '#a78bfa';
       ctx.lineWidth = 2.2;
       ctx.beginPath();
-      points.forEach((p, i) => {
+      chartPoints.forEach((p, i) => {
         if (i === 0) ctx.moveTo(p.x, p.yClicks);
         else ctx.lineTo(p.x, p.yClicks);
       });
       ctx.stroke();
 
-      // Conversions line (#34d399)
       ctx.strokeStyle = '#34d399';
       ctx.lineWidth = 2.6;
       ctx.beginPath();
-      points.forEach((p, i) => {
+      chartPoints.forEach((p, i) => {
         if (i === 0) ctx.moveTo(p.x, p.yConvs);
         else ctx.lineTo(p.x, p.yConvs);
       });
       ctx.stroke();
 
-      // Dots & X-axis labels
-      ctx.fillStyle = '#9e92c9';
       ctx.font = '10px Poppins, sans-serif';
       ctx.textAlign = 'center';
 
-      points.forEach((p, i) => {
+      chartPoints.forEach((p, i) => {
         ctx.fillStyle = '#a78bfa';
         ctx.beginPath();
         ctx.arc(p.x, p.yClicks, activeChartIdx === i ? 5 : 3, 0, Math.PI * 2);
@@ -3634,38 +3633,50 @@
         ctx.arc(p.x, p.yConvs, activeChartIdx === i ? 6 : 3.5, 0, Math.PI * 2);
         ctx.fill();
 
-        if (i % 2 === 0 || points.length <= 7) {
+        if (i % 2 === 0 || chartPoints.length <= 7) {
           ctx.fillStyle = '#9e92c9';
           ctx.fillText(p.bucket.label, p.x, padTop + plotH + 18);
         }
       });
     }
 
-    function updateActiveChartFromClientX(clientX) {
+    function positionCalloutAbovePoint(pt, wrapWidth) {
+      const callout = document.getElementById('chartFloatingCallout');
+      if (!callout || !pt) return;
+
+      callout.innerHTML = `
+        <div style="font-weight:600; color:#f3efff;">${escapeHtml(pt.bucket.label)}</div>
+        <div style="color:#34d399; font-weight:600;">Conversions: ${pt.bucket.conversions}</div>
+        <div style="color:#c4b5fd; font-weight:600;">Clicks: ${pt.bucket.clicks}</div>
+      `;
+      callout.classList.remove('hidden');
+
+      const clampedX = Math.max(66, Math.min(wrapWidth - 66, pt.x));
+      const clampedY = Math.max(54, pt.topPointY);
+      callout.style.left = `${clampedX}px`;
+      callout.style.top = `${clampedY}px`;
+    }
+
+    function updateActiveChartFromPointer(clientX) {
       const wrap = document.getElementById('creatorChartWrap');
-      const tooltipEl = document.getElementById('creatorChartTooltip');
-      if (!wrap || !chartBuckets.length) return;
+      if (!wrap || !chartPoints.length) return;
 
       const rect = wrap.getBoundingClientRect();
-      const padLeft = 32;
-      const padRight = 16;
-      const plotW = Math.max(10, rect.width - padLeft - padRight);
-      const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padLeft));
-      const idx = chartBuckets.length > 1
-        ? Math.round((relX / plotW) * (chartBuckets.length - 1))
-        : 0;
+      const relX = clientX - rect.left;
 
-      activeChartIdx = Math.max(0, Math.min(chartBuckets.length - 1, idx));
-      const b = chartBuckets[activeChartIdx];
+      let closestIdx = 0;
+      let minDist = Infinity;
+      chartPoints.forEach((p, idx) => {
+        const dist = Math.abs(p.x - relX);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
 
-      if (tooltipEl && b) {
-        tooltipEl.innerHTML = `
-          <strong>${escapeHtml(b.label)}</strong>
-          <span style="color:#34d399; font-weight:600;">Conversions: ${b.conversions}</span>
-          <span style="color:#c4b5fd; font-weight:600;">Clicks: ${b.clicks}</span>
-        `;
-      }
+      activeChartIdx = closestIdx;
       drawCreatorActivityChart();
+      positionCalloutAbovePoint(chartPoints[closestIdx], rect.width);
     }
 
     (function initChartTouchEvents() {
@@ -3673,21 +3684,25 @@
       if (!wrap) return;
 
       wrap.addEventListener('mousemove', (e) => {
-        updateActiveChartFromClientX(e.clientX);
+        updateActiveChartFromPointer(e.clientX);
       });
       wrap.addEventListener('touchstart', (e) => {
         if (e.touches && e.touches[0]) {
-          updateActiveChartFromClientX(e.touches[0].clientX);
+          updateActiveChartFromPointer(e.touches[0].clientX);
         }
       }, { passive: true });
       wrap.addEventListener('touchmove', (e) => {
         if (e.touches && e.touches[0]) {
-          updateActiveChartFromClientX(e.touches[0].clientX);
+          updateActiveChartFromPointer(e.touches[0].clientX);
         }
       }, { passive: true });
       window.addEventListener('resize', () => {
         if (!document.getElementById('creatorDashboard').classList.contains('hidden')) {
           drawCreatorActivityChart();
+          if (activeChartIdx !== null && chartPoints[activeChartIdx]) {
+            const rect = wrap.getBoundingClientRect();
+            positionCalloutAbovePoint(chartPoints[activeChartIdx], rect.width);
+          }
         }
       });
     })();
@@ -3745,7 +3760,6 @@
       btn.disabled = true;
       btn.textContent = 'Updating...';
 
-      // Verify current password first
       const { error: reauthErr } = await supabaseClient.auth.signInWithPassword({
         email: currentCreatorProfile.email,
         password: curPass
@@ -3773,7 +3787,7 @@
     });
 
     // ==========================================
-    // CREATOR WITHDRAWALS (UPI / BANK / QR + AMOUNT)
+    // CREATOR WITHDRAWALS (MINIMUM ₹500)
     // ==========================================
     function selectWithdrawMethod(method) {
       selectedWithdrawMethod = method;
@@ -3839,8 +3853,8 @@
       if (!currentCreatorProfile) return;
 
       const amountVal = parseFloat(document.getElementById('withdrawAmount').value || '0');
-      if (isNaN(amountVal) || amountVal <= 0) {
-        showToast('Enter a valid withdrawal amount', true);
+      if (isNaN(amountVal) || amountVal < MIN_WITHDRAW_AMOUNT) {
+        showToast(`Minimum withdrawal is ₹${MIN_WITHDRAW_AMOUNT}. Request rejected.`, true);
         return;
       }
 
