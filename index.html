@@ -299,6 +299,28 @@
       font-weight: 600;
     }
 
+    .drawer-signout-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .drawer-signout-btn:hover {
+      background: rgba(244, 63, 94, 0.3);
+      color: #ffe4e6;
+    }
+
     .hamburger-btn {
       width: 42px;
       height: 42px;
@@ -488,7 +510,7 @@
 
     .stats-grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 16px;
       margin-bottom: 22px;
     }
@@ -882,6 +904,120 @@
       color: #fda4af;
       font-weight: 700;
     }
+
+    /* Interactive Touch/Hover Chart Styles */
+    .chart-shell {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(14, 10, 32, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .chart-tooltip-box {
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(28, 19, 62, 0.96);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .chart-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Profile & Withdrawal Styles */
+    .avatar-circle-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--btn-gradient);
+      color: #ffffff;
+      font-size: 1.65rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(236, 72, 153, 0.35);
+      flex-shrink: 0;
+    }
+
+    .method-tabs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .method-tab-btn {
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      background: rgba(15, 11, 34, 0.72);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .method-tab-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(236, 72, 153, 0.32));
+      border-color: #ec4899;
+      color: #ffffff;
+    }
+
+    .withdraw-locked-banner {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      margin-bottom: 14px;
+    }
   </style>
 </head>
 <body>
@@ -916,12 +1052,13 @@
   <aside id="sideDrawer" class="side-drawer" aria-label="Navigation Menu">
     <div class="drawer-header">
       <div>
-        <div style="font-size: 0.95rem; font-weight: 700;">PulseTrack</div>
+        <div style="font-size: 0.95rem; font-weight: 700;">TrackLo</div>
         <div id="drawerRoleSubtitle" style="font-size: 0.74rem; color: var(--text-secondary);">Menu</div>
       </div>
       <button type="button" class="btn-subtle btn-sm" onclick="closeSideDrawer()">✕</button>
     </div>
     <div id="drawerNavLinks" style="display:flex; flex-direction:column; gap:6px;"></div>
+    <div id="drawerFooterActions" style="margin-top:auto; padding-top:12px; border-top:1px solid rgba(167,139,250,0.16);"></div>
   </aside>
 
   <!-- Corner Add User Modal (Admin & Publisher) -->
@@ -1040,7 +1177,7 @@
   <!-- 1. SINGLE ROLE-BASED LOGIN PAGE -->
   <section id="loginSection" class="login-wrapper">
     <div class="glass-card login-box">
-      <div class="brand-badge">✦ PulseTrack Partner Network</div>
+      <div class="brand-badge">✦ TrackLo Partner Network</div>
       <h1>Welcome Back</h1>
       <p>Sign in with your Email &amp; Password to access your dashboard.</p>
 
@@ -1204,7 +1341,7 @@
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="offerUrl">Offer URL (use {click_id} macro)</label>
-              <input type="url" id="offerUrl" class="input-field" placeholder="https://advertiser.com/track?sub_id={click_id}" required />
+              <input type="url" id="offerUrl" class="input-field" placeholder="https://aff.taskzone.xyz/c/index.php?o=15&a=64&aff_click_id={click_id}" required />
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="offerPayout">Payout (₹)</label>
@@ -1333,6 +1470,64 @@
         </div>
       </div>
     </div>
+
+    <div id="staffTabWithdrawals" class="staff-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Creator Withdrawals Control</h3>
+            <p class="panel-sub">Turn withdrawals On or Off anytime and set status message for creators.</p>
+          </div>
+          <span id="adminWithdrawStatusBadge" class="status-approved-pill">Withdrawals: OPEN</span>
+        </div>
+
+        <div class="admin-grid" style="margin-bottom: 10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="adminWithdrawNoteInput">Status / Off Reason Message for Creators</label>
+            <input
+              type="text"
+              id="adminWithdrawNoteInput"
+              class="input-field"
+              value="Withdrawal is currently off"
+              placeholder="e.g. Withdrawal is currently off"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom:0; justify-content:flex-end;">
+            <label>Withdrawal Switch</label>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" id="adminWithdrawOpenBtn" class="btn-gradient btn-sm" onclick="setWithdrawalSystemState(true)">
+                Turn ON
+              </button>
+              <button type="button" id="adminWithdrawOffBtn" class="btn-danger-sm" onclick="setWithdrawalSystemState(false)">
+                Turn OFF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Withdrawal Requests</h3>
+        <p class="panel-sub">Review UPI, Bank, or uploaded QR requests submitted by creators.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Creator</th>
+                <th>Method</th>
+                <th>Details / QR</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminWithdrawRequestsBody">
+              <tr><td colspan="6" style="color: var(--text-muted);">No withdrawal requests yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- 3. CREATOR DASHBOARD -->
@@ -1341,31 +1536,31 @@
       <div class="topbar-left-group">
         <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
         <div class="topbar-left">
-          <h2>Welcome Partner</h2>
+          <h2 id="creatorWelcomeHeading">Welcome Partner</h2>
           <div class="topbar-meta">
             <span class="pill-tag" id="creatorPartnerId">ID: PRT-000000</span>
             <span class="pill-tag" id="creatorEmailTag">creator@network</span>
           </div>
         </div>
       </div>
-      <button id="creatorSignOutBtn" class="btn-subtle">Sign Out</button>
     </header>
 
     <div class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="dateFilterBtn" class="btn-gradient">
-          DATE: <span id="selectedDateLabel">All Time</span> ▾
+          DATE: <span id="selectedDateLabel">Today</span> ▾
         </button>
         <div id="dateFilterMenu" class="date-menu hidden">
-          <button type="button" class="date-option" data-range="today">Today</button>
+          <button type="button" class="date-option active" data-range="today">Today</button>
           <button type="button" class="date-option" data-range="yesterday">Yesterday</button>
           <button type="button" class="date-option" data-range="last7">Last 7 Days</button>
           <button type="button" class="date-option" data-range="lastMonth">Last Month</button>
-          <button type="button" class="date-option active" data-range="all">All Time</button>
+          <button type="button" class="date-option" data-range="all">All Time</button>
         </div>
       </div>
     </div>
 
+    <!-- OVERVIEW / DASHBOARD TAB -->
     <div id="creatorTabDashboard" class="creator-tab-pane">
       <div class="stats-grid-4">
         <div class="glass-card stat-card">
@@ -1404,15 +1599,227 @@
             </tbody>
           </table>
         </div>
+
+        <!-- Interactive Touch/Hover Time-Series Graph -->
+        <div class="chart-shell">
+          <div class="chart-header">
+            <div>
+              <div style="font-size:0.88rem; font-weight:600;">Conversions &amp; Clicks Activity (<span id="creatorChartRangeLabel">Today</span>)</div>
+              <div style="font-size:0.74rem; color:var(--text-secondary);">Touch or slide across the chart to inspect time &amp; count.</div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:#34d399;"></i>Conversions</span>
+              <span><i class="legend-dot" style="background:#a78bfa;"></i>Clicks</span>
+            </div>
+          </div>
+
+          <div id="creatorChartTooltip" class="chart-tooltip-box">
+            Touch or move finger/cursor on the graph to view exact time &amp; conversions.
+          </div>
+
+          <div class="chart-canvas-wrap" id="creatorChartWrap">
+            <canvas id="creatorActivityCanvas"></canvas>
+          </div>
+        </div>
       </div>
     </div>
 
+    <!-- OFFERS TAB -->
     <div id="creatorTabOffers" class="creator-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Approved Offers &amp; Custom Short Links</h3>
-        <p class="panel-sub">Only offers approved for your account appear here. Copy your link or open View Details to build a clean custom / source link.</p>
+        <p class="panel-sub">Only offers approved for your account appear here. Copy your instant /api/go link or open View Details to build a custom tag link.</p>
         <div id="creatorApprovedLinksList" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.86rem;">Loading approved offers...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS TAB -->
+    <div id="creatorTabReports" class="creator-tab-pane hidden">
+      <div class="stats-grid-4">
+        <div class="glass-card stat-card">
+          <div class="stat-label">CLICKS</div>
+          <div class="stat-value" id="reportClicksValue">0</div>
+          <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:4px;">Unique Traffic</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">CONVERSIONS</div>
+          <div class="stat-value" id="reportConversionsValue">0</div>
+          <div style="font-size:0.74rem; color:#34d399; margin-top:4px;" id="reportCrValue">CR: 0.00%</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">REVENUE</div>
+          <div class="stat-value" id="reportRevenueValue">₹0.00</div>
+          <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:4px;">Total Earnings</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">EPC</div>
+          <div class="stat-value" id="reportEpcValue">₹0.00</div>
+          <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:4px;">Per Click</div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Offer Performance</h3>
+            <p class="panel-sub">Live clicks, conversions/leads, CR, and revenue per active offer.</p>
+          </div>
+          <span class="pill-tag" id="reportActiveOffersCount">0 Active</span>
+        </div>
+
+        <div id="creatorOfferReportsList" class="offer-list">
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Loading offer performance...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS TAB -->
+    <div id="creatorTabWithdrawals" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Withdrawals</h3>
+        <p class="panel-sub">Request payout via UPI, Bank Transfer, or QR Code.</p>
+
+        <div id="creatorWithdrawLockedBox" class="withdraw-locked-banner hidden" style="margin-top:14px;">
+          <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">🔒 Withdrawals Locked</div>
+          <div id="creatorWithdrawLockedReason" style="font-size:0.84rem;">Withdrawal is currently off</div>
+        </div>
+
+        <form id="creatorWithdrawForm" style="margin-top:14px;">
+          <div class="method-tabs-row">
+            <button type="button" id="methodBtnUpi" class="method-tab-btn active" onclick="selectWithdrawMethod('upi')">UPI</button>
+            <button type="button" id="methodBtnBank" class="method-tab-btn" onclick="selectWithdrawMethod('bank')">Bank</button>
+            <button type="button" id="methodBtnQr" class="method-tab-btn" onclick="selectWithdrawMethod('qr')">Upload QR Code</button>
+          </div>
+
+          <div id="withdrawFieldsUpi">
+            <div class="form-group">
+              <label for="withdrawUpiId">UPI ID</label>
+              <input type="text" id="withdrawUpiId" class="input-field" placeholder="yourname@upi" />
+            </div>
+          </div>
+
+          <div id="withdrawFieldsBank" class="hidden">
+            <div class="admin-grid" style="margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankHolder">Account Holder Name</label>
+                <input type="text" id="withdrawBankHolder" class="input-field" placeholder="Full Name as on Bank" />
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankAccount">Account Number</label>
+                <input type="text" id="withdrawBankAccount" class="input-field" placeholder="Enter Account Number" />
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankIfsc">IFSC Code</label>
+                <input type="text" id="withdrawBankIfsc" class="input-field" placeholder="e.g. HDFC0001234" />
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankName">Bank Name</label>
+                <input type="text" id="withdrawBankName" class="input-field" placeholder="e.g. HDFC Bank" />
+              </div>
+            </div>
+          </div>
+
+          <div id="withdrawFieldsQr" class="hidden">
+            <div class="form-group">
+              <label for="withdrawQrFile">Upload QR Code Image</label>
+              <input type="file" id="withdrawQrFile" accept="image/*" class="input-field" onchange="handleQrFileSelection(event)" />
+            </div>
+            <div id="withdrawQrPreviewText" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="withdrawAmount">Payout Amount (₹)</label>
+            <input type="number" step="0.01" min="1" id="withdrawAmount" class="input-field" placeholder="e.g. 500" required />
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(100)">₹100</button>
+              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(500)">₹500</button>
+              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(1000)">₹1,000</button>
+            </div>
+          </div>
+
+          <button type="submit" id="creatorWithdrawSubmitBtn" class="btn-gradient">Submit Withdrawal Request</button>
+        </form>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">My Withdrawal History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Details</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="creatorWithdrawHistoryBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">No withdrawal requests submitted yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="creatorTabProfile" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Profile</h3>
+        <p class="panel-sub">Update your display name and change your account password.</p>
+
+        <div style="display:flex; align-items:center; gap:16px; margin-top:16px; margin-bottom:20px; flex-wrap:wrap;">
+          <div id="profileInitialAvatar" class="avatar-circle-badge">P</div>
+          <div>
+            <div id="profileDisplayTitle" style="font-size:1.1rem; font-weight:700;">Partner</div>
+            <div id="profileDisplayEmail" style="font-size:0.82rem; color:var(--text-secondary);">creator@network</div>
+          </div>
+        </div>
+
+        <form id="profileNameForm">
+          <div class="form-group">
+            <label for="profileNameInput">Name</label>
+            <input type="text" id="profileNameInput" class="input-field" placeholder="Enter your name" required />
+          </div>
+          <button type="submit" id="saveProfileNameBtn" class="btn-gradient btn-sm">Save Name</button>
+        </form>
+
+        <hr style="border:none; border-top:1px solid rgba(167,139,250,0.18); margin:24px 0;" />
+
+        <h4 class="panel-title" style="font-size:0.98rem; margin-bottom:10px;">Change Password</h4>
+        <form id="profilePasswordForm">
+          <div class="form-group">
+            <label for="currentPasswordInput">Current Password</label>
+            <input type="password" id="currentPasswordInput" class="input-field" placeholder="Enter current password" required />
+          </div>
+          <div class="form-group">
+            <label for="newPasswordInput">New Password</label>
+            <input type="password" id="newPasswordInput" class="input-field" placeholder="Minimum 6 characters" minlength="6" required />
+          </div>
+          <div class="form-group">
+            <label for="confirmPasswordInput">Confirm Password</label>
+            <input type="password" id="confirmPasswordInput" class="input-field" placeholder="Re-enter new password" minlength="6" required />
+          </div>
+          <button type="submit" id="updatePasswordBtn" class="btn-gradient btn-sm">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- SUPPORT TAB -->
+    <div id="creatorTabSupport" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Support</h3>
+        <p class="panel-sub">Need help with offers, links, or payouts? Reach out directly via email.</p>
+
+        <div class="today-earnings-box" style="margin-top:16px;">
+          <div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Official Support Email</div>
+            <div style="font-size:1rem; font-weight:600; color:#f3efff; margin-top:2px;">businessragibgrow09@gmail.com</div>
+          </div>
+          <a href="mailto:businessragibgrow09@gmail.com" class="btn-gradient btn-sm" style="text-decoration:none;">
+            Send Email
+          </a>
         </div>
       </div>
     </div>
@@ -1421,7 +1828,7 @@
   <script>
     const SUPABASE_URL = 'https://jywfntcndixujkfwricn.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_oyyxjb2AoabxF9cBM3sJ5A_slS-rtol';
-    const SHORT_MAP_STORAGE_KEY = 'pt_short_link_map_v1';
+    const API_GO_ENDPOINT = 'https://tracklo-eight.vercel.app/api/go';
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -1455,30 +1862,12 @@
       return String(row.status || '').trim().toLowerCase() === 'approved';
     }
 
-    function getShortLinkStorageMap() {
-      try {
-        const raw = localStorage.getItem(SHORT_MAP_STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
-      } catch (_) {
-        return {};
-      }
-    }
-
-    function saveShortLinkLocal(slug, payload) {
-      try {
-        const map = getShortLinkStorageMap();
-        map[slug] = payload;
-        localStorage.setItem(SHORT_MAP_STORAGE_KEY, JSON.stringify(map));
-      } catch (_) {}
-    }
-
-    function sanitizeSlugPart(input) {
+    function sanitizeTag(input) {
       return String(input || '')
         .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9_-]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 28);
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 36);
     }
 
     function getSecondaryAuthClient() {
@@ -1514,17 +1903,36 @@
 
     function buildDrawerMenu(role) {
       const navContainer = document.getElementById('drawerNavLinks');
+      const footerActions = document.getElementById('drawerFooterActions');
       const roleSub = document.getElementById('drawerRoleSubtitle');
       navContainer.innerHTML = '';
+      footerActions.innerHTML = '';
 
       if (role === 'creator') {
         roleSub.textContent = 'Creator Menu';
         navContainer.innerHTML = `
           <button type="button" class="drawer-nav-btn active" data-ctab="dashboard" onclick="switchCreatorTab('dashboard')">
-            <span>Dashboard</span><span>›</span>
+            <span>Overview</span><span>›</span>
           </button>
           <button type="button" class="drawer-nav-btn" data-ctab="offers" onclick="switchCreatorTab('offers')">
             <span>Offers</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="reports" onclick="switchCreatorTab('reports')">
+            <span>Reports</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="withdrawals" onclick="switchCreatorTab('withdrawals')">
+            <span>Withdrawals</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="profile" onclick="switchCreatorTab('profile')">
+            <span>Profile</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="support" onclick="switchCreatorTab('support')">
+            <span>Support</span><span>›</span>
+          </button>
+        `;
+        footerActions.innerHTML = `
+          <button type="button" class="drawer-signout-btn" onclick="handleSignOut()">
+            <span>Sign Out</span><span>⎋</span>
           </button>
         `;
       } else {
@@ -1538,6 +1946,9 @@
           </button>
           <button type="button" class="drawer-nav-btn" data-stab="offers" onclick="switchStaffTab('offers')">
             <span>Offers</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="withdrawals" onclick="switchStaffTab('withdrawals')">
+            <span>Withdrawals</span><span>›</span>
           </button>
           <button type="button" class="drawer-nav-btn" data-stab="adjustment" onclick="switchStaffTab('adjustment')">
             <span>Payment Adjustment</span><span>›</span>
@@ -1555,6 +1966,7 @@
         dashboard: 'staffTabDashboard',
         users: 'staffTabUsers',
         offers: 'staffTabOffers',
+        withdrawals: 'staffTabWithdrawals',
         adjustment: 'staffTabAdjustment',
         adjustment_view: 'staffTabAdjustmentView'
       };
@@ -1568,51 +1980,64 @@
       if (tabName === 'adjustment_view') {
         renderAdjustmentViewProof();
       }
+      if (tabName === 'withdrawals') {
+        renderAdminWithdrawalsView();
+      }
       closeSideDrawer();
     }
 
     function switchCreatorTab(tabName) {
       document.querySelectorAll('.creator-tab-pane').forEach((p) => p.classList.add('hidden'));
-      const target = document.getElementById(
-        tabName === 'offers' ? 'creatorTabOffers' : 'creatorTabDashboard'
-      );
+      const map = {
+        dashboard: 'creatorTabDashboard',
+        offers: 'creatorTabOffers',
+        reports: 'creatorTabReports',
+        withdrawals: 'creatorTabWithdrawals',
+        profile: 'creatorTabProfile',
+        support: 'creatorTabSupport'
+      };
+      const target = document.getElementById(map[tabName] || 'creatorTabDashboard');
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
         b.classList.toggle('active', b.dataset.ctab === tabName);
       });
+
+      if (tabName === 'dashboard') {
+        requestAnimationFrame(() => drawCreatorActivityChart());
+      }
+      if (tabName === 'withdrawals') {
+        syncCreatorWithdrawalUI();
+      }
       closeSideDrawer();
     }
 
     // ==========================================
-    // TRACKING LINK, SHORT SLUG (?go=) & POSTBACK HANDLER
+    // DIRECT /api/go LINK & POSTBACK HANDLER
     // ==========================================
-    async function resolveShortSlug(slug) {
-      const cleanSlug = String(slug || '').trim().toLowerCase();
-      if (!cleanSlug) return null;
+    function getAssignmentShortCode(offerId, creatorId) {
+      const match = allAssignmentsList.find(
+        (a) => a.offer_id === offerId && a.creator_id === creatorId && String(a.status || '').toLowerCase() === 'active' && a.short_code
+      );
+      if (match && match.short_code) return match.short_code;
 
-      // 1. Check Supabase short_links table if present
-      try {
-        const { data } = await supabaseClient
-          .from('short_links')
-          .select('slug, offer_id, creator_id, source, custom_name')
-          .eq('slug', cleanSlug)
-          .maybeSingle();
-        if (data && data.offer_id && data.creator_id) {
-          return data;
-        }
-      } catch (_) {}
+      const offerMatch = allAssignmentsList.find(
+        (a) => a.offer_id === offerId && String(a.status || '').toLowerCase() === 'active' && a.short_code
+      );
+      if (offerMatch && offerMatch.short_code) return offerMatch.short_code;
 
-      // 2. Fallback to local storage map
-      const localMap = getShortLinkStorageMap();
-      if (localMap[cleanSlug] && localMap[cleanSlug].offer_id && localMap[cleanSlug].creator_id) {
-        return localMap[cleanSlug];
-      }
-
-      return null;
+      return '761EDD8';
     }
 
-    async function handleIncomingTrackingOrPostback() {
+    function buildDirectGoUrl(shortCode, tagValue) {
+      const cleanCode = encodeURIComponent(String(shortCode || '761EDD8').trim().toUpperCase());
+      const cleanTag = sanitizeTag(tagValue);
+      return cleanTag
+        ? `${API_GO_ENDPOINT}?code=${cleanCode}&tag=${encodeURIComponent(cleanTag)}`
+        : `${API_GO_ENDPOINT}?code=${cleanCode}`;
+    }
+
+    async function handleIncomingPostbackOnly() {
       const params = new URLSearchParams(window.location.search);
 
       if (params.get('postback') === '1' && params.get('click_id')) {
@@ -1631,68 +2056,6 @@
         statusEl.textContent = error
           ? 'Postback Error: ' + error.message
           : 'Postback Recorded: ' + JSON.stringify(data);
-        return true;
-      }
-
-      let offerId = params.get('offer_id');
-      let creatorId = params.get('creator_id');
-      const goSlug = params.get('go');
-
-      if ((!offerId || !creatorId) && goSlug) {
-        document.getElementById('loginSection').classList.add('hidden');
-        document.getElementById('redirectOverlay').classList.remove('hidden');
-        const statusEl = document.getElementById('redirectStatus');
-        statusEl.textContent = 'Resolving custom link...';
-
-        const resolved = await resolveShortSlug(goSlug);
-        if (!resolved) {
-          statusEl.textContent = 'Invalid or expired custom short link.';
-          return true;
-        }
-        offerId = resolved.offer_id;
-        creatorId = resolved.creator_id;
-      }
-
-      if (offerId && creatorId) {
-        document.getElementById('loginSection').classList.add('hidden');
-        document.getElementById('redirectOverlay').classList.remove('hidden');
-        const statusEl = document.getElementById('redirectStatus');
-
-        if (archivedOfferIds.has(offerId)) {
-          statusEl.textContent = 'This offer is currently inactive or archived.';
-          return true;
-        }
-
-        const { data: approvalRow, error: appCheckErr } = await supabaseClient
-          .from('offer_approvals')
-          .select('approved, status')
-          .eq('offer_id', offerId)
-          .eq('creator_id', creatorId)
-          .maybeSingle();
-
-        if (appCheckErr || !isRecordApproved(approvalRow)) {
-          statusEl.textContent = 'This offer is not approved for your partner account yet.';
-          return true;
-        }
-
-        let visitorHash = localStorage.getItem('pt_visitor_id');
-        if (!visitorHash) {
-          visitorHash = 'v_' + Math.random().toString(36).slice(2) + Date.now();
-          localStorage.setItem('pt_visitor_id', visitorHash);
-        }
-
-        const { data, error } = await supabaseClient.rpc('record_click', {
-          p_offer_id: offerId,
-          p_creator_id: creatorId,
-          p_visitor_hash: visitorHash
-        });
-
-        if (error || !data || !data.length || !data[0].redirect_url) {
-          statusEl.textContent = error ? error.message : 'Invalid or unapproved tracking link.';
-          return true;
-        }
-
-        window.location.replace(data[0].redirect_url);
         return true;
       }
 
@@ -1743,6 +2106,13 @@
     const archivedOfferIds = new Set();
     let modalTargetUser = null;
     let modalSign = 1;
+
+    // Withdrawal state (Admin toggle + requests)
+    let withdrawalSystemOpen = true;
+    let withdrawalSystemMessage = 'Withdrawal is currently off';
+    const withdrawalRequestsList = [];
+    let selectedWithdrawMethod = 'upi';
+    let uploadedQrDataUrl = '';
 
     function formatExactDateAndSeconds(dateObj) {
       const d = dateObj || new Date();
@@ -1902,6 +2272,7 @@
     let allCreatorsList = [];
     let allOffersList = [];
     let allApprovalsList = [];
+    let allAssignmentsList = [];
 
     const offerEyeState = {};
     let pendingApproveContext = null;
@@ -1944,6 +2315,7 @@
       switchStaffTab('dashboard');
       renderBalanceLogsTable();
       renderAdjustmentViewProof();
+      renderAdminWithdrawalsView();
       await refreshStaffData();
     }
 
@@ -1964,10 +2336,11 @@
 
       const startOfTodayIso = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toISOString();
 
-      const [profilesRes, offersRes, approvalsRes, clicksRes, convRes, todayConvRes] = await Promise.all([
+      const [profilesRes, offersRes, approvalsRes, assignmentsRes, clicksRes, convRes, todayConvRes] = await Promise.all([
         supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
         supabaseClient.from('offers').select('*').order('created_at', { ascending: false }),
         supabaseClient.from('offer_approvals').select('*'),
+        supabaseClient.from('assignments').select('*'),
         clicksQuery,
         convQuery,
         supabaseClient.from('conversions').select('creator_id, payout').gte('created_at', startOfTodayIso)
@@ -1989,6 +2362,7 @@
         (o) => !archivedOfferIds.has(o.id) && o.status !== 'archived' && o.status !== 'deleted'
       );
       allApprovalsList = approvalsRes.data || [];
+      allAssignmentsList = assignmentsRes.data || [];
 
       const clicks = clicksRes.data || [];
       const uniqueClicks = clicks.filter((c) => c.is_unique !== false).length;
@@ -2008,6 +2382,7 @@
       renderAdminOffers();
       renderPaymentAdjustTables(conversions);
       renderAdjustmentViewProof();
+      renderAdminWithdrawalsView();
     }
 
     function renderOfferWisePayout(conversions) {
@@ -2178,6 +2553,69 @@
           tbody.appendChild(tr);
         });
       });
+    }
+
+    // Admin Withdrawals Management
+    function setWithdrawalSystemState(isOpen) {
+      const noteInput = document.getElementById('adminWithdrawNoteInput');
+      const customMsg = noteInput ? noteInput.value.trim() : '';
+      withdrawalSystemOpen = !!isOpen;
+      if (!isOpen) {
+        withdrawalSystemMessage = customMsg || 'Withdrawal is currently off';
+      } else {
+        withdrawalSystemMessage = customMsg || 'Withdrawals are open';
+      }
+      renderAdminWithdrawalsView();
+      syncCreatorWithdrawalUI();
+      showToast(withdrawalSystemOpen ? 'Withdrawals Turned ON' : 'Withdrawals Turned OFF');
+    }
+
+    function updateWithdrawalRequestStatus(reqId, nextStatus) {
+      const target = withdrawalRequestsList.find((r) => r.id === reqId);
+      if (!target) return;
+      target.status = nextStatus;
+      renderAdminWithdrawalsView();
+      renderCreatorWithdrawHistory();
+      showToast(`Request marked as ${nextStatus}`);
+    }
+
+    function renderAdminWithdrawalsView() {
+      const badge = document.getElementById('adminWithdrawStatusBadge');
+      const tbody = document.getElementById('adminWithdrawRequestsBody');
+
+      if (badge) {
+        badge.textContent = withdrawalSystemOpen ? 'Withdrawals: OPEN' : 'Withdrawals: OFF';
+        badge.className = withdrawalSystemOpen ? 'status-approved-pill' : 'status-suspended-pill';
+      }
+
+      if (!tbody) return;
+      if (withdrawalRequestsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted);">No withdrawal requests yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = withdrawalRequestsList
+        .map((req) => {
+          const qrHtml = req.qrDataUrl
+            ? `<div style="margin-top:4px;"><img src="${escapeHtml(req.qrDataUrl)}" alt="QR Code" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid rgba(192,132,252,0.4);" /></div>`
+            : '';
+          return `
+            <tr>
+              <td><strong>${escapeHtml(req.creatorName)}</strong><div style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(req.creatorEmail)}</div></td>
+              <td><span class="pill-tag">${escapeHtml(req.method.toUpperCase())}</span></td>
+              <td style="font-size:0.78rem;">${escapeHtml(req.detailsSummary)}${qrHtml}</td>
+              <td style="color:#a7f3d0; font-weight:600;">₹${Number(req.amount).toFixed(2)}</td>
+              <td><span class="${req.status === 'Approved' ? 'status-approved-pill' : req.status === 'Rejected' ? 'status-suspended-pill' : 'status-pending-pill'}">${escapeHtml(req.status)}</span></td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn-subtle btn-sm" onclick="updateWithdrawalRequestStatus('${escapeHtml(req.id)}', 'Approved')">Approve</button>
+                  <button type="button" class="btn-danger-sm" onclick="updateWithdrawalRequestStatus('${escapeHtml(req.id)}', 'Rejected')">Reject</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
     }
 
     const staffDateBtn = document.getElementById('staffDateFilterBtn');
@@ -2625,13 +3063,37 @@
     }
 
     // ==========================================
-    // CREATOR DASHBOARD (ONLY APPROVED OFFERS + CUSTOM SHORT LINK)
+    // CREATOR DASHBOARD (ONLY APPROVED OFFERS + /api/go SHORT LINK + CHARTS + PROFILE + WITHDRAWAL + REPORTS)
     // ==========================================
     let currentCreatorProfile = null;
-    let creatorSelectedRange = 'all';
+    let creatorSelectedRange = 'today';
     let creatorAllOffers = [];
+    let latestCreatorClicks = [];
+    let latestCreatorConversions = [];
     const creatorDetailsOpenState = {};
     const creatorCustomConfigs = {};
+
+    function applyCreatorWelcomeHeader(profile) {
+      const cleanName = String(profile?.full_name || profile?.name || '').trim();
+      const headingEl = document.getElementById('creatorWelcomeHeading');
+      if (headingEl) {
+        headingEl.textContent = cleanName ? `Welcome ${cleanName}` : 'Welcome Partner';
+      }
+      const initialChar = (cleanName || profile?.email || 'P').charAt(0).toUpperCase();
+      const avatarEl = document.getElementById('profileInitialAvatar');
+      if (avatarEl) avatarEl.textContent = initialChar;
+
+      const titleEl = document.getElementById('profileDisplayTitle');
+      if (titleEl) titleEl.textContent = cleanName || 'Partner';
+
+      const emailEl = document.getElementById('profileDisplayEmail');
+      if (emailEl) emailEl.textContent = profile?.email || '';
+
+      const nameInput = document.getElementById('profileNameInput');
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = cleanName;
+      }
+    }
 
     function getCreatorCustomConfig(offerId) {
       if (!creatorCustomConfigs[offerId]) {
@@ -2639,7 +3101,7 @@
           source: 'youtube',
           customName: '',
           shortUrl: '',
-          slug: ''
+          tag: ''
         };
       }
       return creatorCustomConfigs[offerId];
@@ -2651,24 +3113,27 @@
       document.getElementById('adminDashboard').classList.add('hidden');
       document.getElementById('creatorDashboard').classList.remove('hidden');
 
+      applyCreatorWelcomeHeader(profile);
       document.getElementById('creatorPartnerId').textContent = `ID: ${profile.partner_code || 'PARTNER'}`;
       document.getElementById('creatorEmailTag').textContent = profile.email;
 
       buildDrawerMenu('creator');
       switchCreatorTab('dashboard');
+      syncCreatorWithdrawalUI();
+      renderCreatorWithdrawHistory();
       await loadCreatorOffers();
       await loadCreatorStats();
     }
 
-    function buildCreatorBaseLink(offerId) {
-      const baseUrl = window.location.origin + window.location.pathname;
-      return `${baseUrl}?offer_id=${encodeURIComponent(offerId)}&creator_id=${encodeURIComponent(currentCreatorProfile.id)}`;
+    function buildCreatorBaseDirectLink(offerId) {
+      const code = getAssignmentShortCode(offerId, currentCreatorProfile?.id);
+      return buildDirectGoUrl(code, '');
     }
 
     function buildCreatorActiveDisplayLink(offerId) {
       const cfg = getCreatorCustomConfig(offerId);
       if (cfg.shortUrl) return cfg.shortUrl;
-      return buildCreatorBaseLink(offerId);
+      return buildCreatorBaseDirectLink(offerId);
     }
 
     function toggleCreatorOfferDetails(offerId) {
@@ -2682,73 +3147,42 @@
       renderCreatorOffersList();
     }
 
-    async function generateCustomShortLink(offerId) {
+    function generateCustomShortLink(offerId) {
       const linkInputEl = document.getElementById(`sourceLinkInput_${offerId}`);
       const nameInputEl = document.getElementById(`customNameInput_${offerId}`);
       const cfg = getCreatorCustomConfig(offerId);
 
-      const pastedLink = (linkInputEl ? linkInputEl.value : '').trim() || buildCreatorBaseLink(offerId);
+      const pastedLink = (linkInputEl ? linkInputEl.value : '').trim();
       const rawCustomName = (nameInputEl ? nameInputEl.value : '').trim();
-      const safeName = sanitizeSlugPart(rawCustomName);
+      const cleanCustomPart = sanitizeTag(rawCustomName);
 
-      if (!safeName) {
+      if (!cleanCustomPart) {
         showToast('Enter a custom or channel name first', true);
         return;
+      }
+
+      let codeToUse = getAssignmentShortCode(offerId, currentCreatorProfile?.id);
+      if (pastedLink) {
+        try {
+          const parsed = new URL(pastedLink);
+          const qCode = parsed.searchParams.get('code');
+          if (qCode) codeToUse = qCode.trim().toUpperCase();
+        } catch (_) {}
       }
 
       const prefixMap = {
         youtube: 'yt',
         instagram: 'ig',
-        custom: 'go'
+        custom: 'tag'
       };
-      const prefix = prefixMap[cfg.source] || 'go';
-      const baseSlug = `${prefix}-${safeName}`;
-      const shortToken = `${baseSlug}-${String(offerId).replace(/-/g, '').slice(0, 4)}`;
-
-      const baseUrl = window.location.origin + window.location.pathname;
-      const cleanShortUrl = `${baseUrl}?go=${encodeURIComponent(shortToken)}`;
-
-      let targetOfferId = offerId;
-      let targetCreatorId = currentCreatorProfile.id;
-
-      try {
-        const parsed = new URL(pastedLink);
-        const qOffer = parsed.searchParams.get('offer_id');
-        const qCreator = parsed.searchParams.get('creator_id');
-        const qGo = parsed.searchParams.get('go');
-        if (qOffer && qCreator) {
-          targetOfferId = qOffer;
-          targetCreatorId = qCreator;
-        } else if (qGo) {
-          const resolved = await resolveShortSlug(qGo);
-          if (resolved) {
-            targetOfferId = resolved.offer_id;
-            targetCreatorId = resolved.creator_id;
-          }
-        }
-      } catch (_) {}
-
-      const record = {
-        slug: shortToken,
-        offer_id: targetOfferId,
-        creator_id: targetCreatorId,
-        source: cfg.source,
-        custom_name: rawCustomName
-      };
-
-      saveShortLinkLocal(shortToken, record);
-
-      try {
-        await supabaseClient
-          .from('short_links')
-          .upsert(record, { onConflict: 'slug' });
-      } catch (_) {}
+      const finalTag = sanitizeTag(`${prefixMap[cfg.source] || 'tag'}_${cleanCustomPart}`);
+      const directUrl = buildDirectGoUrl(codeToUse, finalTag);
 
       cfg.customName = rawCustomName;
-      cfg.slug = shortToken;
-      cfg.shortUrl = cleanShortUrl;
+      cfg.tag = finalTag;
+      cfg.shortUrl = directUrl;
 
-      showToast('Custom Short Link Generated');
+      showToast('Instant /api/go Short Link Generated');
       renderCreatorOffersList();
     }
 
@@ -2773,7 +3207,7 @@
       }
 
       creatorAllOffers.forEach((offer) => {
-        const defaultLink = buildCreatorBaseLink(offer.id);
+        const defaultLink = buildCreatorBaseDirectLink(offer.id);
         const activeLink = buildCreatorActiveDisplayLink(offer.id);
         const isDetailsOpen = !!creatorDetailsOpenState[offer.id];
         const cfg = getCreatorCustomConfig(offer.id);
@@ -2830,7 +3264,7 @@
 
             <div class="custom-link-grid">
               <div class="form-group" style="margin-bottom:0;">
-                <label for="sourceLinkInput_${escapeHtml(offer.id)}">Offer Link</label>
+                <label for="sourceLinkInput_${escapeHtml(offer.id)}">Direct /api/go Link</label>
                 <input
                   type="text"
                   id="sourceLinkInput_${escapeHtml(offer.id)}"
@@ -2872,18 +3306,21 @@
     }
 
     async function loadCreatorOffers() {
-      const [{ data: offers, error: offerErr }, { data: approvals, error: appErr }] = await Promise.all([
+      const [{ data: offers, error: offerErr }, { data: approvals, error: appErr }, { data: assignments }] = await Promise.all([
         supabaseClient.from('offers').select('*').order('created_at', { ascending: false }),
         supabaseClient
           .from('offer_approvals')
           .select('offer_id, approved, status')
-          .eq('creator_id', currentCreatorProfile.id)
+          .eq('creator_id', currentCreatorProfile.id),
+        supabaseClient.from('assignments').select('*')
       ]);
 
       if (offerErr || appErr) {
         showToast((offerErr || appErr).message, true);
         return;
       }
+
+      allAssignmentsList = assignments || [];
 
       const approvedOfferIds = new Set(
         (approvals || [])
@@ -2938,13 +3375,32 @@
       const conversions = convRows.length;
       const convRate = uniqueClicks > 0 ? ((conversions / uniqueClicks) * 100).toFixed(2) : '0.00';
       const totalPayout = convRows.reduce((sum, row) => sum + Number(row.payout || 0), 0);
+      const epc = uniqueClicks > 0 ? (totalPayout / uniqueClicks) : 0;
+
+      latestCreatorClicks = clicks;
+      latestCreatorConversions = convRows;
 
       document.getElementById('creatorUniqueClicks').textContent = uniqueClicks.toLocaleString();
       document.getElementById('creatorConversions').textContent = conversions.toLocaleString();
       document.getElementById('creatorConvRate').textContent = `${convRate}%`;
       document.getElementById('creatorTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
 
+      // Sync Reports tab KPIs
+      document.getElementById('reportClicksValue').textContent = uniqueClicks.toLocaleString();
+      document.getElementById('reportConversionsValue').textContent = conversions.toLocaleString();
+      document.getElementById('reportCrValue').textContent = `CR: ${convRate}%`;
+      document.getElementById('reportRevenueValue').textContent = `₹${totalPayout.toFixed(2)}`;
+      document.getElementById('reportEpcValue').textContent = `₹${epc.toFixed(2)}`;
+
+      const rangeLabelEl = document.getElementById('creatorChartRangeLabel');
+      const activeRangeBtn = document.querySelector('#dateFilterMenu .date-option.active');
+      if (rangeLabelEl && activeRangeBtn) {
+        rangeLabelEl.textContent = activeRangeBtn.textContent;
+      }
+
       renderCreatorOfferEarnings(convRows);
+      renderCreatorOfferReports(clicks, convRows);
+      requestAnimationFrame(() => drawCreatorActivityChart());
     }
 
     function renderCreatorOfferEarnings(convRows) {
@@ -2968,6 +3424,495 @@
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    function renderCreatorOfferReports(clicks, convRows) {
+      const container = document.getElementById('creatorOfferReportsList');
+      const countBadge = document.getElementById('reportActiveOffersCount');
+      if (countBadge) countBadge.textContent = `${creatorAllOffers.length} Active`;
+      if (!container) return;
+
+      if (creatorAllOffers.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No active approved offers to report.</p>';
+        return;
+      }
+
+      container.innerHTML = creatorAllOffers
+        .map((offer) => {
+          const oClicks = clicks.filter((c) => c.offer_id === offer.id).length;
+          const oConvs = convRows.filter((c) => c.offer_id === offer.id);
+          const oLeads = oConvs.length;
+          const oRev = oConvs.reduce((s, r) => s + Number(r.payout || 0), 0);
+          const oCr = oClicks > 0 ? ((oLeads / oClicks) * 100).toFixed(2) : '0.00';
+          const shortOfferCode = String(offer.id || '').slice(0, 6).toUpperCase();
+
+          return `
+            <div class="offer-item">
+              <div class="offer-head">
+                <div>
+                  <div class="offer-title">${escapeHtml(offer.name)}</div>
+                  <div class="offer-url">Offer ID: #${escapeHtml(shortOfferCode)} • Rate: ₹${Number(offer.payout).toFixed(2)}</div>
+                </div>
+                <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
+              </div>
+              <div class="stats-grid-4" style="margin-bottom:0; gap:10px;">
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">CLICKS</div>
+                  <div style="font-size:1.1rem; font-weight:700;">${oClicks}</div>
+                </div>
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">LEADS</div>
+                  <div style="font-size:1.1rem; font-weight:700;">${oLeads}</div>
+                </div>
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">CR</div>
+                  <div style="font-size:1.1rem; font-weight:700;">${oCr}%</div>
+                </div>
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">REVENUE</div>
+                  <div style="font-size:1.1rem; font-weight:700; color:#34d399;">₹${oRev.toFixed(2)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // ==========================================
+    // INTERACTIVE TOUCH/HOVER TIME-SERIES CHART
+    // ==========================================
+    let chartBuckets = [];
+    let activeChartIdx = null;
+
+    function buildChartBuckets(clicks, convs, range) {
+      const buckets = [];
+      const now = new Date();
+
+      if (range === 'today' || range === 'yesterday') {
+        const baseDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (range === 'yesterday') baseDay.setDate(baseDay.getDate() - 1);
+
+        // 8 time slots of 3 hours each across the day
+        for (let h = 0; h < 24; h += 3) {
+          const startSlot = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate(), h, 0, 0);
+          const endSlot = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate(), h + 3, 0, 0);
+          const label = `${String(h).padStart(2, '0')}:00–${String(h + 3).padStart(2, '0')}:00`;
+
+          const cCount = clicks.filter((item) => {
+            const t = new Date(item.created_at);
+            return t >= startSlot && t < endSlot;
+          }).length;
+
+          const vCount = convs.filter((item) => {
+            const t = new Date(item.created_at);
+            return t >= startSlot && t < endSlot;
+          }).length;
+
+          buckets.push({ label, clicks: cCount, conversions: vCount });
+        }
+        return buckets;
+      }
+
+      const daysCount = range === 'last7' ? 7 : 8;
+      for (let i = daysCount - 1; i >= 0; i--) {
+        const dStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i, 0, 0, 0);
+        const dEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i + 1, 0, 0, 0);
+        const label = dStart.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+
+        const cCount = clicks.filter((item) => {
+          const t = new Date(item.created_at);
+          return t >= dStart && t < dEnd;
+        }).length;
+
+        const vCount = convs.filter((item) => {
+          const t = new Date(item.created_at);
+          return t >= dStart && t < dEnd;
+        }).length;
+
+        buckets.push({ label, clicks: cCount, conversions: vCount });
+      }
+
+      return buckets;
+    }
+
+    function drawCreatorActivityChart() {
+      const canvas = document.getElementById('creatorActivityCanvas');
+      const wrap = document.getElementById('creatorChartWrap');
+      if (!canvas || !wrap) return;
+
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      chartBuckets = buildChartBuckets(latestCreatorClicks, latestCreatorConversions, creatorSelectedRange);
+      if (!chartBuckets.length) return;
+
+      const padLeft = 32;
+      const padRight = 16;
+      const padTop = 18;
+      const padBottom = 30;
+      const plotW = Math.max(10, rect.width - padLeft - padRight);
+      const plotH = Math.max(10, rect.height - padTop - padBottom);
+
+      const maxVal = Math.max(
+        1,
+        ...chartBuckets.map((b) => Math.max(b.clicks, b.conversions))
+      );
+
+      // Horizontal grid lines
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.14)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padTop + (plotH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+      }
+
+      const stepX = chartBuckets.length > 1 ? plotW / (chartBuckets.length - 1) : plotW / 2;
+      const points = chartBuckets.map((b, idx) => {
+        const x = chartBuckets.length > 1 ? padLeft + idx * stepX : padLeft + plotW / 2;
+        const yClicks = padTop + plotH - (b.clicks / maxVal) * plotH;
+        const yConvs = padTop + plotH - (b.conversions / maxVal) * plotH;
+        return { x, yClicks, yConvs, bucket: b };
+      });
+
+      // Vertical hover/touch indicator
+      if (activeChartIdx !== null && points[activeChartIdx]) {
+        const pt = points[activeChartIdx];
+        ctx.strokeStyle = 'rgba(236, 72, 153, 0.55)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, padTop);
+        ctx.lineTo(pt.x, padTop + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Clicks line (#a78bfa)
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      points.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.yClicks);
+        else ctx.lineTo(p.x, p.yClicks);
+      });
+      ctx.stroke();
+
+      // Conversions line (#34d399)
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      points.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.yConvs);
+        else ctx.lineTo(p.x, p.yConvs);
+      });
+      ctx.stroke();
+
+      // Dots & X-axis labels
+      ctx.fillStyle = '#9e92c9';
+      ctx.font = '10px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+
+      points.forEach((p, i) => {
+        ctx.fillStyle = '#a78bfa';
+        ctx.beginPath();
+        ctx.arc(p.x, p.yClicks, activeChartIdx === i ? 5 : 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(p.x, p.yConvs, activeChartIdx === i ? 6 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (i % 2 === 0 || points.length <= 7) {
+          ctx.fillStyle = '#9e92c9';
+          ctx.fillText(p.bucket.label, p.x, padTop + plotH + 18);
+        }
+      });
+    }
+
+    function updateActiveChartFromClientX(clientX) {
+      const wrap = document.getElementById('creatorChartWrap');
+      const tooltipEl = document.getElementById('creatorChartTooltip');
+      if (!wrap || !chartBuckets.length) return;
+
+      const rect = wrap.getBoundingClientRect();
+      const padLeft = 32;
+      const padRight = 16;
+      const plotW = Math.max(10, rect.width - padLeft - padRight);
+      const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padLeft));
+      const idx = chartBuckets.length > 1
+        ? Math.round((relX / plotW) * (chartBuckets.length - 1))
+        : 0;
+
+      activeChartIdx = Math.max(0, Math.min(chartBuckets.length - 1, idx));
+      const b = chartBuckets[activeChartIdx];
+
+      if (tooltipEl && b) {
+        tooltipEl.innerHTML = `
+          <strong>${escapeHtml(b.label)}</strong>
+          <span style="color:#34d399; font-weight:600;">Conversions: ${b.conversions}</span>
+          <span style="color:#c4b5fd; font-weight:600;">Clicks: ${b.clicks}</span>
+        `;
+      }
+      drawCreatorActivityChart();
+    }
+
+    (function initChartTouchEvents() {
+      const wrap = document.getElementById('creatorChartWrap');
+      if (!wrap) return;
+
+      wrap.addEventListener('mousemove', (e) => {
+        updateActiveChartFromClientX(e.clientX);
+      });
+      wrap.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+          updateActiveChartFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      wrap.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          updateActiveChartFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('creatorDashboard').classList.contains('hidden')) {
+          drawCreatorActivityChart();
+        }
+      });
+    })();
+
+    // ==========================================
+    // CREATOR PROFILE NAME & PASSWORD UPDATE
+    // ==========================================
+    document.getElementById('profileNameForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentCreatorProfile) return;
+
+      const btn = document.getElementById('saveProfileNameBtn');
+      const newName = document.getElementById('profileNameInput').value.trim();
+      if (!newName) {
+        showToast('Name cannot be empty', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ full_name: newName, name: newName })
+        .eq('id', currentCreatorProfile.id);
+
+      btn.disabled = false;
+      btn.textContent = 'Save Name';
+
+      if (error) {
+        showToast(error.message, true);
+        return;
+      }
+
+      currentCreatorProfile.full_name = newName;
+      currentCreatorProfile.name = newName;
+      applyCreatorWelcomeHeader(currentCreatorProfile);
+      showToast('Profile Name Updated');
+    });
+
+    document.getElementById('profilePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentCreatorProfile?.email) return;
+
+      const curPass = document.getElementById('currentPasswordInput').value;
+      const newPass = document.getElementById('newPasswordInput').value;
+      const confirmPass = document.getElementById('confirmPasswordInput').value;
+
+      if (newPass !== confirmPass) {
+        showToast('New Password and Confirm Password do not match', true);
+        return;
+      }
+
+      const btn = document.getElementById('updatePasswordBtn');
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+
+      // Verify current password first
+      const { error: reauthErr } = await supabaseClient.auth.signInWithPassword({
+        email: currentCreatorProfile.email,
+        password: curPass
+      });
+
+      if (reauthErr) {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+        showToast('Current password is incorrect', true);
+        return;
+      }
+
+      const { error: updErr } = await supabaseClient.auth.updateUser({ password: newPass });
+
+      btn.disabled = false;
+      btn.textContent = 'Update Password';
+
+      if (updErr) {
+        showToast(updErr.message, true);
+        return;
+      }
+
+      document.getElementById('profilePasswordForm').reset();
+      showToast('Password Updated Successfully');
+    });
+
+    // ==========================================
+    // CREATOR WITHDRAWALS (UPI / BANK / QR + AMOUNT)
+    // ==========================================
+    function selectWithdrawMethod(method) {
+      selectedWithdrawMethod = method;
+      document.getElementById('methodBtnUpi').classList.toggle('active', method === 'upi');
+      document.getElementById('methodBtnBank').classList.toggle('active', method === 'bank');
+      document.getElementById('methodBtnQr').classList.toggle('active', method === 'qr');
+
+      document.getElementById('withdrawFieldsUpi').classList.toggle('hidden', method !== 'upi');
+      document.getElementById('withdrawFieldsBank').classList.toggle('hidden', method !== 'bank');
+      document.getElementById('withdrawFieldsQr').classList.toggle('hidden', method !== 'qr');
+    }
+
+    function setQuickWithdrawAmount(amt) {
+      const inp = document.getElementById('withdrawAmount');
+      if (inp) inp.value = amt;
+    }
+
+    function handleQrFileSelection(event) {
+      const file = event.target.files?.[0];
+      const previewEl = document.getElementById('withdrawQrPreviewText');
+      if (!file) {
+        uploadedQrDataUrl = '';
+        if (previewEl) previewEl.textContent = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedQrDataUrl = String(reader.result || '');
+        if (previewEl) previewEl.textContent = `Selected QR: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncCreatorWithdrawalUI() {
+      const lockedBox = document.getElementById('creatorWithdrawLockedBox');
+      const reasonEl = document.getElementById('creatorWithdrawLockedReason');
+      const formEl = document.getElementById('creatorWithdrawForm');
+
+      if (!withdrawalSystemOpen) {
+        if (lockedBox) lockedBox.classList.remove('hidden');
+        if (reasonEl) reasonEl.textContent = withdrawalSystemMessage || 'Withdrawal is currently off';
+        if (formEl) {
+          formEl.querySelectorAll('input, button').forEach((el) => {
+            el.disabled = true;
+          });
+        }
+      } else {
+        if (lockedBox) lockedBox.classList.add('hidden');
+        if (formEl) {
+          formEl.querySelectorAll('input, button').forEach((el) => {
+            el.disabled = false;
+          });
+        }
+      }
+    }
+
+    document.getElementById('creatorWithdrawForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!withdrawalSystemOpen) {
+        showToast(withdrawalSystemMessage || 'Withdrawal is currently off', true);
+        return;
+      }
+      if (!currentCreatorProfile) return;
+
+      const amountVal = parseFloat(document.getElementById('withdrawAmount').value || '0');
+      if (isNaN(amountVal) || amountVal <= 0) {
+        showToast('Enter a valid withdrawal amount', true);
+        return;
+      }
+
+      let detailsSummary = '';
+      if (selectedWithdrawMethod === 'upi') {
+        const upiVal = document.getElementById('withdrawUpiId').value.trim();
+        if (!upiVal) {
+          showToast('Please enter UPI ID', true);
+          return;
+        }
+        detailsSummary = `UPI: ${upiVal}`;
+      } else if (selectedWithdrawMethod === 'bank') {
+        const holder = document.getElementById('withdrawBankHolder').value.trim();
+        const acc = document.getElementById('withdrawBankAccount').value.trim();
+        const ifsc = document.getElementById('withdrawBankIfsc').value.trim();
+        const bankName = document.getElementById('withdrawBankName').value.trim();
+        if (!acc || !ifsc) {
+          showToast('Please enter Bank Account Number and IFSC Code', true);
+          return;
+        }
+        detailsSummary = `${bankName || 'Bank'} • A/C: ${acc} • IFSC: ${ifsc}${holder ? ` (${holder})` : ''}`;
+      } else {
+        if (!uploadedQrDataUrl) {
+          showToast('Please upload a QR code image', true);
+          return;
+        }
+        detailsSummary = 'Uploaded QR Code';
+      }
+
+      const creatorName = currentCreatorProfile.full_name || currentCreatorProfile.name || currentCreatorProfile.email;
+      withdrawalRequestsList.unshift({
+        id: 'WD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        creatorId: currentCreatorProfile.id,
+        creatorName,
+        creatorEmail: currentCreatorProfile.email,
+        method: selectedWithdrawMethod,
+        detailsSummary,
+        qrDataUrl: selectedWithdrawMethod === 'qr' ? uploadedQrDataUrl : '',
+        amount: amountVal,
+        status: 'Pending'
+      });
+
+      document.getElementById('creatorWithdrawForm').reset();
+      uploadedQrDataUrl = '';
+      document.getElementById('withdrawQrPreviewText').textContent = '';
+      showToast('Withdrawal Request Submitted');
+      renderCreatorWithdrawHistory();
+      renderAdminWithdrawalsView();
+    });
+
+    function renderCreatorWithdrawHistory() {
+      const tbody = document.getElementById('creatorWithdrawHistoryBody');
+      if (!tbody || !currentCreatorProfile) return;
+
+      const mine = withdrawalRequestsList.filter((r) => r.creatorId === currentCreatorProfile.id);
+      if (mine.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No withdrawal requests submitted yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = mine
+        .map(
+          (r) => `
+          <tr>
+            <td><span class="pill-tag">${escapeHtml(r.method.toUpperCase())}</span></td>
+            <td style="font-size:0.78rem;">${escapeHtml(r.detailsSummary)}</td>
+            <td style="color:#a7f3d0; font-weight:600;">₹${Number(r.amount).toFixed(2)}</td>
+            <td><span class="${r.status === 'Approved' ? 'status-approved-pill' : r.status === 'Rejected' ? 'status-suspended-pill' : 'status-pending-pill'}">${escapeHtml(r.status)}</span></td>
+          </tr>
+        `
+        )
+        .join('');
     }
 
     const dateFilterBtn = document.getElementById('dateFilterBtn');
@@ -3063,11 +4008,10 @@
     }
 
     document.getElementById('adminSignOutBtn').addEventListener('click', handleSignOut);
-    document.getElementById('creatorSignOutBtn').addEventListener('click', handleSignOut);
 
     (async function boot() {
-      const isRedirectOrPostback = await handleIncomingTrackingOrPostback();
-      if (isRedirectOrPostback) return;
+      const isPostback = await handleIncomingPostbackOnly();
+      if (isPostback) return;
 
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session?.user) {
