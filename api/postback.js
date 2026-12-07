@@ -1,4 +1,3 @@
-
 module.exports = async (req, res) => {
   if (req.method !== "GET") {
     return res.status(405).json({
@@ -10,6 +9,11 @@ module.exports = async (req, res) => {
   try {
     const clickId = String(req.query.click_id || "").trim();
     const secret = String(req.query.secret || "").trim();
+
+    const subAffId = String(req.query.sub_aff_id || "").trim() || null;
+    const externalOfferId = String(req.query.offerid || "").trim() || null;
+    const eventName = String(req.query.event_name || "").trim() || null;
+    const callbackIp = String(req.query.ip || "").trim() || null;
 
     const baseUrl = (process.env.SUPABASE_URL || "")
       .trim()
@@ -64,10 +68,13 @@ module.exports = async (req, res) => {
       }
 
       if (!response.ok) {
-        throw new Error(
+        const err = new Error(
           data?.message || data?.details ||
           `Supabase HTTP ${response.status}`
         );
+        err.code = data?.code || null;
+        err.status = response.status;
+        throw err;
       }
 
       return data;
@@ -91,12 +98,30 @@ module.exports = async (req, res) => {
 
     const click = clicks[0];
 
+    // Prevent duplicate conversion for the same click_id
+    const existingQuery = new URLSearchParams({
+      select: "id,click_id,offer_id,creator_id,payout,status,created_at",
+      click_id: `eq.${click.click_id}`,
+      limit: "1"
+    });
+
+    const existingConversions = await request(`conversions?${existingQuery}`);
+
+    if (existingConversions?.length) {
+      return res.status(200).json({
+        success: true,
+        duplicate: true,
+        message: "Conversion already recorded for this click_id",
+        conversion: existingConversions[0]
+      });
+    }
+
     // Find assignment using assignment_id first
     let assignment = null;
 
     if (click.assignment_id) {
       const q = new URLSearchParams({
-        select: "id,offer_id,creator_id,network_payout,status",
+        select: "id,offer_id,creator_id,publisher_id,network_payout,creator_payout,status",
         id: `eq.${click.assignment_id}`,
         limit: "1"
       });
@@ -108,7 +133,7 @@ module.exports = async (req, res) => {
     // If assignment_id is NULL, find matching active assignment
     if (!assignment) {
       const q = new URLSearchParams({
-        select: "id,offer_id,creator_id,network_payout,status",
+        select: "id,offer_id,creator_id,publisher_id,network_payout,creator_payout,status",
         offer_id: `eq.${click.offer_id}`,
         creator_id: `eq.${click.creator_id}`,
         status: "eq.active",
@@ -130,7 +155,7 @@ module.exports = async (req, res) => {
     if (
       String(assignment.offer_id) !== String(click.offer_id) ||
       String(assignment.creator_id) !== String(click.creator_id) ||
-      assignment.status !== "active"
+      String(assignment.status || "").toLowerCase() !== "active"
     ) {
       return res.status(403).json({
         success: false,
@@ -153,16 +178,28 @@ module.exports = async (req, res) => {
       });
     }
 
-    const payout = Number(assignment.network_payout);
+    const networkRevenue = Number(assignment.network_payout);
 
-    if (!Number.isFinite(payout) || payout <= 0) {
+    if (!Number.isFinite(networkRevenue) || networkRevenue <= 0) {
       return res.status(400).json({
         success: false,
         error: "Assignment network_payout must be set to the real payout before recording a conversion"
       });
     }
 
-    // Insert conversion
+    const rawCreatorPayout =
+      assignment.creator_payout !== null && assignment.creator_payout !== undefined
+        ? Number(assignment.creator_payout)
+        : 0;
+
+    const creatorEarnings =
+      Number.isFinite(rawCreatorPayout) && rawCreatorPayout >= 0
+        ? rawCreatorPayout
+        : 0;
+
+    const platformProfit = Number((networkRevenue - creatorEarnings).toFixed(2));
+
+    // Insert conversion as pending (never count pending as confirmed earnings)
     const result = await request("conversions", {
       method: "POST",
       headers: { Prefer: "return=representation" },
@@ -171,18 +208,43 @@ module.exports = async (req, res) => {
         user_id: assignment.creator_id,
         creator_id: assignment.creator_id,
         offer_id: assignment.offer_id,
-        payout,
+        payout: networkRevenue,
         status: "pending"
       })
     });
 
     return res.status(200).json({
       success: true,
+      duplicate: false,
       message: "Conversion recorded for review",
+      earnings_breakdown: {
+        network_revenue: networkRevenue,
+        creator_earnings: creatorEarnings,
+        platform_profit: platformProfit,
+        confirmed_earnings: 0,
+        status: "pending"
+      },
+      meta: {
+        sub_aff_id: subAffId,
+        offerid: externalOfferId,
+        event_name: eventName,
+        ip: callbackIp
+      },
       conversion: result?.[0] || null
     });
 
   } catch (error) {
+    if (
+      error.code === "23505" ||
+      /duplicate key value|unique constraint/i.test(error.message || "")
+    ) {
+      return res.status(200).json({
+        success: true,
+        duplicate: true,
+        message: "Conversion already recorded for this click_id"
+      });
+    }
+
     console.error("Postback error:", error.message);
 
     return res.status(500).json({
