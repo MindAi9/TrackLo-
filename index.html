@@ -1951,6 +1951,20 @@
       document.getElementById('drawerBackdrop').classList.add('hidden');
     }
 
+    function getCurrentUrlTab() {
+      const raw = String(window.location.pathname || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+      return raw || 'dashboard';
+    }
+
+    function syncUrlTab(tabName) {
+      const clean = String(tabName || 'dashboard').replace(/^\/+|\/+$/g, '') || 'dashboard';
+      if (window.location.pathname !== '/' + clean) {
+        try {
+          window.history.pushState({ tab: clean }, '', '/' + clean);
+        } catch (_) {}
+      }
+    }
+
     function buildDrawerMenu(role) {
       const navContainer = document.getElementById('drawerNavLinks');
       const footerActions = document.getElementById('drawerFooterActions');
@@ -2009,6 +2023,7 @@
     }
 
     function switchStaffTab(tabName) {
+      const cleanTab = String(tabName || 'dashboard').toLowerCase();
       document.querySelectorAll('.staff-tab-pane').forEach((p) => p.classList.add('hidden'));
       const map = {
         dashboard: 'staffTabDashboard',
@@ -2018,23 +2033,27 @@
         adjustment: 'staffTabAdjustment',
         adjustment_view: 'staffTabAdjustmentView'
       };
-      const target = document.getElementById(map[tabName] || 'staffTabDashboard');
+      const resolvedKey = map[cleanTab] ? cleanTab : 'dashboard';
+      const target = document.getElementById(map[resolvedKey]);
       if (target) target.classList.remove('hidden');
 
+      syncUrlTab(resolvedKey);
+
       document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.stab === tabName);
+        b.classList.toggle('active', b.dataset.stab === resolvedKey);
       });
 
-      if (tabName === 'adjustment_view') {
+      if (resolvedKey === 'adjustment_view') {
         renderAdjustmentViewProof();
       }
-      if (tabName === 'withdrawals') {
+      if (resolvedKey === 'withdrawals') {
         renderAdminWithdrawalsView();
       }
       closeSideDrawer();
     }
 
     function switchCreatorTab(tabName) {
+      const cleanTab = String(tabName || 'dashboard').toLowerCase();
       document.querySelectorAll('.creator-tab-pane').forEach((p) => p.classList.add('hidden'));
       const map = {
         dashboard: 'creatorTabDashboard',
@@ -2044,29 +2063,41 @@
         profile: 'creatorTabProfile',
         support: 'creatorTabSupport'
       };
-      const target = document.getElementById(map[tabName] || 'creatorTabDashboard');
+      const resolvedKey = map[cleanTab] ? cleanTab : 'dashboard';
+      const target = document.getElementById(map[resolvedKey]);
       if (target) target.classList.remove('hidden');
+
+      syncUrlTab(resolvedKey);
 
       const dateRow = document.getElementById('creatorDateFilterRow');
       if (dateRow) {
-        const showDate = tabName === 'dashboard' || tabName === 'reports';
+        const showDate = resolvedKey === 'dashboard' || resolvedKey === 'reports';
         dateRow.classList.toggle('hidden', !showDate);
       }
 
       document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.ctab === tabName);
+        b.classList.toggle('active', b.dataset.ctab === resolvedKey);
       });
 
-      if (tabName === 'dashboard') {
+      if (resolvedKey === 'dashboard') {
         requestAnimationFrame(() => drawCreatorActivityChart());
       }
-      if (tabName === 'withdrawals') {
+      if (resolvedKey === 'withdrawals') {
         syncCreatorWithdrawalUI();
         renderCreatorWalletBoxes();
         renderCreatorWithdrawHistory();
       }
       closeSideDrawer();
     }
+
+    window.addEventListener('popstate', () => {
+      const urlTab = getCurrentUrlTab();
+      if (currentCreatorProfile) {
+        switchCreatorTab(urlTab);
+      } else if (currentStaffProfile) {
+        switchStaffTab(urlTab);
+      }
+    });
 
     function getAssignmentShortCode(offerId, creatorId) {
       const match = allAssignmentsList.find(
@@ -2367,7 +2398,7 @@
       document.getElementById('staffRoleBadge').textContent = isAdmin ? 'Role: Admin' : 'Role: Publisher';
 
       buildDrawerMenu(isAdmin ? 'admin' : 'publisher');
-      switchStaffTab('dashboard');
+      switchStaffTab(getCurrentUrlTab());
       renderBalanceLogsTable();
       renderAdjustmentViewProof();
       renderAdminWithdrawalsView();
@@ -3187,7 +3218,7 @@
       document.getElementById('creatorEmailTag').textContent = profile.email;
 
       buildDrawerMenu('creator');
-      switchCreatorTab('dashboard');
+      switchCreatorTab(getCurrentUrlTab());
       syncCreatorWithdrawalUI();
       await loadCreatorOffers();
       await loadCreatorStats();
@@ -3408,7 +3439,6 @@
       renderCreatorOffersList();
     }
 
-    // Filters conversions so only conversions belonging strictly to this creator & valid offers appear in display
     function filterValidCreatorConversions(rows) {
       return (rows || []).filter((r) => {
         if (!r || r.creator_id !== currentCreatorProfile?.id) return false;
