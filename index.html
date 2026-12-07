@@ -300,7 +300,6 @@
     }
 
     .drawer-signout-btn {
-      margin-top: 8px;
       width: 100%;
       padding: 12px 14px;
       border-radius: 13px;
@@ -513,6 +512,34 @@
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 16px;
       margin-bottom: 22px;
+    }
+
+    .wallet-border-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+      margin-bottom: 20px;
+    }
+
+    .wallet-border-box {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(15, 11, 34, 0.78);
+      border: 1.5px solid rgba(192, 132, 252, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .wallet-border-box.accent-green {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .wallet-border-box.accent-amber {
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .wallet-border-box.accent-pink {
+      border-color: rgba(236, 72, 153, 0.55);
     }
 
     .stat-card {
@@ -905,7 +932,6 @@
       font-weight: 700;
     }
 
-    /* Interactive Touch/Hover Chart with Floating Callout Above Thumb */
     .chart-shell {
       margin-top: 16px;
       padding: 16px;
@@ -972,7 +998,6 @@
       transition: left 0.06s ease-out, top 0.06s ease-out;
     }
 
-    /* Profile & Withdrawal Styles */
     .avatar-circle-badge {
       width: 68px;
       height: 68px;
@@ -1024,7 +1049,6 @@
   </style>
 </head>
 <body>
-  <!-- Custom Theme SVG Symbols -->
   <svg style="display:none;" aria-hidden="true">
     <symbol id="icon-theme-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
@@ -1223,14 +1247,14 @@
     <div class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="staffDateFilterBtn" class="btn-gradient">
-          DATE: <span id="staffSelectedDateLabel">All Time</span> ▾
+          DATE: <span id="staffSelectedDateLabel">Today</span> ▾
         </button>
         <div id="staffDateFilterMenu" class="date-menu hidden">
-          <button type="button" class="date-option" data-range="today">Today</button>
+          <button type="button" class="date-option active" data-range="today">Today</button>
           <button type="button" class="date-option" data-range="yesterday">Yesterday</button>
           <button type="button" class="date-option" data-range="last7">Last 7 Days</button>
           <button type="button" class="date-option" data-range="lastMonth">Last Month</button>
-          <button type="button" class="date-option active" data-range="all">All Time</button>
+          <button type="button" class="date-option" data-range="all">All Time</button>
         </div>
       </div>
     </div>
@@ -1511,7 +1535,7 @@
 
       <div class="glass-card panel-card">
         <h3 class="panel-title">Withdrawal Requests</h3>
-        <p class="panel-sub">Review UPI, Bank, or uploaded QR requests submitted by creators.</p>
+        <p class="panel-sub">Review UPI, Bank, or uploaded QR requests submitted by creators. Approving updates creator balance &amp; history in real time.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1546,9 +1570,13 @@
           </div>
         </div>
       </div>
+
+      <div class="topbar-right-group">
+        <button type="button" id="creatorTopSignOutBtn" class="btn-subtle btn-sm" onclick="handleSignOut()">Sign Out</button>
+      </div>
     </header>
 
-    <!-- Shown ONLY on Dashboard & Reports tabs -->
+    <!-- Shown ONLY on Dashboard & Reports tabs (Default: Today) -->
     <div id="creatorDateFilterRow" class="date-filter-row">
       <div class="date-dropdown-wrap">
         <button type="button" id="dateFilterBtn" class="btn-gradient">
@@ -1587,7 +1615,7 @@
 
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer-Wise Earnings</h3>
-        <p class="panel-sub">Payout breakdown across your offers.</p>
+        <p class="panel-sub">Payout breakdown across your approved offers.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1604,7 +1632,6 @@
           </table>
         </div>
 
-        <!-- Interactive Touch/Hover Time-Series Graph with Callout Above Thumb -->
         <div class="chart-shell">
           <div class="chart-header">
             <div>
@@ -1679,15 +1706,35 @@
     <!-- WITHDRAWALS TAB -->
     <div id="creatorTabWithdrawals" class="creator-tab-pane hidden">
       <div class="glass-card panel-card">
-        <h3 class="panel-title">Withdrawals</h3>
-        <p class="panel-sub">Minimum withdrawal is ₹500. Request payout via UPI, Bank Transfer, or QR Code.</p>
+        <h3 class="panel-title">Withdrawals &amp; Real-Time Balance</h3>
+        <p class="panel-sub">Minimum withdrawal is ₹500. Balances and approved payments update in real time.</p>
 
-        <div id="creatorWithdrawLockedBox" class="withdraw-locked-banner hidden" style="margin-top:14px;">
+        <!-- 4 Bordered Real-Time Balance Boxes -->
+        <div class="wallet-border-grid">
+          <div class="wallet-border-box accent-green">
+            <div class="stat-label">Current Balance</div>
+            <div id="creatorWalletCurrentBalance" style="font-size:1.45rem; font-weight:700; color:#34d399;">₹0.00</div>
+          </div>
+          <div class="wallet-border-box accent-amber">
+            <div class="stat-label">Pending Balance</div>
+            <div id="creatorWalletPendingBalance" style="font-size:1.45rem; font-weight:700; color:#fbbf24;">₹0.00</div>
+          </div>
+          <div class="wallet-border-box">
+            <div class="stat-label">Total Earnings</div>
+            <div id="creatorWalletTotalEarnings" style="font-size:1.45rem; font-weight:700; color:#f3efff;">₹0.00</div>
+          </div>
+          <div class="wallet-border-box accent-pink">
+            <div class="stat-label">Approved Payout</div>
+            <div id="creatorWalletApprovedPayout" style="font-size:1.45rem; font-weight:700; color:#f472b6;">₹0.00</div>
+          </div>
+        </div>
+
+        <div id="creatorWithdrawLockedBox" class="withdraw-locked-banner hidden">
           <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">🔒 Withdrawals Locked</div>
           <div id="creatorWithdrawLockedReason" style="font-size:0.84rem;">Withdrawal is currently off</div>
         </div>
 
-        <form id="creatorWithdrawForm" style="margin-top:14px;">
+        <form id="creatorWithdrawForm" style="margin-top:8px;">
           <div class="method-tabs-row">
             <button type="button" id="methodBtnUpi" class="method-tab-btn active" onclick="selectWithdrawMethod('upi')">UPI</button>
             <button type="button" id="methodBtnBank" class="method-tab-btn" onclick="selectWithdrawMethod('bank')">Bank</button>
@@ -1745,7 +1792,8 @@
       </div>
 
       <div class="glass-card panel-card">
-        <h3 class="panel-title">My Withdrawal History</h3>
+        <h3 class="panel-title">Withdrawal History &amp; Approval Status</h3>
+        <p class="panel-sub">Shows real-time status as soon as admin approves or updates your payment.</p>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1753,7 +1801,7 @@
                 <th>Method</th>
                 <th>Details</th>
                 <th>Amount</th>
-                <th>Status</th>
+                <th>Status / Approval Note</th>
               </tr>
             </thead>
             <tbody id="creatorWithdrawHistoryBody">
@@ -1913,6 +1961,9 @@
       if (role === 'creator') {
         roleSub.textContent = 'Creator Menu';
         navContainer.innerHTML = `
+          <button type="button" class="drawer-signout-btn" style="margin-bottom:6px;" onclick="handleSignOut()">
+            <span>Sign Out</span><span>⎋</span>
+          </button>
           <button type="button" class="drawer-nav-btn active" data-ctab="dashboard" onclick="switchCreatorTab('dashboard')">
             <span>Dashboard</span><span>›</span>
           </button>
@@ -1930,11 +1981,6 @@
           </button>
           <button type="button" class="drawer-nav-btn" data-ctab="support" onclick="switchCreatorTab('support')">
             <span>Support</span><span>›</span>
-          </button>
-        `;
-        footerActions.innerHTML = `
-          <button type="button" class="drawer-signout-btn" onclick="handleSignOut()">
-            <span>Sign Out</span><span>⎋</span>
           </button>
         `;
       } else {
@@ -2001,7 +2047,6 @@
       const target = document.getElementById(map[tabName] || 'creatorTabDashboard');
       if (target) target.classList.remove('hidden');
 
-      // Show Date filter ONLY on Dashboard & Reports
       const dateRow = document.getElementById('creatorDateFilterRow');
       if (dateRow) {
         const showDate = tabName === 'dashboard' || tabName === 'reports';
@@ -2017,6 +2062,8 @@
       }
       if (tabName === 'withdrawals') {
         syncCreatorWithdrawalUI();
+        renderCreatorWalletBoxes();
+        renderCreatorWithdrawHistory();
       }
       closeSideDrawer();
     }
@@ -2204,6 +2251,9 @@
       renderBalanceLogsTable();
       renderAdjustmentViewProof();
       await refreshStaffData();
+      if (currentCreatorProfile && currentCreatorProfile.id === modalTargetUser.id) {
+        renderCreatorWalletBoxes();
+      }
     }
 
     function renderBalanceLogsTable() {
@@ -2272,7 +2322,7 @@
     }
 
     let currentStaffProfile = null;
-    let staffSelectedRange = 'all';
+    let staffSelectedRange = 'today';
     let allPartnerUsersList = [];
     let allCreatorsList = [];
     let allOffersList = [];
@@ -2577,10 +2627,23 @@
     function updateWithdrawalRequestStatus(reqId, nextStatus) {
       const target = withdrawalRequestsList.find((r) => r.id === reqId);
       if (!target) return;
+
+      const prevStatus = target.status;
       target.status = nextStatus;
+      target.updatedAt = formatExactDateAndSeconds(new Date());
+
       renderAdminWithdrawalsView();
-      renderCreatorWithdrawHistory();
-      showToast(`Request marked as ${nextStatus}`);
+
+      if (currentCreatorProfile && currentCreatorProfile.id === target.creatorId) {
+        renderCreatorWalletBoxes();
+        renderCreatorWithdrawHistory();
+      }
+
+      if (nextStatus === 'Approved' && prevStatus !== 'Approved') {
+        showToast(`Approved ₹${Number(target.amount).toFixed(2)} — Creator balance & history updated`);
+      } else {
+        showToast(`Request marked as ${nextStatus}`);
+      }
     }
 
     function renderAdminWithdrawalsView() {
@@ -3067,13 +3130,15 @@
     }
 
     // ==========================================
-    // CREATOR DASHBOARD
+    // CREATOR DASHBOARD (STRICTLY OWNED CONVERSIONS & REAL-TIME WALLET)
     // ==========================================
     let currentCreatorProfile = null;
     let creatorSelectedRange = 'today';
     let creatorAllOffers = [];
+    let creatorApprovedOfferIdsSet = new Set();
     let latestCreatorClicks = [];
     let latestCreatorConversions = [];
+    let creatorLifetimeEarnings = 0;
     const creatorDetailsOpenState = {};
     const creatorCustomConfigs = {};
 
@@ -3124,9 +3189,9 @@
       buildDrawerMenu('creator');
       switchCreatorTab('dashboard');
       syncCreatorWithdrawalUI();
-      renderCreatorWithdrawHistory();
       await loadCreatorOffers();
       await loadCreatorStats();
+      await refreshCreatorLifetimeWallet();
     }
 
     function buildCreatorBaseDirectLink(offerId) {
@@ -3326,7 +3391,7 @@
 
       allAssignmentsList = assignments || [];
 
-      const approvedOfferIds = new Set(
+      creatorApprovedOfferIdsSet = new Set(
         (approvals || [])
           .filter((a) => isRecordApproved(a))
           .map((a) => a.offer_id)
@@ -3334,13 +3399,24 @@
 
       creatorAllOffers = (offers || []).filter(
         (o) =>
-          approvedOfferIds.has(o.id) &&
+          creatorApprovedOfferIdsSet.has(o.id) &&
           !archivedOfferIds.has(o.id) &&
           o.status !== 'archived' &&
           o.status !== 'deleted' &&
           !isOfferPaused(o)
       );
       renderCreatorOffersList();
+    }
+
+    // Filters conversions so only conversions belonging strictly to this creator & valid offers appear in display
+    function filterValidCreatorConversions(rows) {
+      return (rows || []).filter((r) => {
+        if (!r || r.creator_id !== currentCreatorProfile?.id) return false;
+        if (r.offer_id && creatorApprovedOfferIdsSet.size > 0) {
+          return creatorApprovedOfferIdsSet.has(r.offer_id);
+        }
+        return true;
+      });
     }
 
     async function loadCreatorStats() {
@@ -3373,9 +3449,13 @@
         return;
       }
 
-      const clicks = clicksRes.data || [];
+      const clicks = (clicksRes.data || []).filter((c) => {
+        if (!c.offer_id || creatorApprovedOfferIdsSet.size === 0) return true;
+        return creatorApprovedOfferIdsSet.has(c.offer_id);
+      });
+
       const uniqueClicks = clicks.length;
-      const convRows = convRes.data || [];
+      const convRows = filterValidCreatorConversions(convRes.data || []);
       const conversions = convRows.length;
       const convRate = uniqueClicks > 0 ? ((conversions / uniqueClicks) * 100).toFixed(2) : '0.00';
       const totalPayout = convRows.reduce((sum, row) => sum + Number(row.payout || 0), 0);
@@ -3404,6 +3484,48 @@
       renderCreatorOfferEarnings(convRows);
       renderCreatorOfferReports(clicks, convRows);
       requestAnimationFrame(() => drawCreatorActivityChart());
+    }
+
+    async function refreshCreatorLifetimeWallet() {
+      if (!currentCreatorProfile) return;
+      const { data, error } = await supabaseClient
+        .from('conversions')
+        .select('id, payout, offer_id')
+        .eq('creator_id', currentCreatorProfile.id);
+
+      if (!error) {
+        const validRows = filterValidCreatorConversions(data || []);
+        creatorLifetimeEarnings = validRows.reduce((s, r) => s + Number(r.payout || 0), 0);
+      }
+      renderCreatorWalletBoxes();
+      renderCreatorWithdrawHistory();
+    }
+
+    function renderCreatorWalletBoxes() {
+      if (!currentCreatorProfile) return;
+      const cid = currentCreatorProfile.id;
+      const adj = manualPayoutAdjustments[cid] || 0;
+      const totalEarnings = Math.max(0, creatorLifetimeEarnings + adj);
+
+      const mineReqs = withdrawalRequestsList.filter((r) => r.creatorId === cid);
+      const pendingSum = mineReqs
+        .filter((r) => r.status === 'Pending')
+        .reduce((s, r) => s + Number(r.amount || 0), 0);
+      const approvedSum = mineReqs
+        .filter((r) => r.status === 'Approved')
+        .reduce((s, r) => s + Number(r.amount || 0), 0);
+
+      const currentBalance = Math.max(0, totalEarnings - approvedSum - pendingSum);
+
+      const curEl = document.getElementById('creatorWalletCurrentBalance');
+      const penEl = document.getElementById('creatorWalletPendingBalance');
+      const totEl = document.getElementById('creatorWalletTotalEarnings');
+      const appEl = document.getElementById('creatorWalletApprovedPayout');
+
+      if (curEl) curEl.textContent = `₹${currentBalance.toFixed(2)}`;
+      if (penEl) penEl.textContent = `₹${pendingSum.toFixed(2)}`;
+      if (totEl) totEl.textContent = `₹${totalEarnings.toFixed(2)}`;
+      if (appEl) appEl.textContent = `₹${approvedSum.toFixed(2)}`;
     }
 
     function renderCreatorOfferEarnings(convRows) {
@@ -3787,7 +3909,7 @@
     });
 
     // ==========================================
-    // CREATOR WITHDRAWALS (MINIMUM ₹500)
+    // CREATOR WITHDRAWALS (MINIMUM ₹500 + REAL-TIME APPROVAL HISTORY)
     // ==========================================
     function selectWithdrawMethod(method) {
       selectedWithdrawMethod = method;
@@ -3894,13 +4016,15 @@
         detailsSummary,
         qrDataUrl: selectedWithdrawMethod === 'qr' ? uploadedQrDataUrl : '',
         amount: amountVal,
-        status: 'Pending'
+        status: 'Pending',
+        updatedAt: formatExactDateAndSeconds(new Date())
       });
 
       document.getElementById('creatorWithdrawForm').reset();
       uploadedQrDataUrl = '';
       document.getElementById('withdrawQrPreviewText').textContent = '';
       showToast('Withdrawal Request Submitted');
+      renderCreatorWalletBoxes();
       renderCreatorWithdrawHistory();
       renderAdminWithdrawalsView();
     });
@@ -3916,16 +4040,34 @@
       }
 
       tbody.innerHTML = mine
-        .map(
-          (r) => `
-          <tr>
-            <td><span class="pill-tag">${escapeHtml(r.method.toUpperCase())}</span></td>
-            <td style="font-size:0.78rem;">${escapeHtml(r.detailsSummary)}</td>
-            <td style="color:#a7f3d0; font-weight:600;">₹${Number(r.amount).toFixed(2)}</td>
-            <td><span class="${r.status === 'Approved' ? 'status-approved-pill' : r.status === 'Rejected' ? 'status-suspended-pill' : 'status-pending-pill'}">${escapeHtml(r.status)}</span></td>
-          </tr>
-        `
-        )
+        .map((r) => {
+          const amtFmt = `₹${Number(r.amount).toFixed(2)}`;
+          const badgeClass =
+            r.status === 'Approved'
+              ? 'status-approved-pill'
+              : r.status === 'Rejected'
+              ? 'status-suspended-pill'
+              : 'status-pending-pill';
+
+          const statusNote =
+            r.status === 'Approved'
+              ? `Approved (${amtFmt} Approved)`
+              : r.status === 'Rejected'
+              ? `Rejected (${amtFmt})`
+              : `Pending (${amtFmt})`;
+
+          return `
+            <tr>
+              <td><span class="pill-tag">${escapeHtml(r.method.toUpperCase())}</span></td>
+              <td style="font-size:0.78rem;">${escapeHtml(r.detailsSummary)}</td>
+              <td style="color:#a7f3d0; font-weight:600;">${escapeHtml(amtFmt)}</td>
+              <td>
+                <span class="${badgeClass}">${escapeHtml(statusNote)}</span>
+                <div style="font-size:0.7rem; color:var(--text-muted); margin-top:3px;">${escapeHtml(r.updatedAt || '')}</div>
+              </td>
+            </tr>
+          `;
+        })
         .join('');
     }
 
