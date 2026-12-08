@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 
 module.exports = async (req, res) => {
@@ -11,7 +10,8 @@ module.exports = async (req, res) => {
 
   try {
     const code = String(req.query.code || "")
-      .trim().toUpperCase();
+      .trim()
+      .toUpperCase();
 
     const tag = String(req.query.tag || "")
       .trim()
@@ -19,7 +19,8 @@ module.exports = async (req, res) => {
       .replace(/[^a-zA-Z0-9_-]/g, "");
 
     const baseUrl = (process.env.SUPABASE_URL || "")
-      .trim().replace(/\/+$/, "");
+      .trim()
+      .replace(/\/+$/, "");
 
     const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "")
       .trim();
@@ -42,16 +43,13 @@ module.exports = async (req, res) => {
     };
 
     async function db(path, options = {}) {
-      const response = await fetch(
-        `${baseUrl}/rest/v1/${path}`,
-        {
-          ...options,
-          headers: {
-            ...headers,
-            ...(options.headers || {})
-          }
+      const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
+        ...options,
+        headers: {
+          ...headers,
+          ...(options.headers || {})
         }
-      );
+      });
 
       const body = await response.text();
 
@@ -71,11 +69,10 @@ module.exports = async (req, res) => {
       return data;
     }
 
-    // 1. Find active assignment by short code
+    // 1. Find assignment by short code
     const aq = new URLSearchParams({
       select: "id,offer_id,creator_id,status,short_code",
       short_code: `eq.${code}`,
-      status: "eq.active",
       limit: "1"
     });
 
@@ -84,11 +81,21 @@ module.exports = async (req, res) => {
     if (!assignments || !assignments.length) {
       return res.status(404).json({
         success: false,
-        error: "Active assignment not found"
+        error: "Assignment not found"
       });
     }
 
     const assignment = assignments[0];
+
+    if (
+      assignment.status &&
+      String(assignment.status).toLowerCase() !== "active"
+    ) {
+      return res.status(403).json({
+        success: false,
+        error: "Assignment is not active"
+      });
+    }
 
     // 2. Verify offer
     const oq = new URLSearchParams({
@@ -100,9 +107,19 @@ module.exports = async (req, res) => {
     const offers = await db(`offers?${oq}`);
     const offer = offers?.[0];
 
+    if (!offer) {
+      return res.status(404).json({
+        success: false,
+        error: "Offer not found"
+      });
+    }
+
+    const offerStatus = String(offer.status || "").toLowerCase();
     if (
-      !offer ||
-      offer.status !== "active" ||
+      offerStatus === "archived" ||
+      offerStatus === "deleted" ||
+      offerStatus === "inactive" ||
+      offerStatus === "paused" ||
       offer.is_paused === true
     ) {
       return res.status(403).json({
@@ -111,12 +128,20 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 3. Validate the real destination
     if (!offer.offer_url) {
       throw new Error("Offer URL is missing");
     }
 
-    const destination = new URL(offer.offer_url);
+    // 3. Generate click ID & visitor hash first so {click_id} can be replaced cleanly
+    const clickId = "CLK_" + crypto.randomBytes(16).toString("hex");
+    const visitorHash = "v_" + crypto.randomBytes(12).toString("hex");
+
+    let rawDest = String(offer.offer_url).trim();
+    if (rawDest.includes("{click_id}")) {
+      rawDest = rawDest.replace(/\{click_id\}/g, clickId);
+    }
+
+    const destination = new URL(rawDest);
 
     if (
       destination.protocol !== "https:" ||
@@ -129,16 +154,13 @@ module.exports = async (req, res) => {
       throw new Error("Offer URL must contain aff_click_id");
     }
 
-    // 4. Generate click ID
-    const clickId =
-      "CLK_" + crypto.randomBytes(16).toString("hex");
-
-    const visitorHash =
-      "v_" + crypto.randomBytes(12).toString("hex");
-
     destination.searchParams.set("aff_click_id", clickId);
 
-    // 5. Save real click in Supabase
+    if (tag) {
+      destination.searchParams.set("sub1", tag);
+    }
+
+    // 4. Save real click in Supabase
     const click = {
       click_id: clickId,
       offer_id: assignment.offer_id,
@@ -157,9 +179,8 @@ module.exports = async (req, res) => {
       body: JSON.stringify(click)
     });
 
-    // 6. Redirect only after successful database insert
+    // 5. Redirect only after successful database insert
     return res.redirect(302, destination.toString());
-
   } catch (error) {
     console.error("TrackLo Go Error:", error.message);
 
