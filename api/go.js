@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 
 module.exports = async (req, res) => {
@@ -14,7 +13,7 @@ module.exports = async (req, res) => {
       .slice(0, 40)
       .replace(/[^a-zA-Z0-9_-]/g, "");
 
-    if (!uCode || !/^[a-zA-Z0-9_-]+$/.test(uCode) || !/^\d+$/.test(oCode)) {
+    if (!uCode || !/^[a-zA-Z0-9_-]+$/.test(uCode) || !oCode) {
       return res.status(400).json({
         success: false,
         error: "Invalid User Code or Offer Code"
@@ -45,71 +44,104 @@ module.exports = async (req, res) => {
       return data;
     }
 
-    // Find exact active creator
-    const creatorQuery = new URLSearchParams({
-      select: "id",
-      partner_code: `eq.${uCode}`,
-      role: "eq.creator",
-      status: "eq.active",
-      is_suspended: "eq.false",
-      limit: "1"
-    });
+    // 1. Find creator by partner_code or id
+    let creators = await db(
+      `profiles?select=id,partner_code,role,status,is_suspended&partner_code=eq.${encodeURIComponent(uCode)}&limit=1`
+    );
+    let creator = creators?.[0];
 
-    const creators = await db(`profiles?${creatorQuery}`);
-    const creator = creators?.[0];
+    if (!creator && /^[0-9a-fA-F-]{8,}$/.test(uCode)) {
+      creators = await db(
+        `profiles?select=id,partner_code,role,status,is_suspended&id=eq.${encodeURIComponent(uCode)}&limit=1`
+      );
+      creator = creators?.[0];
+    }
 
     if (!creator) {
       return res.status(404).json({
         success: false,
-        error: "Creator not found or inactive"
+        error: "Creator not found"
       });
     }
 
-    // Find exact active offer
-    const offerQuery = new URLSearchParams({
-      select: "id,offer_url",
-      offer_code: `eq.${oCode}`,
-      status: "eq.active",
-      is_paused: "eq.false",
-      limit: "1"
-    });
+    if (creator.is_suspended === true || String(creator.status || "").toLowerCase() === "suspended") {
+      return res.status(403).json({
+        success: false,
+        error: "Creator account is suspended"
+      });
+    }
 
-    const offers = await db(`offers?${offerQuery}`);
-    const offer = offers?.[0];
+    // 2. Find offer by offer_code or id (auto-generated IDs also work)
+    let offers = await db(
+      `offers?select=id,offer_code,offer_url,status,is_paused&offer_code=eq.${encodeURIComponent(oCode)}&limit=1`
+    );
+    let offer = offers?.[0];
+
+    if (!offer) {
+      offers = await db(
+        `offers?select=id,offer_code,offer_url,status,is_paused&id=eq.${encodeURIComponent(oCode)}&limit=1`
+      );
+      offer = offers?.[0];
+    }
 
     if (!offer || !offer.offer_url) {
       return res.status(404).json({
         success: false,
-        error: "Offer not found, inactive, or URL missing"
+        error: "Offer not found or URL missing"
       });
     }
 
-    // Verify active assignment
-    const assignmentQuery = new URLSearchParams({
-      select: "id",
-      creator_id: `eq.${creator.id}`,
-      offer_id: `eq.${offer.id}`,
-      status: "eq.active",
-      limit: "1"
-    });
-
-    const assignments = await db(`assignments?${assignmentQuery}`);
-    const assignment = assignments?.[0];
-
-    if (!assignment) {
+    if (offer.is_paused === true || String(offer.status || "").toLowerCase() === "paused") {
       return res.status(403).json({
         success: false,
-        error: "No active assignment for this creator and offer"
+        error: "Offer is paused"
       });
     }
 
+    // 3. Check assignments or offer_approvals, and auto-create active assignment if approved
+    const existingAssignments = await db(
+      `assignments?select=id,status&creator_id=eq.${encodeURIComponent(creator.id)}&offer_id=eq.${encodeURIComponent(offer.id)}&limit=1`
+    );
+    let assignment = existingAssignments?.[0];
+
+    if (!assignment) {
+      const approvals = await db(
+        `offer_approvals?select=id,approved,status&creator_id=eq.${encodeURIComponent(creator.id)}&offer_id=eq.${encodeURIComponent(offer.id)}&limit=1`
+      );
+      const approval = approvals?.[0];
+      const isApproved =
+        approval &&
+        (approval.approved === true ||
+          ["approved", "active"].includes(String(approval.status || "").toLowerCase()));
+
+      if (!isApproved) {
+        return res.status(403).json({
+          success: false,
+          error: "Creator is not approved for this offer"
+        });
+      }
+
+      const createdAssign = await db("assignments", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({
+          creator_id: creator.id,
+          offer_id: offer.id,
+          status: "active"
+        })
+      });
+      assignment = Array.isArray(createdAssign) ? createdAssign[0] : createdAssign;
+    }
+
+    const assignmentId = assignment?.id || `${creator.id}_${offer.id}`;
     const clickId = "CLK_" + crypto.randomBytes(16).toString("hex");
 
-    const destination = new URL(String(offer.offer_url).trim());
-
-    if (destination.protocol !== "https:") {
-      throw new Error("Offer URL must use HTTPS");
-    }
+    const rawOfferUrl = String(offer.offer_url).trim();
+    const destination = new URL(
+      rawOfferUrl.startsWith("http://") || rawOfferUrl.startsWith("https://")
+        ? rawOfferUrl
+        : `https://${rawOfferUrl}`
+    );
 
     destination.searchParams.set("aff_click_id", clickId);
     if (tag) destination.searchParams.set("sub1", tag);
@@ -119,12 +151,12 @@ module.exports = async (req, res) => {
 
     const visitorHash = "v_" + crypto
       .createHash("sha256")
-      .update(`${ip}|${userAgent}|${assignment.id}`)
+      .update(`${ip}|${userAgent}|${assignmentId}`)
       .digest("hex")
       .slice(0, 32);
 
     const previous = await db(
-      `clicks?assignment_id=eq.${encodeURIComponent(assignment.id)}&visitor_hash=eq.${encodeURIComponent(visitorHash)}&limit=1&select=id`
+      `clicks?creator_id=eq.${encodeURIComponent(creator.id)}&offer_id=eq.${encodeURIComponent(offer.id)}&visitor_hash=eq.${encodeURIComponent(visitorHash)}&limit=1&select=id`
     );
 
     await db("clicks", {
@@ -134,7 +166,7 @@ module.exports = async (req, res) => {
         click_id: clickId,
         offer_id: offer.id,
         creator_id: creator.id,
-        assignment_id: assignment.id,
+        assignment_id: assignment?.id || null,
         visitor_hash: visitorHash,
         is_unique: !previous?.length,
         custom_tag: tag || null
@@ -142,7 +174,6 @@ module.exports = async (req, res) => {
     });
 
     return res.redirect(302, destination.toString());
-
   } catch (error) {
     console.error("TrackLo go.js error:", error);
     return res.status(500).json({
