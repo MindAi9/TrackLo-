@@ -1,14 +1,23 @@
 const crypto = require("crypto");
 
+function parseJsonSafe(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text };
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "GET") {
     return res.status(405).json({ success: false, error: "Method not allowed" });
   }
 
   try {
-    const uCode = String(req.query.u || "").trim();
-    const oCode = String(req.query.o || "").trim();
-    const tag = String(req.query.tag || "")
+    const uCode = String(req.query?.u || "").trim();
+    const oCode = String(req.query?.o || "").trim();
+    const tag = String(req.query?.tag || "")
       .trim()
       .slice(0, 40)
       .replace(/[^a-zA-Z0-9_-]/g, "");
@@ -23,7 +32,9 @@ module.exports = async (req, res) => {
     const baseUrl = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
     const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-    if (!baseUrl || !key) throw new Error("Missing Supabase environment");
+    if (!baseUrl || !key) {
+      throw new Error("Missing Supabase environment");
+    }
 
     const headers = {
       apikey: key,
@@ -38,9 +49,11 @@ module.exports = async (req, res) => {
       });
 
       const text = await r.text();
-      const data = text ? JSON.parse(text) : null;
+      const data = parseJsonSafe(text);
 
-      if (!r.ok) throw new Error(data?.message || `Database error ${r.status}`);
+      if (!r.ok) {
+        throw new Error(data?.message || `Database error ${r.status}`);
+      }
       return data;
     }
 
@@ -58,20 +71,17 @@ module.exports = async (req, res) => {
     }
 
     if (!creator) {
-      return res.status(404).json({
-        success: false,
-        error: "Creator not found"
-      });
+      return res.status(404).json({ success: false, error: "Creator not found" });
     }
 
-    if (creator.is_suspended === true || String(creator.status || "").toLowerCase() === "suspended") {
-      return res.status(403).json({
-        success: false,
-        error: "Creator account is suspended"
-      });
+    if (
+      creator.is_suspended === true ||
+      String(creator.status || "").toLowerCase() === "suspended"
+    ) {
+      return res.status(403).json({ success: false, error: "Creator account is suspended" });
     }
 
-    // 2. Find offer by offer_code or id (auto-generated IDs also work)
+    // 2. Find offer by offer_code or id
     let offers = await db(
       `offers?select=id,offer_code,offer_url,status,is_paused&offer_code=eq.${encodeURIComponent(oCode)}&limit=1`
     );
@@ -85,20 +95,17 @@ module.exports = async (req, res) => {
     }
 
     if (!offer || !offer.offer_url) {
-      return res.status(404).json({
-        success: false,
-        error: "Offer not found or URL missing"
-      });
+      return res.status(404).json({ success: false, error: "Offer not found or URL missing" });
     }
 
-    if (offer.is_paused === true || String(offer.status || "").toLowerCase() === "paused") {
-      return res.status(403).json({
-        success: false,
-        error: "Offer is paused"
-      });
+    if (
+      offer.is_paused === true ||
+      ["paused", "inactive", "archived"].includes(String(offer.status || "").toLowerCase())
+    ) {
+      return res.status(403).json({ success: false, error: "Offer is not active" });
     }
 
-    // 3. Check assignments or offer_approvals, and auto-create active assignment if approved
+    // 3. Check existing assignment or offer_approvals
     const existingAssignments = await db(
       `assignments?select=id,status&creator_id=eq.${encodeURIComponent(creator.id)}&offer_id=eq.${encodeURIComponent(offer.id)}&limit=1`
     );
@@ -149,11 +156,13 @@ module.exports = async (req, res) => {
     const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
     const userAgent = String(req.headers["user-agent"] || "");
 
-    const visitorHash = "v_" + crypto
-      .createHash("sha256")
-      .update(`${ip}|${userAgent}|${assignmentId}`)
-      .digest("hex")
-      .slice(0, 32);
+    const visitorHash =
+      "v_" +
+      crypto
+        .createHash("sha256")
+        .update(`${ip}|${userAgent}|${assignmentId}`)
+        .digest("hex")
+        .slice(0, 32);
 
     const previous = await db(
       `clicks?creator_id=eq.${encodeURIComponent(creator.id)}&offer_id=eq.${encodeURIComponent(offer.id)}&visitor_hash=eq.${encodeURIComponent(visitorHash)}&limit=1&select=id`
