@@ -1095,7 +1095,7 @@
         <h3 class="panel-title" style="margin:0;">Add New User</h3>
         <button type="button" class="btn-subtle btn-sm" onclick="closeAddUserModal()">✕</button>
       </div>
-      <p class="panel-sub" style="margin-bottom:14px;">Create a Publisher or Creator account with exact role.</p>
+      <p class="panel-sub" style="margin-bottom:14px;">User is created with instant Active &amp; Approved status.</p>
 
       <form id="addUserForm">
         <div class="form-group">
@@ -1119,7 +1119,7 @@
         </div>
         <div style="display:flex; gap:10px; justify-content:flex-end;">
           <button type="button" class="btn-subtle" onclick="closeAddUserModal()">Cancel</button>
-          <button type="submit" id="createUserBtn" class="btn-gradient">Create User</button>
+          <button type="submit" id="createUserBtn" class="btn-gradient">Create Active User</button>
         </div>
       </form>
     </div>
@@ -1332,7 +1332,7 @@
         <div class="panel-header-row">
           <div>
             <h3 class="panel-title">Users List &amp; Account Status</h3>
-            <p class="panel-sub">View users and suspend or activate accounts.</p>
+            <p class="panel-sub">All newly added users stay Active &amp; Approved automatically.</p>
           </div>
           <button type="button" class="btn-gradient btn-sm" onclick="openAddUserModal()">+ Add User</button>
         </div>
@@ -1359,7 +1359,7 @@
     <div id="staffTabOffers" class="staff-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Add New Offer</h3>
-        <p class="panel-sub">New offers stay hidden from creators until you approve them.</p>
+        <p class="panel-sub">Add offer with {click_id}, then tap Eye (👁) to approve creators instantly.</p>
         <form id="addOfferForm">
           <div class="admin-grid" style="margin-bottom: 0;">
             <div class="form-group" style="margin-bottom:0;">
@@ -1389,7 +1389,7 @@
 
       <div class="glass-card panel-card">
         <h3 class="panel-title">Offer Management</h3>
-        <p class="panel-sub">Use Eye to approve creators; removing an offer archives it safely without deleting clicks or conversions.</p>
+        <p class="panel-sub">Use Eye to approve creators; approved creators get their link immediately.</p>
         <div id="adminOffersContainer" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
         </div>
@@ -1656,7 +1656,7 @@
     <div id="creatorTabOffers" class="creator-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Approved Offers &amp; Custom Short Links</h3>
-        <p class="panel-sub">Only offers approved for your account appear here. Copy your instant /api/go link or open View Details to build a custom tag link.</p>
+        <p class="panel-sub">Approved offers appear here right away with your tracking link and code.</p>
         <div id="creatorApprovedLinksList" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.86rem;">Loading approved offers...</p>
         </div>
@@ -1709,7 +1709,6 @@
         <h3 class="panel-title">Withdrawals &amp; Real-Time Balance</h3>
         <p class="panel-sub">Minimum withdrawal is ₹500. Balances and approved payments update in real time.</p>
 
-        <!-- 4 Bordered Real-Time Balance Boxes -->
         <div class="wallet-border-grid">
           <div class="wallet-border-box accent-green">
             <div class="stat-label">Current Balance</div>
@@ -1909,7 +1908,8 @@
     function isRecordApproved(row) {
       if (!row) return false;
       if (row.approved === true) return true;
-      return String(row.status || '').trim().toLowerCase() === 'approved';
+      const st = String(row.status || '').trim().toLowerCase();
+      return st === 'approved' || st === 'active';
     }
 
     function sanitizeTag(input) {
@@ -1918,6 +1918,14 @@
         .replace(/[^a-zA-Z0-9_-]+/g, '_')
         .replace(/^_+|_+$/g, '')
         .slice(0, 36);
+    }
+
+    function buildShortCodeFromIds(offerId, creatorId) {
+      const seed = `${String(offerId || '')}_${String(creatorId || '')}`
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .toUpperCase();
+      if (seed.length >= 7) return seed.slice(0, 7);
+      return (seed + '761EDD8').slice(0, 7);
     }
 
     function getSecondaryAuthClient() {
@@ -2101,16 +2109,16 @@
 
     function getAssignmentShortCode(offerId, creatorId) {
       const match = allAssignmentsList.find(
-        (a) => a.offer_id === offerId && a.creator_id === creatorId && String(a.status || '').toLowerCase() === 'active' && a.short_code
+        (a) => a.offer_id === offerId && a.creator_id === creatorId && a.short_code
       );
       if (match && match.short_code) return match.short_code;
 
       const offerMatch = allAssignmentsList.find(
-        (a) => a.offer_id === offerId && String(a.status || '').toLowerCase() === 'active' && a.short_code
+        (a) => a.offer_id === offerId && a.short_code
       );
       if (offerMatch && offerMatch.short_code) return offerMatch.short_code;
 
-      return '761EDD8';
+      return buildShortCodeFromIds(offerId, creatorId);
     }
 
     function buildDirectGoUrl(shortCode, tagValue) {
@@ -2747,7 +2755,8 @@
         role,
         partner_code: partnerCode,
         status: 'active',
-        is_suspended: false
+        is_suspended: false,
+        approved: true
       };
 
       const { error: upsertErr } = await supabaseClient
@@ -2777,12 +2786,12 @@
       const { data, error } = await tempClient.auth.signUp({
         email,
         password,
-        options: { data: { role, full_name: name, name } }
+        options: { data: { role, full_name: name, name, status: 'active', approved: true } }
       });
 
       if (error) {
         btn.disabled = false;
-        btn.textContent = 'Create User';
+        btn.textContent = 'Create Active User';
         showToast(error.message, true);
         return;
       }
@@ -2792,11 +2801,11 @@
       }
 
       btn.disabled = false;
-      btn.textContent = 'Create User';
+      btn.textContent = 'Create Active User';
       document.getElementById('addUserForm').reset();
       document.getElementById('newUserRole').value = 'creator';
       closeAddUserModal();
-      showToast(`${name} (${role}) Added Successfully`);
+      showToast(`${name} (${role}) Active & Ready`);
 
       setTimeout(async () => {
         if (data?.user?.id) {
@@ -2837,7 +2846,7 @@
       }
 
       document.getElementById('addOfferForm').reset();
-      showToast('Offer Added (Hidden Until Approved for Creators)');
+      showToast('Offer Added — Tap Eye (👁) to Approve Creators');
       await refreshStaffData();
     });
 
@@ -2941,7 +2950,7 @@
                     </div>
                     <div class="eye-user-right">
                       <span class="${isApproved ? 'status-approved-pill' : 'status-pending-pill'}">
-                        ${isApproved ? 'Approved' : 'Pending'}
+                        ${isApproved ? 'Approved' : 'Ready'}
                       </span>
                     </div>
                   </div>
@@ -3133,7 +3142,7 @@
       btn.disabled = true;
       btn.textContent = 'Saving...';
 
-      await supabaseClient.from('offers').update({ payout: payoutVal }).eq('id', offerId);
+      await supabaseClient.from('offers').update({ payout: payoutVal, status: 'active', is_paused: false }).eq('id', offerId);
 
       const rows = selectedIds.map((uid) => ({
         offer_id: offerId,
@@ -3146,6 +3155,19 @@
         .from('offer_approvals')
         .upsert(rows, { onConflict: 'offer_id,creator_id' });
 
+      const assignRows = selectedIds.map((uid) => ({
+        offer_id: offerId,
+        creator_id: uid,
+        short_code: buildShortCodeFromIds(offerId, uid),
+        status: 'active'
+      }));
+
+      try {
+        await supabaseClient
+          .from('assignments')
+          .upsert(assignRows, { onConflict: 'offer_id,creator_id' });
+      } catch (_) {}
+
       btn.disabled = false;
       btn.textContent = 'Confirm Approve';
 
@@ -3154,15 +3176,11 @@
         return;
       }
 
-      const capLabel = isUnlimited ? 'Unlimited Cap' : `Cap: ${capVal}`;
       closeOfferApproveModal();
-      showToast(`Approved (${capLabel}, ₹${payoutVal.toFixed(2)})`);
+      showToast('Approved — Offer Link & Tracking Ready');
       await refreshStaffData();
     }
 
-    // ==========================================
-    // CREATOR DASHBOARD (STRICTLY OWNED CONVERSIONS & REAL-TIME WALLET)
-    // ==========================================
     let currentCreatorProfile = null;
     let creatorSelectedRange = 'today';
     let creatorAllOffers = [];
@@ -3282,7 +3300,7 @@
       cfg.tag = finalTag;
       cfg.shortUrl = directUrl;
 
-      showToast('Instant /api/go Short Link Generated');
+      showToast('Tracking Link Generated');
       renderCreatorOffersList();
     }
 
@@ -3311,6 +3329,7 @@
         const activeLink = buildCreatorActiveDisplayLink(offer.id);
         const isDetailsOpen = !!creatorDetailsOpenState[offer.id];
         const cfg = getCreatorCustomConfig(offer.id);
+        const shortCode = getAssignmentShortCode(offer.id, currentCreatorProfile?.id);
 
         const item = document.createElement('div');
         item.className = 'offer-item';
@@ -3323,6 +3342,7 @@
             <div class="offer-badges">
               <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
               <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
+              <span class="pill-tag">Code: ${escapeHtml(shortCode)}</span>
               <button type="button" class="btn-subtle btn-sm" onclick="toggleCreatorOfferDetails('${escapeHtml(offer.id)}')">
                 View Details
               </button>
@@ -3634,9 +3654,6 @@
         .join('');
     }
 
-    // ==========================================
-    // INTERACTIVE TOUCH/HOVER TIME-SERIES CHART WITH CALLOUT ABOVE THUMB
-    // ==========================================
     let chartBuckets = [];
     let chartPoints = [];
     let activeChartIdx = null;
@@ -3859,9 +3876,6 @@
       });
     })();
 
-    // ==========================================
-    // CREATOR PROFILE NAME & PASSWORD UPDATE
-    // ==========================================
     document.getElementById('profileNameForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!currentCreatorProfile) return;
@@ -3938,9 +3952,6 @@
       showToast('Password Updated Successfully');
     });
 
-    // ==========================================
-    // CREATOR WITHDRAWALS (MINIMUM ₹500 + REAL-TIME APPROVAL HISTORY)
-    // ==========================================
     function selectWithdrawMethod(method) {
       selectedWithdrawMethod = method;
       document.getElementById('methodBtnUpi').classList.toggle('active', method === 'upi');
@@ -4134,11 +4145,20 @@
         return;
       }
 
-      const profile = profiles && profiles[0];
+      let profile = profiles && profiles[0];
       if (!profile) {
-        showToast('Profile not found. Contact Admin.', true);
-        await supabaseClient.auth.signOut();
-        return;
+        const fallbackRole = normalizeRole(user.user_metadata?.role);
+        const fallbackName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Partner';
+        await syncCreatedUserRoleInBackend(user.id, user.email, fallbackName, fallbackRole);
+        profile = {
+          id: user.id,
+          email: user.email,
+          full_name: fallbackName,
+          role: fallbackRole,
+          partner_code: 'PRT-' + String(user.id).replace(/-/g, '').slice(0, 6).toUpperCase(),
+          status: 'active',
+          is_suspended: false
+        };
       }
 
       if (isUserSuspended(profile)) {
