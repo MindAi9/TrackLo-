@@ -129,6 +129,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      text-decoration: none;
     }
 
     .btn-gradient:hover {
@@ -157,6 +158,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      text-decoration: none;
     }
 
     .btn-subtle:hover {
@@ -260,6 +262,7 @@
       gap: 10px;
       transform: translateX(-100%);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
     }
 
     .side-drawer.open {
@@ -507,6 +510,16 @@
       font-weight: 500;
     }
 
+    .offer-id-pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
     .stats-grid-4 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -637,13 +650,29 @@
     .offer-title {
       font-size: 1rem;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .offer-url {
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: #e9d5ff;
       word-break: break-all;
-      margin-top: 3px;
+      margin-top: 4px;
+    }
+
+    .active-link-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(12, 8, 28, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.24);
     }
 
     .offer-badges {
@@ -1286,7 +1315,7 @@
           <table>
             <thead>
               <tr>
-                <th>Offer Name</th>
+                <th>Offer ID &amp; Name</th>
                 <th>Offer Rate</th>
                 <th>Conversions</th>
                 <th>Total Payout</th>
@@ -1359,7 +1388,7 @@
     <div id="staffTabOffers" class="staff-tab-pane hidden">
       <div class="glass-card panel-card">
         <h3 class="panel-title">Add New Offer</h3>
-        <p class="panel-sub">Add offer with {click_id}, then tap Eye (👁) to approve creators instantly.</p>
+        <p class="panel-sub">Add offer with numeric Offer ID (e.g. 101) and {click_id}, then tap Eye (👁) to approve creators instantly.</p>
         <form id="addOfferForm">
           <div class="admin-grid" style="margin-bottom: 0;">
             <div class="form-group" style="margin-bottom:0;">
@@ -1367,8 +1396,12 @@
               <input type="text" id="offerName" class="input-field" placeholder="e.g. FinApp Android Install" required />
             </div>
             <div class="form-group" style="margin-bottom:0;">
+              <label for="offerCodeInput">Offer ID (Numeric Code)</label>
+              <input type="text" id="offerCodeInput" class="input-field" placeholder="e.g. 101" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
               <label for="offerUrl">Offer URL (use {click_id} macro)</label>
-              <input type="url" id="offerUrl" class="input-field" placeholder="https://aff.taskzone.xyz/c/index.php?o=15&a=64&aff_click_id={click_id}" required />
+              <input type="url" id="offerUrl" class="input-field" placeholder="https://tracklo-eight.vercel.app/offer?aff_click_id={click_id}" required />
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="offerPayout">Payout (₹)</label>
@@ -1620,7 +1653,7 @@
           <table>
             <thead>
               <tr>
-                <th>Offer</th>
+                <th>Offer ID &amp; Name</th>
                 <th>Rate</th>
                 <th>Conversions</th>
                 <th>Payout</th>
@@ -1655,10 +1688,84 @@
     <!-- OFFERS TAB -->
     <div id="creatorTabOffers" class="creator-tab-pane hidden">
       <div class="glass-card panel-card">
-        <h3 class="panel-title">Approved Offers &amp; Custom Short Links</h3>
-        <p class="panel-sub">Approved offers appear here right away with your tracking link and code.</p>
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Approved Offers &amp; Tracking Links</h3>
+            <p class="panel-sub">Every offer shows its #offerid. Use Test Link to open in a new tab or Copy Link to copy.</p>
+          </div>
+          <div style="min-width: 220px; flex: 1; max-width: 320px;">
+            <input type="text" id="creatorOfferSearchInput" class="input-field" style="padding:8px 12px; font-size:0.82rem;" placeholder="Search offer name or #101..." />
+          </div>
+        </div>
         <div id="creatorApprovedLinksList" class="offer-list">
           <p style="color: var(--text-muted); font-size: 0.86rem;">Loading approved offers...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHORTLINKS / CUSTOM LINK BUILDER TAB -->
+    <div id="creatorTabShortlinks" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">TrackLo Shortlink &amp; Custom Link Builder</h3>
+        <p class="panel-sub">Domain is pre-selected to <strong>https://tracklo-eight.vercel.app</strong>. Choose a running offer or enter a custom offer / personal link.</p>
+
+        <div class="source-pill-row" style="margin-top:12px;">
+          <button type="button" id="slModeRunningBtn" class="source-chip-btn active" onclick="setShortlinkBuilderMode('running')">
+            Running Offer
+          </button>
+          <button type="button" id="slModeCustomOfferBtn" class="source-chip-btn" onclick="setShortlinkBuilderMode('custom')">
+            Custom Offer / Personal Link
+          </button>
+        </div>
+
+        <div class="custom-link-grid" style="margin-top:10px;">
+          <div class="form-group">
+            <label for="slDomainInput">Domain (Selected)</label>
+            <input type="text" id="slDomainInput" class="input-field" value="https://tracklo-eight.vercel.app" readonly />
+          </div>
+
+          <div id="slRunningOfferGroup" class="form-group">
+            <label for="slRunningOfferSelect">Select Running Offer</label>
+            <select id="slRunningOfferSelect" class="select-field" onchange="updateShortlinkBuilderExample()"></select>
+          </div>
+
+          <div id="slCustomOfferGroup" class="form-group hidden">
+            <label for="slCustomUrlInput">Custom Offer / Personal Destination URL</label>
+            <input type="url" id="slCustomUrlInput" class="input-field" placeholder="https://tracklo-eight.vercel.app/offer/spin-panel?ref=55" oninput="updateShortlinkBuilderExample()" />
+          </div>
+
+          <div class="form-group">
+            <label for="slAliasInput">Custom Slug / Tag (Optional)</label>
+            <input type="text" id="slAliasInput" class="input-field" placeholder="e.g. yt_viral_reel_55" oninput="updateShortlinkBuilderExample()" />
+          </div>
+        </div>
+
+        <div class="active-link-box" style="margin-bottom:14px;">
+          <span style="font-size:0.76rem; color:var(--text-secondary);">Ready Link:</span>
+          <strong id="slGeneratedOutput" style="font-size:0.82rem; color:#a7f3d0; word-break:break-all;">https://tracklo-eight.vercel.app/click/u/55/o/101</strong>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn-gradient btn-sm" onclick="saveAndCopyBuilderShortlink()">Generate &amp; Copy Link</button>
+          <button type="button" class="btn-subtle btn-sm" onclick="testBuilderShortlink()">Test Link</button>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Created Links</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mode</th>
+                <th>Link</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="creatorSavedShortlinksBody">
+              <tr><td colspan="3" style="color: var(--text-muted);">Example: https://tracklo-eight.vercel.app/click/u/55/o/101</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -1877,6 +1984,7 @@
     const SUPABASE_URL = 'https://jywfntcndixujkfwricn.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_oyyxjb2AoabxF9cBM3sJ5A_slS-rtol';
     const API_GO_ENDPOINT = 'https://tracklo-eight.vercel.app/api/go';
+    const TRACKLO_DOMAIN = 'https://tracklo-eight.vercel.app';
     const MIN_WITHDRAW_AMOUNT = 500;
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -1920,12 +2028,36 @@
         .slice(0, 36);
     }
 
-    function buildShortCodeFromIds(offerId, creatorId) {
-      const seed = `${String(offerId || '')}_${String(creatorId || '')}`
-        .replace(/[^a-zA-Z0-9]/g, '')
-        .toUpperCase();
-      if (seed.length >= 7) return seed.slice(0, 7);
-      return (seed + '761EDD8').slice(0, 7);
+    function getOfferNumericId(offer) {
+      if (!offer) return '101';
+      if (offer.offer_code !== undefined && offer.offer_code !== null && String(offer.offer_code).trim() !== '') {
+        return String(offer.offer_code).trim();
+      }
+      const digits = String(offer.id || '').replace(/\D/g, '');
+      return digits ? digits.slice(0, 4) : '101';
+    }
+
+    function getCreatorNumericCode(creator) {
+      const raw = String(creator?.partner_code || '').replace(/\D/g, '');
+      return raw || '55';
+    }
+
+    function buildUserOfferLink(userCode, offerCode, tagValue) {
+      const u = encodeURIComponent(String(userCode || '55').trim());
+      const o = encodeURIComponent(String(offerCode || '101').trim());
+      const cleanTag = sanitizeTag(tagValue);
+      const base = `${TRACKLO_DOMAIN}/click/u/${u}/o/${o}`;
+      return cleanTag ? `${base}?tag=${encodeURIComponent(cleanTag)}` : base;
+    }
+
+    function openTestUrl(url) {
+      const target = String(url || '').trim();
+      if (!target) {
+        showToast('No test link available', true);
+        return;
+      }
+      window.open(target, '_blank', 'noopener,noreferrer');
+      showToast('Opening test link in new browser tab...');
     }
 
     function getSecondaryAuthClient() {
@@ -1991,6 +2123,9 @@
           </button>
           <button type="button" class="drawer-nav-btn" data-ctab="offers" onclick="switchCreatorTab('offers')">
             <span>Offers</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="shortlinks" onclick="switchCreatorTab('shortlinks')">
+            <span>Shortlinks</span><span>›</span>
           </button>
           <button type="button" class="drawer-nav-btn" data-ctab="reports" onclick="switchCreatorTab('reports')">
             <span>Reports</span><span>›</span>
@@ -2066,6 +2201,7 @@
       const map = {
         dashboard: 'creatorTabDashboard',
         offers: 'creatorTabOffers',
+        shortlinks: 'creatorTabShortlinks',
         reports: 'creatorTabReports',
         withdrawals: 'creatorTabWithdrawals',
         profile: 'creatorTabProfile',
@@ -2087,6 +2223,11 @@
         b.classList.toggle('active', b.dataset.ctab === resolvedKey);
       });
 
+      if (resolvedKey === 'shortlinks') {
+        populateShortlinkOfferDropdown();
+        updateShortlinkBuilderExample();
+        renderCreatorSavedShortlinks();
+      }
       if (resolvedKey === 'dashboard') {
         requestAnimationFrame(() => drawCreatorActivityChart());
       }
@@ -2106,28 +2247,6 @@
         switchStaffTab(urlTab);
       }
     });
-
-    function getAssignmentShortCode(offerId, creatorId) {
-      const match = allAssignmentsList.find(
-        (a) => a.offer_id === offerId && a.creator_id === creatorId && a.short_code
-      );
-      if (match && match.short_code) return match.short_code;
-
-      const offerMatch = allAssignmentsList.find(
-        (a) => a.offer_id === offerId && a.short_code
-      );
-      if (offerMatch && offerMatch.short_code) return offerMatch.short_code;
-
-      return buildShortCodeFromIds(offerId, creatorId);
-    }
-
-    function buildDirectGoUrl(shortCode, tagValue) {
-      const cleanCode = encodeURIComponent(String(shortCode || '761EDD8').trim().toUpperCase());
-      const cleanTag = sanitizeTag(tagValue);
-      return cleanTag
-        ? `${API_GO_ENDPOINT}?code=${cleanCode}&tag=${encodeURIComponent(cleanTag)}`
-        : `${API_GO_ENDPOINT}?code=${cleanCode}`;
-    }
 
     async function handleIncomingPostbackOnly() {
       const params = new URLSearchParams(window.location.search);
@@ -2491,10 +2610,11 @@
       allOffersList.forEach((offer) => {
         const oConvs = conversions.filter((c) => c.offer_id === offer.id);
         const oTotal = oConvs.reduce((sum, c) => sum + Number(c.payout || 0), 0);
+        const offerCode = getOfferNumericId(offer);
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${escapeHtml(offer.name)}</strong></td>
+          <td><span class="offer-id-pill">#${escapeHtml(offerCode)}</span> <strong>${escapeHtml(offer.name)}</strong></td>
           <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
           <td>${oConvs.length}</td>
           <td style="color:#a7f3d0; font-weight:600;">₹${oTotal.toFixed(2)}</td>
@@ -2746,7 +2866,7 @@
     async function syncCreatedUserRoleInBackend(userId, email, name, role) {
       if (!userId) return;
 
-      const partnerCode = 'PRT-' + String(userId).replace(/-/g, '').slice(0, 6).toUpperCase();
+      const partnerCode = String(Math.floor(1000 + Math.random() * 8999));
       const payload = {
         id: userId,
         email,
@@ -2822,6 +2942,7 @@
       btn.textContent = 'Adding...';
 
       const name = document.getElementById('offerName').value.trim();
+      const offer_code = (document.getElementById('offerCodeInput').value || '').trim() || String(Math.floor(101 + Math.random() * 898));
       const offer_url = document.getElementById('offerUrl').value.trim();
       const payout = parseFloat(document.getElementById('offerPayout').value);
       const offer_type = document.getElementById('offerType').value;
@@ -2829,6 +2950,7 @@
       const { error } = await supabaseClient.from('offers').insert([
         {
           name,
+          offer_code,
           offer_url,
           payout,
           offer_type,
@@ -2846,7 +2968,7 @@
       }
 
       document.getElementById('addOfferForm').reset();
-      showToast('Offer Added — Tap Eye (👁) to Approve Creators');
+      showToast(`Offer #${offer_code} Added — Tap Eye (👁) to Approve Creators`);
       await refreshStaffData();
     });
 
@@ -2916,12 +3038,15 @@
       }
 
       const showAdminOfferControls = isAdminRole();
+      const staffCode = getCreatorNumericCode(currentStaffProfile);
 
       allOffersList.forEach((offer) => {
         const approvedRecords = allApprovalsList.filter((a) => a.offer_id === offer.id && isRecordApproved(a));
         const approvedIdsSet = new Set(approvedRecords.map((a) => a.creator_id));
         const eye = getOfferEye(offer.id, approvedIdsSet);
         const paused = isOfferPaused(offer);
+        const offerCode = getOfferNumericId(offer);
+        const sampleTestUrl = buildUserOfferLink(staffCode, offerCode, '');
 
         const filteredUsers = getFilteredUsersForEye(eye.roleFilter);
         const allFilteredChecked =
@@ -2976,7 +3101,10 @@
         card.innerHTML = `
           <div class="offer-head">
             <div>
-              <div class="offer-title">${escapeHtml(offer.name)}</div>
+              <div class="offer-title">
+                <span class="offer-id-pill">#${escapeHtml(offerCode)}</span>
+                <span>${escapeHtml(offer.name)}</span>
+              </div>
               <div class="offer-url">${escapeHtml(offer.offer_url)}</div>
             </div>
             <div class="offer-badges">
@@ -2984,13 +3112,25 @@
               <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
               <span class="${paused ? 'status-suspended-pill' : 'pill-tag'}">${paused ? 'Paused' : `Approved: ${approvedIdsSet.size}/${allPartnerUsersList.length}`}</span>
               <button type="button" class="btn-subtle btn-sm" title="View Users &amp; Approve" onclick="toggleOfferEyePanel('${escapeHtml(offer.id)}')">
-                ${renderEyeSvg()}
+                ${renderEyeSvg()} Details
+              </button>
+              <button type="button" class="btn-gradient btn-sm" onclick="openTestUrl('${escapeHtml(sampleTestUrl)}')">
+                Test Link
               </button>
               ${adminButtonsHtml}
             </div>
           </div>
 
           <div id="eyePanel_${escapeHtml(offer.id)}" class="eye-panel-box ${eye.open ? '' : 'hidden'}">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid rgba(167,139,250,0.16);">
+              <div style="font-size:0.8rem; color:var(--text-secondary);">
+                Test URL: <strong style="color:#e9d5ff;">${escapeHtml(sampleTestUrl)}</strong>
+              </div>
+              <button type="button" class="btn-gradient btn-sm" onclick="openTestUrl('${escapeHtml(sampleTestUrl)}')">
+                ↗ Test Link in Browser
+              </button>
+            </div>
+
             <div class="eye-toolbar">
               <div class="eye-filter-group">
                 <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'all' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${escapeHtml(offer.id)}', 'all')">
@@ -3097,7 +3237,7 @@
       };
 
       document.getElementById('approveModalMeta').textContent =
-        `Offer: ${offer.name} • Selected Users: ${pendingApproveContext.selectedIds.length}`;
+        `Offer #${getOfferNumericId(offer)}: ${offer.name} • Selected Users: ${pendingApproveContext.selectedIds.length}`;
       document.getElementById('approveModalPayout').value = Number(offer.payout || 0).toFixed(2);
       document.getElementById('approveUnlimitedCapChk').checked = true;
       document.getElementById('approveModalCapValue').value = '';
@@ -3155,19 +3295,6 @@
         .from('offer_approvals')
         .upsert(rows, { onConflict: 'offer_id,creator_id' });
 
-      const assignRows = selectedIds.map((uid) => ({
-        offer_id: offerId,
-        creator_id: uid,
-        short_code: buildShortCodeFromIds(offerId, uid),
-        status: 'active'
-      }));
-
-      try {
-        await supabaseClient
-          .from('assignments')
-          .upsert(assignRows, { onConflict: 'offer_id,creator_id' });
-      } catch (_) {}
-
       btn.disabled = false;
       btn.textContent = 'Confirm Approve';
 
@@ -3190,6 +3317,8 @@
     let creatorLifetimeEarnings = 0;
     const creatorDetailsOpenState = {};
     const creatorCustomConfigs = {};
+    const creatorSavedShortlinks = [];
+    let shortlinkBuilderMode = 'running';
 
     function applyCreatorWelcomeHeader(profile) {
       const cleanName = String(profile?.full_name || profile?.name || '').trim();
@@ -3213,13 +3342,15 @@
       }
     }
 
-    function getCreatorCustomConfig(offerId) {
+    function getCreatorCustomConfig(offer) {
+      const offerId = offer.id;
+      const offerCode = getOfferNumericId(offer);
+      const userCode = getCreatorNumericCode(currentCreatorProfile);
       if (!creatorCustomConfigs[offerId]) {
         creatorCustomConfigs[offerId] = {
           source: 'youtube',
           customName: '',
-          shortUrl: '',
-          tag: ''
+          activeLink: buildUserOfferLink(userCode, offerCode, '')
         };
       }
       return creatorCustomConfigs[offerId];
@@ -3232,7 +3363,7 @@
       document.getElementById('creatorDashboard').classList.remove('hidden');
 
       applyCreatorWelcomeHeader(profile);
-      document.getElementById('creatorPartnerId').textContent = `ID: ${profile.partner_code || 'PARTNER'}`;
+      document.getElementById('creatorPartnerId').textContent = `Code: ${getCreatorNumericCode(profile)}`;
       document.getElementById('creatorEmailTag').textContent = profile.email;
 
       buildDrawerMenu('creator');
@@ -3243,34 +3374,25 @@
       await refreshCreatorLifetimeWallet();
     }
 
-    function buildCreatorBaseDirectLink(offerId) {
-      const code = getAssignmentShortCode(offerId, currentCreatorProfile?.id);
-      return buildDirectGoUrl(code, '');
-    }
-
-    function buildCreatorActiveDisplayLink(offerId) {
-      const cfg = getCreatorCustomConfig(offerId);
-      if (cfg.shortUrl) return cfg.shortUrl;
-      return buildCreatorBaseDirectLink(offerId);
-    }
-
     function toggleCreatorOfferDetails(offerId) {
       creatorDetailsOpenState[offerId] = !creatorDetailsOpenState[offerId];
       renderCreatorOffersList();
     }
 
     function selectCustomSource(offerId, sourceType) {
-      const cfg = getCreatorCustomConfig(offerId);
+      const offer = creatorAllOffers.find((o) => o.id === offerId);
+      if (!offer) return;
+      const cfg = getCreatorCustomConfig(offer);
       cfg.source = sourceType;
       renderCreatorOffersList();
     }
 
-    function generateCustomShortLink(offerId) {
-      const linkInputEl = document.getElementById(`sourceLinkInput_${offerId}`);
+    function applyCustomLinkIntoOffer(offerId) {
+      const offer = creatorAllOffers.find((o) => o.id === offerId);
+      if (!offer) return;
       const nameInputEl = document.getElementById(`customNameInput_${offerId}`);
-      const cfg = getCreatorCustomConfig(offerId);
+      const cfg = getCreatorCustomConfig(offer);
 
-      const pastedLink = (linkInputEl ? linkInputEl.value : '').trim();
       const rawCustomName = (nameInputEl ? nameInputEl.value : '').trim();
       const cleanCustomPart = sanitizeTag(rawCustomName);
 
@@ -3279,33 +3401,27 @@
         return;
       }
 
-      let codeToUse = getAssignmentShortCode(offerId, currentCreatorProfile?.id);
-      if (pastedLink) {
-        try {
-          const parsed = new URL(pastedLink);
-          const qCode = parsed.searchParams.get('code');
-          if (qCode) codeToUse = qCode.trim().toUpperCase();
-        } catch (_) {}
-      }
-
       const prefixMap = {
         youtube: 'yt',
         instagram: 'ig',
         custom: 'tag'
       };
       const finalTag = sanitizeTag(`${prefixMap[cfg.source] || 'tag'}_${cleanCustomPart}`);
-      const directUrl = buildDirectGoUrl(codeToUse, finalTag);
+      const updatedUrl = buildUserOfferLink(getCreatorNumericCode(currentCreatorProfile), getOfferNumericId(offer), finalTag);
 
       cfg.customName = rawCustomName;
-      cfg.tag = finalTag;
-      cfg.shortUrl = directUrl;
+      cfg.activeLink = updatedUrl;
 
-      showToast('Tracking Link Generated');
+      showToast('Custom Link Applied');
       renderCreatorOffersList();
     }
 
     function copyCreatorOfferLink(offerId) {
-      const finalLink = buildCreatorActiveDisplayLink(offerId);
+      const offer = creatorAllOffers.find((o) => o.id === offerId);
+      if (!offer) return;
+      const cfg = getCreatorCustomConfig(offer);
+      const finalLink = cfg.activeLink || buildUserOfferLink(getCreatorNumericCode(currentCreatorProfile), getOfferNumericId(offer), '');
+
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(finalLink)
           .then(() => showToast('Link Copied'))
@@ -3319,30 +3435,44 @@
       const linksContainer = document.getElementById('creatorApprovedLinksList');
       linksContainer.innerHTML = '';
 
-      if (creatorAllOffers.length === 0) {
-        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No approved offers assigned to your account yet.</p>';
+      const q = (document.getElementById('creatorOfferSearchInput')?.value || '').trim().toLowerCase();
+      const filteredOffers = creatorAllOffers.filter((offer) => {
+        if (!q) return true;
+        const oCode = getOfferNumericId(offer).toLowerCase();
+        const oName = String(offer.name || '').toLowerCase();
+        return oName.includes(q) || oCode.includes(q.replace(/^#/, ''));
+      });
+
+      if (filteredOffers.length === 0) {
+        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No matching offers found.</p>';
         return;
       }
 
-      creatorAllOffers.forEach((offer) => {
-        const defaultLink = buildCreatorBaseDirectLink(offer.id);
-        const activeLink = buildCreatorActiveDisplayLink(offer.id);
+      const userCode = getCreatorNumericCode(currentCreatorProfile);
+
+      filteredOffers.forEach((offer) => {
+        const offerCode = getOfferNumericId(offer);
+        const cfg = getCreatorCustomConfig(offer);
+        const activeLink = cfg.activeLink || buildUserOfferLink(userCode, offerCode, '');
         const isDetailsOpen = !!creatorDetailsOpenState[offer.id];
-        const cfg = getCreatorCustomConfig(offer.id);
-        const shortCode = getAssignmentShortCode(offer.id, currentCreatorProfile?.id);
 
         const item = document.createElement('div');
         item.className = 'offer-item';
         item.innerHTML = `
           <div class="offer-head">
-            <div>
-              <div class="offer-title">${escapeHtml(offer.name)}</div>
-              <div class="offer-url">${escapeHtml(activeLink)}</div>
+            <div style="flex:1; min-width:220px;">
+              <div class="offer-title">
+                <span class="offer-id-pill">#${escapeHtml(offerCode)}</span>
+                <span>${escapeHtml(offer.name)}</span>
+              </div>
+              <div class="active-link-box">
+                <span style="font-size:0.74rem; color:var(--text-secondary);">Active Link:</span>
+                <span id="offerLinkText_${escapeHtml(offer.id)}" class="offer-url" style="margin-top:0;">${escapeHtml(activeLink)}</span>
+              </div>
             </div>
             <div class="offer-badges">
               <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
               <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
-              <span class="pill-tag">Code: ${escapeHtml(shortCode)}</span>
               <button type="button" class="btn-subtle btn-sm" onclick="toggleCreatorOfferDetails('${escapeHtml(offer.id)}')">
                 View Details
               </button>
@@ -3353,7 +3483,12 @@
           </div>
 
           <div id="creatorDetails_${escapeHtml(offer.id)}" class="eye-panel-box ${isDetailsOpen ? '' : 'hidden'}">
-            <div style="font-size:0.86rem; font-weight:600; margin-bottom:8px;">Custom / Source Short Link Builder</div>
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div style="font-size:0.86rem; font-weight:600;">Offer #${escapeHtml(offerCode)} Details &amp; Custom Link</div>
+              <button type="button" class="btn-gradient btn-sm" onclick="openTestUrl('${escapeHtml(activeLink)}')">
+                Test Link
+              </button>
+            </div>
 
             <div class="source-pill-row">
               <button
@@ -3384,17 +3519,6 @@
 
             <div class="custom-link-grid">
               <div class="form-group" style="margin-bottom:0;">
-                <label for="sourceLinkInput_${escapeHtml(offer.id)}">Direct /api/go Link</label>
-                <input
-                  type="text"
-                  id="sourceLinkInput_${escapeHtml(offer.id)}"
-                  class="input-field"
-                  style="padding:9px 12px; font-size:0.82rem;"
-                  value="${escapeHtml(defaultLink)}"
-                />
-              </div>
-
-              <div class="form-group" style="margin-bottom:0;">
                 <label for="customNameInput_${escapeHtml(offer.id)}">
                   ${cfg.source === 'youtube' ? 'YouTube Channel Name' : cfg.source === 'instagram' ? 'Instagram Page Name' : 'Custom Name'}
                 </label>
@@ -3403,26 +3527,124 @@
                   id="customNameInput_${escapeHtml(offer.id)}"
                   class="input-field"
                   style="padding:9px 12px; font-size:0.82rem;"
-                  placeholder="${cfg.source === 'youtube' ? 'e.g. my_yt_channel' : cfg.source === 'instagram' ? 'e.g. my_ig_page' : 'e.g. my_custom_tag'}"
+                  placeholder="${cfg.source === 'youtube' ? 'e.g. ragib_gaming_yt' : cfg.source === 'instagram' ? 'e.g. sheru_bhai_ig' : 'e.g. reel_promo_01'}"
                   value="${escapeHtml(cfg.customName)}"
                 />
               </div>
             </div>
 
             <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-              <button type="button" class="btn-gradient btn-sm" onclick="generateCustomShortLink('${escapeHtml(offer.id)}')">
-                Generate Short Link
+              <button type="button" class="btn-gradient btn-sm" onclick="applyCustomLinkIntoOffer('${escapeHtml(offer.id)}')">
+                Update Link
               </button>
               <button type="button" class="btn-subtle btn-sm" onclick="copyCreatorOfferLink('${escapeHtml(offer.id)}')">
                 Copy Link
               </button>
+              <button type="button" class="btn-subtle btn-sm" onclick="openTestUrl('${escapeHtml(activeLink)}')">
+                Test Link
+              </button>
             </div>
-
-            ${cfg.shortUrl ? `<div class="offer-url" style="margin-top:10px; color:#e9d5ff;">Generated Link: ${escapeHtml(cfg.shortUrl)}</div>` : ''}
           </div>
         `;
         linksContainer.appendChild(item);
       });
+    }
+
+    document.getElementById('creatorOfferSearchInput')?.addEventListener('input', renderCreatorOffersList);
+
+    /* Shortlinks / Custom Link Builder Functions */
+    function setShortlinkBuilderMode(mode) {
+      shortlinkBuilderMode = mode === 'custom' ? 'custom' : 'running';
+      document.getElementById('slModeRunningBtn').classList.toggle('active', shortlinkBuilderMode === 'running');
+      document.getElementById('slModeCustomOfferBtn').classList.toggle('active', shortlinkBuilderMode === 'custom');
+      document.getElementById('slRunningOfferGroup').classList.toggle('hidden', shortlinkBuilderMode !== 'running');
+      document.getElementById('slCustomOfferGroup').classList.toggle('hidden', shortlinkBuilderMode !== 'custom');
+      updateShortlinkBuilderExample();
+    }
+
+    function populateShortlinkOfferDropdown() {
+      const sel = document.getElementById('slRunningOfferSelect');
+      if (!sel) return;
+      if (!creatorAllOffers.length) {
+        sel.innerHTML = `<option value="101">#101 — Sample TrackLo Offer</option>`;
+        return;
+      }
+      sel.innerHTML = creatorAllOffers
+        .map((o) => {
+          const code = getOfferNumericId(o);
+          return `<option value="${escapeHtml(code)}">#${escapeHtml(code)} — ${escapeHtml(o.name)}</option>`;
+        })
+        .join('');
+    }
+
+    function updateShortlinkBuilderExample() {
+      const outEl = document.getElementById('slGeneratedOutput');
+      if (!outEl) return;
+      const userCode = getCreatorNumericCode(currentCreatorProfile);
+      const alias = sanitizeTag(document.getElementById('slAliasInput')?.value || '');
+
+      if (shortlinkBuilderMode === 'running') {
+        const offerCode = document.getElementById('slRunningOfferSelect')?.value || '101';
+        outEl.textContent = buildUserOfferLink(userCode, offerCode, alias);
+      } else {
+        const rawCustom = (document.getElementById('slCustomUrlInput')?.value || '').trim();
+        if (rawCustom) {
+          try {
+            const u = new URL(rawCustom);
+            if (alias) u.searchParams.set('tag', alias);
+            outEl.textContent = u.toString();
+            return;
+          } catch (_) {}
+        }
+        outEl.textContent = `${TRACKLO_DOMAIN}/click/u/${encodeURIComponent(userCode)}/o/custom${alias ? `?tag=${encodeURIComponent(alias)}` : ''}`;
+      }
+    }
+
+    function saveAndCopyBuilderShortlink() {
+      const link = document.getElementById('slGeneratedOutput')?.textContent?.trim() || '';
+      if (!link) return;
+      creatorSavedShortlinks.unshift({
+        mode: shortlinkBuilderMode === 'custom' ? 'Custom Offer / Link' : 'Running Offer',
+        url: link
+      });
+      renderCreatorSavedShortlinks();
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(link).then(() => showToast('Link Generated & Copied'));
+      } else {
+        showToast('Link Generated');
+      }
+    }
+
+    function testBuilderShortlink() {
+      const link = document.getElementById('slGeneratedOutput')?.textContent?.trim() || '';
+      openTestUrl(link);
+    }
+
+    function renderCreatorSavedShortlinks() {
+      const tbody = document.getElementById('creatorSavedShortlinksBody');
+      if (!tbody) return;
+      if (!creatorSavedShortlinks.length) {
+        const uCode = getCreatorNumericCode(currentCreatorProfile);
+        tbody.innerHTML = `
+          <tr>
+            <td><span class="pill-tag">Example</span></td>
+            <td style="word-break:break-all;">${escapeHtml(buildUserOfferLink(uCode, '101', ''))}</td>
+            <td><button type="button" class="btn-subtle btn-sm" onclick="openTestUrl('${escapeHtml(buildUserOfferLink(uCode, '101', ''))}')">Test Link</button></td>
+          </tr>`;
+        return;
+      }
+      tbody.innerHTML = creatorSavedShortlinks
+        .map(
+          (row) => `
+          <tr>
+            <td><span class="pill-tag">${escapeHtml(row.mode)}</span></td>
+            <td style="word-break:break-all;">${escapeHtml(row.url)}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-gradient btn-sm" onclick="openTestUrl('${escapeHtml(row.url)}')">Test Link</button>
+            </td>
+          </tr>`
+        )
+        .join('');
     }
 
     async function loadCreatorOffers() {
@@ -3457,6 +3679,8 @@
           !isOfferPaused(o)
       );
       renderCreatorOffersList();
+      populateShortlinkOfferDropdown();
+      updateShortlinkBuilderExample();
     }
 
     function filterValidCreatorConversions(rows) {
@@ -3590,9 +3814,10 @@
       creatorAllOffers.forEach((offer) => {
         const rows = convRows.filter((c) => c.offer_id === offer.id);
         const sum = rows.reduce((acc, r) => acc + Number(r.payout || 0), 0);
+        const offerCode = getOfferNumericId(offer);
         const tr = document.createElement('tr');
         tr.innerHTML = `
-          <td><strong>${escapeHtml(offer.name)}</strong></td>
+          <td><span class="offer-id-pill">#${escapeHtml(offerCode)}</span> <strong>${escapeHtml(offer.name)}</strong></td>
           <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
           <td>${rows.length}</td>
           <td style="color:#a7f3d0; font-weight:600;">₹${sum.toFixed(2)}</td>
@@ -3619,14 +3844,14 @@
           const oLeads = oConvs.length;
           const oRev = oConvs.reduce((s, r) => s + Number(r.payout || 0), 0);
           const oCr = oClicks > 0 ? ((oLeads / oClicks) * 100).toFixed(2) : '0.00';
-          const shortOfferCode = String(offer.id || '').slice(0, 6).toUpperCase();
+          const offerCode = getOfferNumericId(offer);
 
           return `
             <div class="offer-item">
               <div class="offer-head">
                 <div>
-                  <div class="offer-title">${escapeHtml(offer.name)}</div>
-                  <div class="offer-url">Offer ID: #${escapeHtml(shortOfferCode)} • Rate: ₹${Number(offer.payout).toFixed(2)}</div>
+                  <div class="offer-title"><span class="offer-id-pill">#${escapeHtml(offerCode)}</span> <span>${escapeHtml(offer.name)}</span></div>
+                  <div class="offer-url">Offer ID: #${escapeHtml(offerCode)} • Rate: ₹${Number(offer.payout).toFixed(2)}</div>
                 </div>
                 <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
               </div>
@@ -4155,7 +4380,7 @@
           email: user.email,
           full_name: fallbackName,
           role: fallbackRole,
-          partner_code: 'PRT-' + String(user.id).replace(/-/g, '').slice(0, 6).toUpperCase(),
+          partner_code: '55',
           status: 'active',
           is_suspended: false
         };
