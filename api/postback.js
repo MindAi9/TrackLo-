@@ -1,4 +1,3 @@
-
 module.exports = async (req, res) => {
   if (!["GET", "POST"].includes(req.method)) {
     return res.status(405).json({
@@ -8,11 +7,12 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const body = req.method === "POST" && req.body
-      ? (typeof req.body === "object"
+    const body =
+      req.method === "POST" && req.body
+        ? typeof req.body === "object"
           ? req.body
-          : Object.fromEntries(new URLSearchParams(String(req.body))))
-      : {};
+          : Object.fromEntries(new URLSearchParams(String(req.body)))
+        : {};
 
     const getValue = (key) => req.query?.[key] ?? body[key] ?? "";
 
@@ -82,7 +82,6 @@ module.exports = async (req, res) => {
       return data;
     }
 
-    // Find the exact click
     const clickQuery = new URLSearchParams({
       select: "id,click_id,offer_id,creator_id,assignment_id",
       click_id: `eq.${clickId}`,
@@ -100,7 +99,6 @@ module.exports = async (req, res) => {
 
     const click = clicks[0];
 
-    // Stop duplicate conversions
     const existingQuery = new URLSearchParams({
       select: "id,click_id,status,payout",
       click_id: `eq.${click.click_id}`,
@@ -118,7 +116,6 @@ module.exports = async (req, res) => {
       });
     }
 
-    // Find the matching active assignment
     let assignment = null;
 
     if (click.assignment_id) {
@@ -176,7 +173,6 @@ module.exports = async (req, res) => {
       ip: String(getValue("ip") || "")
     };
 
-    // Save conversion using only columns in the confirmed schema
     const result = await db("conversions", {
       method: "POST",
       headers: { Prefer: "return=representation" },
@@ -204,7 +200,6 @@ module.exports = async (req, res) => {
       },
       conversion: result?.[0] || null
     });
-
   } catch (error) {
     if (
       error.code === "23505" ||
