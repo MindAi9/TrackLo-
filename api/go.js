@@ -14,8 +14,7 @@ module.exports = async (req, res) => {
       .slice(0, 40)
       .replace(/[^a-zA-Z0-9_-]/g, "");
 
-    // Only numeric User Codes and Offer Codes
-    if (!/^\d+$/.test(uCode) || !/^\d+$/.test(oCode)) {
+    if (!uCode || !/^[a-zA-Z0-9_-]+$/.test(uCode) || !/^\d+$/.test(oCode)) {
       return res.status(400).json({
         success: false,
         error: "Invalid User Code or Offer Code"
@@ -25,9 +24,7 @@ module.exports = async (req, res) => {
     const baseUrl = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
     const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-    if (!baseUrl || !key) {
-      throw new Error("Missing Supabase environment variables");
-    }
+    if (!baseUrl || !key) throw new Error("Missing Supabase environment");
 
     const headers = {
       apikey: key,
@@ -36,32 +33,29 @@ module.exports = async (req, res) => {
     };
 
     async function db(path, options = {}) {
-      const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
+      const r = await fetch(`${baseUrl}/rest/v1/${path}`, {
         ...options,
         headers: { ...headers, ...(options.headers || {}) }
       });
 
-      const text = await response.text();
-      let data = null;
+      const text = await r.text();
+      const data = text ? JSON.parse(text) : null;
 
-      try {
-        data = text ? JSON.parse(text) : null;
-      } catch {
-        throw new Error("Invalid database response");
-      }
-
-      if (!response.ok) {
-        throw new Error(data?.message || `Database error ${response.status}`);
-      }
-
+      if (!r.ok) throw new Error(data?.message || `Database error ${r.status}`);
       return data;
     }
 
-    // 1. Find the exact active Creator
-    const creators = await db(
-      `profiles?partner_code=eq.${encodeURIComponent(uCode)}&role=eq.creator&status=eq.active&is_suspended=eq.false&select=id&limit=1`
-    );
+    // Find exact active creator
+    const creatorQuery = new URLSearchParams({
+      select: "id",
+      partner_code: `eq.${uCode}`,
+      role: "eq.creator",
+      status: "eq.active",
+      is_suspended: "eq.false",
+      limit: "1"
+    });
 
+    const creators = await db(`profiles?${creatorQuery}`);
     const creator = creators?.[0];
 
     if (!creator) {
@@ -71,11 +65,16 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 2. Find the exact active Offer
-    const offers = await db(
-      `offers?offer_code=eq.${encodeURIComponent(oCode)}&status=eq.active&is_paused=eq.false&select=id,offer_url&limit=1`
-    );
+    // Find exact active offer
+    const offerQuery = new URLSearchParams({
+      select: "id,offer_url",
+      offer_code: `eq.${oCode}`,
+      status: "eq.active",
+      is_paused: "eq.false",
+      limit: "1"
+    });
 
+    const offers = await db(`offers?${offerQuery}`);
     const offer = offers?.[0];
 
     if (!offer || !offer.offer_url) {
@@ -85,43 +84,37 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 3. Verify an active assignment between this Creator and Offer
-    const assignments = await db(
-      `assignments?creator_id=eq.${encodeURIComponent(creator.id)}&offer_id=eq.${encodeURIComponent(offer.id)}&status=eq.active&select=id&limit=1`
-    );
+    // Verify active assignment
+    const assignmentQuery = new URLSearchParams({
+      select: "id",
+      creator_id: `eq.${creator.id}`,
+      offer_id: `eq.${offer.id}`,
+      status: "eq.active",
+      limit: "1"
+    });
 
+    const assignments = await db(`assignments?${assignmentQuery}`);
     const assignment = assignments?.[0];
 
     if (!assignment) {
       return res.status(403).json({
         success: false,
-        error: "No active assignment for this Creator and Offer"
+        error: "No active assignment for this creator and offer"
       });
     }
 
-    // 4. Generate one unique click ID
     const clickId = "CLK_" + crypto.randomBytes(16).toString("hex");
 
-    // 5. Prepare advertiser destination
-    let rawUrl = String(offer.offer_url).trim();
-    rawUrl = rawUrl.replace(/\{click_id\}/g, clickId);
-
-    const destination = new URL(rawUrl);
+    const destination = new URL(String(offer.offer_url).trim());
 
     if (destination.protocol !== "https:") {
       throw new Error("Offer URL must use HTTPS");
     }
 
     destination.searchParams.set("aff_click_id", clickId);
+    if (tag) destination.searchParams.set("sub1", tag);
 
-    if (tag) {
-      destination.searchParams.set("sub1", tag);
-    }
-
-    // 6. Calculate a repeat-visitor hash
-    const ip = String(req.headers["x-forwarded-for"] || "")
-      .split(",")[0]
-      .trim();
+    const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
     const userAgent = String(req.headers["user-agent"] || "");
 
     const visitorHash = "v_" + crypto
@@ -130,11 +123,10 @@ module.exports = async (req, res) => {
       .digest("hex")
       .slice(0, 32);
 
-    const previousClicks = await db(
+    const previous = await db(
       `clicks?assignment_id=eq.${encodeURIComponent(assignment.id)}&visitor_hash=eq.${encodeURIComponent(visitorHash)}&limit=1&select=id`
     );
 
-    // 7. Save the click
     await db("clicks", {
       method: "POST",
       headers: { Prefer: "return=minimal" },
@@ -144,20 +136,19 @@ module.exports = async (req, res) => {
         creator_id: creator.id,
         assignment_id: assignment.id,
         visitor_hash: visitorHash,
-        is_unique: !previousClicks?.length,
+        is_unique: !previous?.length,
         custom_tag: tag || null
       })
     });
 
-    // 8. Redirect to advertiser
     return res.redirect(302, destination.toString());
 
   } catch (error) {
     console.error("TrackLo go.js error:", error);
-
     return res.status(500).json({
       success: false,
-      error: "Tracking server error"
+      error: "Tracking server error",
+      details: error.message
     });
   }
 };
