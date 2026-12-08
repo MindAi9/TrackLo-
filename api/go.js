@@ -6,13 +6,19 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const code = String(req.query.code || "").trim().toUpperCase();
-    const tag = String(req.query.tag || "").trim().slice(0, 40).replace(/[^a-zA-Z0-9_-]/g, "");
+    const uCode = String(req.query.u || req.query.code || "").trim().toUpperCase();
+    const oCode = String(req.query.o || req.query.offer || "").trim().toUpperCase();
+    const tag = String(req.query.tag || "")
+      .trim()
+      .slice(0, 40)
+      .replace(/[^a-zA-Z0-9_-]/g, "");
+
     const baseUrl = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
     const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-    if (!baseUrl || !key) throw new Error("Missing server environment");
-    if (!code) return res.status(400).json({ success: false, error: "Code is required" });
+    if (!baseUrl || !key) {
+      throw new Error("Missing server environment");
+    }
 
     const headers = {
       apikey: key,
@@ -31,42 +37,58 @@ module.exports = async (req, res) => {
       return data;
     }
 
-    // 1. Pehle assignments mein code check karo
     let creatorId = null;
-    let offerId = null;
     let assignmentId = null;
 
-    const assigns = await db(`assignments?short_code=eq.${encodeURIComponent(code)}&limit=1`);
-    if (assigns && assigns.length) {
-      creatorId = assigns[0].creator_id;
-      offerId = assigns[0].offer_id;
-      assignmentId = assigns[0].id;
-    } else {
-      // 2. Nahi mila to profiles mein partner_code (PRT-...) se creator dhundho
-      const cleanCode = code.startsWith("PRT-") ? code : `PRT-${code}`;
-      const profs = await db(`profiles?or=(partner_code.eq.${encodeURIComponent(code)},partner_code.eq.${encodeURIComponent(cleanCode)})&limit=1`);
+    if (uCode) {
+      const profs = await db(`profiles?partner_code=eq.${encodeURIComponent(uCode)}&limit=1`);
       if (profs && profs.length) {
         creatorId = profs[0].id;
+      }
+
+      if (!creatorId) {
+        const assigns = await db(`assignments?short_code=eq.${encodeURIComponent(uCode)}&limit=1`);
+        if (assigns && assigns.length) {
+          creatorId = assigns[0].creator_id || null;
+          assignmentId = assigns[0].id || null;
+        }
       }
     }
 
     if (!creatorId) {
-      return res.status(404).json({ success: false, error: "Creator/Code not found" });
+      const anyCreator = await db(`profiles?role=eq.creator&limit=1`);
+      if (anyCreator && anyCreator.length) {
+        creatorId = anyCreator[0].id;
+      }
     }
 
-    // 3. Offer uthao (agar assignment mein offer_id hai to wahi, warna latest active offer)
     let offer = null;
-    if (offerId) {
-      const oList = await db(`offers?id=eq.${encodeURIComponent(offerId)}&limit=1`);
-      offer = oList?.[0];
+    if (oCode) {
+      const cleanNum = oCode.replace(/\D/g, "");
+      if (cleanNum) {
+        const byNum = await db(`offers?offer_code=eq.${encodeURIComponent(cleanNum)}&limit=1`).catch(() => []);
+        offer = byNum?.[0] || null;
+      }
+      if (!offer && /^[0-9a-fA-F-]{8,36}$/.test(oCode)) {
+        const byId = await db(`offers?id=eq.${encodeURIComponent(oCode)}&limit=1`).catch(() => []);
+        offer = byId?.[0] || null;
+      }
     }
+
     if (!offer) {
-      const oList = await db(`offers?status=eq.active&order=created_at.desc&limit=1`);
-      offer = oList?.[0];
+      const latest = await db(`offers?order=created_at.desc&limit=1`);
+      offer = latest?.[0] || null;
     }
 
     if (!offer || !offer.offer_url) {
-      return res.status(404).json({ success: false, error: "No active offer URL found" });
+      return res.status(404).json({ success: false, error: "Offer URL missing" });
+    }
+
+    if (!assignmentId && creatorId && offer.id) {
+      const foundAssign = await db(
+        `assignments?creator_id=eq.${encodeURIComponent(creatorId)}&offer_id=eq.${encodeURIComponent(offer.id)}&limit=1`
+      ).catch(() => []);
+      assignmentId = foundAssign?.[0]?.id || null;
     }
 
     const clickId = "CLK_" + crypto.randomBytes(12).toString("hex");
