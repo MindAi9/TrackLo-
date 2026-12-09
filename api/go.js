@@ -76,7 +76,6 @@ module.exports = async (req, res) => {
     const encO = encodeURIComponent(o);
     const encU = encodeURIComponent(u);
 
-    // Offers, campaigns, aur users ko ek saath parallel check karein
     const offerQueries = [
       fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?offer_code=eq.${encO}&select=*&limit=1`),
       fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?code=eq.${encO}&select=*&limit=1`),
@@ -140,24 +139,30 @@ module.exports = async (req, res) => {
       pickFirst(offerRow, ["payout", "user_payout", "creator_payout", "amount"]) || 0
     );
 
-    // Redirect ke liye bilkul wait na karein — background mein click log bhejें
-    fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({
-        click_id: clickId,
-        user_code: resolvedUserCode,
-        offer_code: resolvedOfferCode,
-        sub1: sub1 || null,
-        sub2: sub2 || null,
-        payout: payoutVal
-      })
-    }).catch(() => {});
+    const clickPayload = {
+      click_id: clickId,
+      user_code: resolvedUserCode,
+      offer_code: resolvedOfferCode,
+      sub1: sub1 || null,
+      sub2: sub2 || null,
+      payout: payoutVal
+    };
+
+    if (userRow?.id) clickPayload.creator_id = userRow.id;
+    if (offerRow?.id) clickPayload.offer_id = offerRow.id;
+
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(clickPayload)
+      });
+    } catch (_) {}
 
     res.writeHead(302, { Location: finalUrl });
     return res.end();
