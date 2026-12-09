@@ -58,7 +58,7 @@ module.exports = async (req, res) => {
   try {
     const q = req.query || {};
     const u = String(q.u || q.user || q.user_code || q.partner_code || "").trim();
-    const o = String(q.o || q.offer || q.offer_code || q.id || "").trim();
+    const o = String(q.o || q.offer || q.offer_code || q.slug || q.id || "").trim();
     const sub1 = String(q.sub1 || "").trim();
     const sub2 = String(q.sub2 || "").trim();
 
@@ -68,15 +68,14 @@ module.exports = async (req, res) => {
 
     const encO = encodeURIComponent(o);
     const offerFilter = /^\d+$/.test(o)
-      ? `or=(id.eq.${encO},offer_code.eq.${encO},code.eq.${encO})`
-      : `or=(offer_code.eq.${encO},code.eq.${encO},slug.eq.${encO})`;
+      ? `or=(id.eq.${encO},slug.eq.${encO},offer_code.eq.${encO},code.eq.${encO})`
+      : `or=(slug.eq.${encO},offer_code.eq.${encO},code.eq.${encO})`;
 
     const encU = encodeURIComponent(u);
     const userFilter = u
       ? `or=(code.eq.${encU},user_code.eq.${encU},partner_code.eq.${encU},username.eq.${encU})`
       : "";
 
-    // Parallel lookup: dono ek hi saath 1 round-trip mein chalenge
     const [offerRow, userRow] = await Promise.all([
       supaQuery(`offers?${offerFilter}&select=*&limit=1`),
       userFilter ? supaQuery(`users?${userFilter}&select=*&limit=1`) : Promise.resolve(null)
@@ -107,12 +106,11 @@ module.exports = async (req, res) => {
       u ||
       "creator";
     const resolvedOfferCode =
-      pickFirst(offerRow, ["offer_code", "code", "slug", "id"]) || o;
+      pickFirst(offerRow, ["slug", "offer_code", "code", "id"]) || o;
     const payoutVal = Number(
       pickFirst(offerRow, ["payout", "user_payout", "creator_payout", "amount"]) || 0
     );
 
-    // Click insert ke saath 1.5s max timeout taaki redirect kabhi delay na ho
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 1500);
     try {
