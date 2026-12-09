@@ -2,6 +2,12 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const SUPABASE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "";
 
+function isUuid(val) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    String(val || "").trim()
+  );
+}
+
 async function fetchFirstRow(url) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
   try {
@@ -66,6 +72,7 @@ module.exports = async (req, res) => {
     const q = req.query || {};
     const u = String(q.u || q.user || q.user_code || q.partner_code || "").trim();
     const o = String(q.o || q.offer || q.offer_code || q.slug || q.id || "").trim();
+    const slugParam = String(q.slug || q.sub1 || "").trim();
     const sub1 = String(q.sub1 || "").trim();
     const sub2 = String(q.sub2 || "").trim();
 
@@ -83,7 +90,7 @@ module.exports = async (req, res) => {
       fetchFirstRow(`${SUPABASE_URL}/rest/v1/campaigns?code=eq.${encO}&select=*&limit=1`)
     ];
 
-    if (/^\d+$/.test(o)) {
+    if (isUuid(o) || /^\d+$/.test(o)) {
       offerQueries.unshift(
         fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?id=eq.${encO}&select=*&limit=1`)
       );
@@ -129,40 +136,47 @@ module.exports = async (req, res) => {
     const clickId = "CLK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8).toUpperCase();
     const finalUrl = buildRedirectUrl(rawOfferUrl, clickId, sub1, sub2);
 
-    const resolvedUserCode =
-      (userRow && pickFirst(userRow, ["code", "user_code", "partner_code", "username"])) ||
+    const resolvedPartnerCode =
+      (userRow && pickFirst(userRow, ["partner_code", "code", "user_code", "username"])) ||
       u ||
-      "creator";
+      "";
     const resolvedOfferCode =
-      pickFirst(offerRow, ["offer_code", "code", "slug", "id"]) || o;
+      pickFirst(offerRow, ["offer_code", "code", "slug"]) || o;
     const payoutVal = Number(
       pickFirst(offerRow, ["payout", "user_payout", "creator_payout", "amount"]) || 0
     );
 
     const clickPayload = {
       click_id: clickId,
-      user_code: resolvedUserCode,
-      offer_code: resolvedOfferCode,
-      sub1: sub1 || null,
-      sub2: sub2 || null,
-      payout: payoutVal
+      partner_code: resolvedPartnerCode || null,
+      user_code: resolvedPartnerCode || null,
+      offer_code: resolvedOfferCode || null,
+      slug: slugParam || null,
+      payout: Number.isFinite(payoutVal) ? payoutVal : 0
     };
 
-    if (userRow?.id) clickPayload.creator_id = userRow.id;
-    if (offerRow?.id) clickPayload.offer_id = offerRow.id;
+    if (userRow?.id && isUuid(userRow.id)) {
+      clickPayload.creator_id = userRow.id;
+    }
+    if (offerRow?.id && isUuid(offerRow.id)) {
+      clickPayload.offer_id = offerRow.id;
+    }
 
-    try {
-      await fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify(clickPayload)
-      });
-    } catch (_) {}
+    const insRes = await fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(clickPayload)
+    });
+
+    if (!insRes.ok) {
+      const errText = await insRes.text().catch(() => "");
+      console.error("Click insert failed:", insRes.status, errText);
+    }
 
     res.writeHead(302, { Location: finalUrl });
     return res.end();
