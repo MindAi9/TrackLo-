@@ -3,22 +3,27 @@ const SUPABASE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "";
 
 async function supaSelect(table, column, value) {
-  if (!SUPABASE_URL || !SUPABASE_KEY || !value) return null;
+  if (!SUPABASE_URL || !SUPABASE_KEY || value === undefined || value === null || String(value).trim() === "") {
+    return null;
+  }
   const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(
     column
-  )}=eq.${encodeURIComponent(String(value))}&select=*&limit=1`;
+  )}=eq.${encodeURIComponent(String(value).trim())}&select=*&limit=1`;
 
-  const res = await fetch(url, {
-    headers: {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
-      Accept: "application/json"
-    }
-  });
-
-  if (!res.ok) return null;
-  const rows = await res.json();
-  return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        Accept: "application/json"
+      }
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 async function supaInsert(table, payload) {
@@ -68,7 +73,7 @@ async function findOfferFlexible(oParam) {
   if (!clean) return null;
 
   const tables = ["offers", "campaigns"];
-  const cols = ["code", "offer_code", "slug", "offer_id", "id"];
+  const cols = ["id", "code", "offer_code", "slug", "offer_id"];
 
   for (const t of tables) {
     for (const c of cols) {
@@ -119,32 +124,29 @@ module.exports = async (req, res) => {
     }
 
     const q = req.query || {};
-    const u = String(q.u || q.user || q.user_code || q.partner || q.creator || "").trim();
-    const o = String(q.o || q.offer || q.offer_code || q.offer_id || "").trim();
+    const u = String(
+      q.u || q.user || q.user_code || q.partner_code || q.creator_code || q.uid || q.user_id || ""
+    ).trim();
+    const o = String(
+      q.o || q.offer || q.offer_code || q.oid || q.offer_id || q.code || q.id || ""
+    ).trim();
     const sub1 = String(q.sub1 || "").trim();
     const sub2 = String(q.sub2 || "").trim();
 
-    if (!u || !o) {
+    if (!o) {
       return res.status(400).json({
         success: false,
-        error: "Missing u (user code) or o (offer code)",
+        error: "Missing offer parameter (o)",
         received: { u, o }
       });
     }
 
-    const userMatch = await findUserFlexible(u);
     const offerMatch = await findOfferFlexible(o);
-
-    if (!userMatch || !offerMatch) {
-      return res.status(400).json({
+    if (!offerMatch) {
+      return res.status(404).json({
         success: false,
-        error: "Invalid User Code or Offer Code",
-        debug: {
-          u_received: u,
-          o_received: o,
-          user_found: Boolean(userMatch),
-          offer_found: Boolean(offerMatch)
-        }
+        error: "Offer not found in database",
+        received: { u, o }
       });
     }
 
@@ -164,16 +166,19 @@ module.exports = async (req, res) => {
       });
     }
 
-    const clickId = "CLK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    const finalUrl = buildRedirectUrl(rawOfferUrl, clickId, sub1, sub2);
-
+    const userMatch = u ? await findUserFlexible(u) : null;
     const resolvedUserCode =
-      pickFirst(userMatch.row, ["code", "user_code", "partner_code", "username"]) || u;
+      (userMatch && pickFirst(userMatch.row, ["code", "user_code", "partner_code", "username"])) ||
+      u ||
+      "creator";
     const resolvedOfferCode =
-      pickFirst(offerMatch.row, ["code", "offer_code", "slug"]) || o;
+      pickFirst(offerMatch.row, ["code", "offer_code", "slug", "id"]) || o;
     const payoutVal = Number(
       pickFirst(offerMatch.row, ["payout", "user_payout", "creator_payout", "amount"]) || 0
     );
+
+    const clickId = "CLK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    const finalUrl = buildRedirectUrl(rawOfferUrl, clickId, sub1, sub2);
 
     await supaInsert("clicks", {
       click_id: clickId,
