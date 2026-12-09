@@ -22,14 +22,18 @@ module.exports = async (req, res) => {
     }
 
     const baseUrl = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
-    const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+    const key = (
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_ANON_KEY ||
+      ""
+    ).trim();
 
     if (!baseUrl || !key) {
       throw new Error("Missing Supabase environment");
     }
 
     const r = await fetch(
-      `${baseUrl}/rest/v1/shortlinks?select=id,slug,target_url,is_active,clicks&slug=eq.${encodeURIComponent(slug)}&limit=1`,
+      `${baseUrl}/rest/v1/shortlinks?select=*&slug=ilike.${encodeURIComponent(slug)}&limit=1`,
       {
         headers: {
           apikey: key,
@@ -45,15 +49,15 @@ module.exports = async (req, res) => {
     }
 
     const link = rows?.[0];
-    if (!link || !link.target_url) {
+    if (!link) {
       return res.status(404).json({ success: false, error: "Short link not found" });
     }
 
-    if (link.is_active === false) {
+    if (link.is_active === false || String(link.status || "").toLowerCase() === "inactive") {
       return res.status(410).json({ success: false, error: "Short link disabled" });
     }
 
-    const currentClicks = Number(link.clicks || 0);
+    const currentClicks = Number(link.clicks ?? link.clicks_count ?? 0);
     await fetch(
       `${baseUrl}/rest/v1/shortlinks?id=eq.${encodeURIComponent(link.id)}`,
       {
@@ -66,15 +70,29 @@ module.exports = async (req, res) => {
         },
         body: JSON.stringify({ clicks: currentClicks + 1 })
       }
-    );
+    ).catch(() => {});
 
-    const rawUrl = String(link.target_url).trim();
-    const dest =
-      rawUrl.startsWith("http://") || rawUrl.startsWith("https://")
-        ? rawUrl
-        : `https://${rawUrl}`;
+    const rawUrl = String(
+      link.target_url || link.destination_url || link.url || ""
+    ).trim();
 
-    return res.redirect(302, dest);
+    if (rawUrl) {
+      const dest =
+        rawUrl.startsWith("http://") || rawUrl.startsWith("https://")
+          ? rawUrl
+          : `https://${rawUrl}`;
+      return res.redirect(302, dest);
+    }
+
+    const offerCode = String(link.offer_code || link.offer_id || "").trim();
+    const partnerCode = String(link.partner_code || link.user_code || "").trim();
+
+    if (offerCode) {
+      const goUrl = `/api/go?partner_code=${encodeURIComponent(partnerCode)}&offer_code=${encodeURIComponent(offerCode)}&sub1=${encodeURIComponent(slug)}`;
+      return res.redirect(302, goUrl);
+    }
+
+    return res.status(404).json({ success: false, error: "Short link target missing" });
   } catch (error) {
     console.error("Shortlink error:", error);
     return res.status(500).json({
