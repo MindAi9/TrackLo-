@@ -1,9 +1,41 @@
-import { createClient } from "@supabase/supabase-js";
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const SUPABASE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "";
 
-const supabase = createClient(
-  process.env.SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY
-);
+async function supaSelect(table, column, value) {
+  if (!SUPABASE_URL || !SUPABASE_KEY || !value) return null;
+  const url = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(
+    column
+  )}=eq.${encodeURIComponent(String(value))}&select=*&limit=1`;
+
+  const res = await fetch(url, {
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      Accept: "application/json"
+    }
+  });
+
+  if (!res.ok) return null;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+}
+
+async function supaInsert(table, payload) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return;
+  try {
+    await fetch(`${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(payload)
+    });
+  } catch (_) {}
+}
 
 function pickFirst(obj, keys) {
   if (!obj || typeof obj !== "object") return "";
@@ -19,24 +51,13 @@ async function findUserFlexible(uParam) {
   const clean = String(uParam || "").trim();
   if (!clean) return null;
 
-  const candidateTables = ["users", "creators", "publishers", "affiliates", "partners", "profiles"];
-  const candidateCols = ["code", "user_code", "partner_code", "creator_code", "username", "email", "id"];
+  const tables = ["users", "creators", "publishers", "affiliates", "partners", "profiles"];
+  const cols = ["code", "user_code", "partner_code", "creator_code", "username", "email", "id"];
 
-  for (const table of candidateTables) {
-    for (const col of candidateCols) {
-      try {
-        const { data, error } = await supabase
-          .from(table)
-          .select("*")
-          .eq(col, clean)
-          .limit(1);
-
-        if (!error && Array.isArray(data) && data.length > 0) {
-          return { row: data[0], table };
-        }
-      } catch (_) {
-        // try next column/table
-      }
+  for (const t of tables) {
+    for (const c of cols) {
+      const row = await supaSelect(t, c, clean);
+      if (row) return { row, table: t };
     }
   }
   return null;
@@ -46,24 +67,13 @@ async function findOfferFlexible(oParam) {
   const clean = String(oParam || "").trim();
   if (!clean) return null;
 
-  const candidateTables = ["offers", "campaigns"];
-  const candidateCols = ["code", "offer_code", "slug", "offer_id", "id"];
+  const tables = ["offers", "campaigns"];
+  const cols = ["code", "offer_code", "slug", "offer_id", "id"];
 
-  for (const table of candidateTables) {
-    for (const col of candidateCols) {
-      try {
-        const { data, error } = await supabase
-          .from(table)
-          .select("*")
-          .eq(col, clean)
-          .limit(1);
-
-        if (!error && Array.isArray(data) && data.length > 0) {
-          return { row: data[0], table };
-        }
-      } catch (_) {
-        // try next column/table
-      }
+  for (const t of tables) {
+    for (const c of cols) {
+      const row = await supaSelect(t, c, clean);
+      if (row) return { row, table: t };
     }
   }
   return null;
@@ -72,7 +82,6 @@ async function findOfferFlexible(oParam) {
 function buildRedirectUrl(rawUrl, clickId, sub1, sub2) {
   let target = String(rawUrl || "").trim();
   if (!target) return "";
-
   if (!/^https?:\/\//i.test(target)) {
     target = "https://" + target;
   }
@@ -100,8 +109,15 @@ function buildRedirectUrl(rawUrl, clickId, sub1, sub2) {
   }
 }
 
-export default async function handler(req, res) {
+module.exports = async (req, res) => {
   try {
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+      return res.status(500).json({
+        success: false,
+        error: "Missing SUPABASE_URL or SUPABASE_KEY in Vercel environment variables"
+      });
+    }
+
     const q = req.query || {};
     const u = String(q.u || q.user || q.user_code || q.partner || q.creator || "").trim();
     const o = String(q.o || q.offer || q.offer_code || q.offer_id || "").trim();
@@ -132,10 +148,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const offerRow = offerMatch.row;
-    const userRow = userMatch.row;
-
-    const rawOfferUrl = pickFirst(offerRow, [
+    const rawOfferUrl = pickFirst(offerMatch.row, [
       "url",
       "offer_url",
       "target_url",
@@ -154,34 +167,30 @@ export default async function handler(req, res) {
     const clickId = "CLK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8).toUpperCase();
     const finalUrl = buildRedirectUrl(rawOfferUrl, clickId, sub1, sub2);
 
-    const resolvedUserCode = pickFirst(userRow, ["code", "user_code", "partner_code", "username"]) || u;
-    const resolvedOfferCode = pickFirst(offerRow, ["code", "offer_code", "slug"]) || o;
+    const resolvedUserCode =
+      pickFirst(userMatch.row, ["code", "user_code", "partner_code", "username"]) || u;
+    const resolvedOfferCode =
+      pickFirst(offerMatch.row, ["code", "offer_code", "slug"]) || o;
     const payoutVal = Number(
-      pickFirst(offerRow, ["payout", "user_payout", "creator_payout", "amount"]) || 0
+      pickFirst(offerMatch.row, ["payout", "user_payout", "creator_payout", "amount"]) || 0
     );
 
-    // Best-effort click log in clicks table if available
-    try {
-      await supabase.from("clicks").insert([
-        {
-          click_id: clickId,
-          user_code: resolvedUserCode,
-          offer_code: resolvedOfferCode,
-          sub1: sub1 || null,
-          sub2: sub2 || null,
-          payout: payoutVal
-        }
-      ]);
-    } catch (_) {
-      // Ignore if clicks table columns differ
-    }
+    await supaInsert("clicks", {
+      click_id: clickId,
+      user_code: resolvedUserCode,
+      offer_code: resolvedOfferCode,
+      sub1: sub1 || null,
+      sub2: sub2 || null,
+      payout: payoutVal
+    });
 
-    return res.redirect(302, finalUrl);
+    res.writeHead(302, { Location: finalUrl });
+    return res.end();
   } catch (err) {
     return res.status(500).json({
       success: false,
       error: "Server error in /api/go",
-      details: err.message
+      details: err && err.message ? err.message : String(err)
     });
   }
-}
+};
