@@ -58,19 +58,23 @@ export default async function handler(req, res) {
     }
 
     const currentClicks = Number(link.clicks ?? link.clicks_count ?? 0);
-    await fetch(
-      `${baseUrl}/rest/v1/shortlinks?id=eq.${encodeURIComponent(link.id)}`,
-      {
-        method: "PATCH",
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({ clicks: currentClicks + 1 })
-      }
-    ).catch(() => {});
+    const clickUpdateBody =
+      link.clicks !== undefined
+        ? { clicks: currentClicks + 1 }
+        : link.clicks_count !== undefined
+        ? { clicks_count: currentClicks + 1 }
+        : { clicks: currentClicks + 1 };
+
+    await fetch(`${baseUrl}/rest/v1/shortlinks?id=eq.${encodeURIComponent(link.id)}`, {
+      method: "PATCH",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify(clickUpdateBody)
+    }).catch(() => {});
 
     const rawUrl = String(
       link.target_url || link.destination_url || link.url || ""
