@@ -2,10 +2,10 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const SUPABASE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "";
 
-async function supaQuery(path) {
+async function fetchFirstRow(url) {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    const res = await fetch(url, {
       headers: {
         apikey: SUPABASE_KEY,
         Authorization: `Bearer ${SUPABASE_KEY}`,
@@ -13,8 +13,8 @@ async function supaQuery(path) {
       }
     });
     if (!res.ok) return null;
-    const rows = await res.json();
-    return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+    const data = await res.json();
+    return Array.isArray(data) && data.length > 0 ? data[0] : null;
   } catch (_) {
     return null;
   }
@@ -56,6 +56,13 @@ function buildRedirectUrl(rawUrl, clickId, sub1, sub2) {
 
 module.exports = async (req, res) => {
   try {
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+      return res.status(500).json({
+        success: false,
+        error: "Missing SUPABASE_URL or SUPABASE_KEY in Vercel env"
+      });
+    }
+
     const q = req.query || {};
     const u = String(q.u || q.user || q.user_code || q.partner_code || "").trim();
     const o = String(q.o || q.offer || q.offer_code || q.slug || q.id || "").trim();
@@ -67,22 +74,41 @@ module.exports = async (req, res) => {
     }
 
     const encO = encodeURIComponent(o);
-    const offerFilter = /^\d+$/.test(o)
-      ? `or=(id.eq.${encO},slug.eq.${encO},offer_code.eq.${encO},code.eq.${encO})`
-      : `or=(slug.eq.${encO},offer_code.eq.${encO},code.eq.${encO})`;
-
     const encU = encodeURIComponent(u);
-    const userFilter = u
-      ? `or=(code.eq.${encU},user_code.eq.${encU},partner_code.eq.${encU},username.eq.${encU})`
-      : "";
 
-    const [offerRow, userRow] = await Promise.all([
-      supaQuery(`offers?${offerFilter}&select=*&limit=1`),
-      userFilter ? supaQuery(`users?${userFilter}&select=*&limit=1`) : Promise.resolve(null)
+    // Offers, campaigns, aur users ko ek saath parallel check karein
+    const offerQueries = [
+      fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?offer_code=eq.${encO}&select=*&limit=1`),
+      fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?code=eq.${encO}&select=*&limit=1`),
+      fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?slug=eq.${encO}&select=*&limit=1`),
+      fetchFirstRow(`${SUPABASE_URL}/rest/v1/campaigns?code=eq.${encO}&select=*&limit=1`)
+    ];
+
+    if (/^\d+$/.test(o)) {
+      offerQueries.unshift(
+        fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?id=eq.${encO}&select=*&limit=1`)
+      );
+    }
+
+    const userPromise = u
+      ? fetchFirstRow(
+          `${SUPABASE_URL}/rest/v1/users?or=(code.eq.${encU},user_code.eq.${encU},partner_code.eq.${encU},username.eq.${encU})&select=*&limit=1`
+        )
+      : Promise.resolve(null);
+
+    const [offerResults, userRow] = await Promise.all([
+      Promise.all(offerQueries),
+      userPromise
     ]);
 
+    const offerRow = offerResults.find(Boolean) || null;
+
     if (!offerRow) {
-      return res.status(404).json({ success: false, error: "Offer not found", received: { u, o } });
+      return res.status(404).json({
+        success: false,
+        error: "Offer not found",
+        received: { u, o }
+      });
     }
 
     const rawOfferUrl = pickFirst(offerRow, [
@@ -95,7 +121,10 @@ module.exports = async (req, res) => {
     ]);
 
     if (!rawOfferUrl) {
-      return res.status(400).json({ success: false, error: "Offer target URL is missing" });
+      return res.status(400).json({
+        success: false,
+        error: "Offer target URL is missing"
+      });
     }
 
     const clickId = "CLK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8).toUpperCase();
@@ -106,36 +135,29 @@ module.exports = async (req, res) => {
       u ||
       "creator";
     const resolvedOfferCode =
-      pickFirst(offerRow, ["slug", "offer_code", "code", "id"]) || o;
+      pickFirst(offerRow, ["offer_code", "code", "slug", "id"]) || o;
     const payoutVal = Number(
       pickFirst(offerRow, ["payout", "user_payout", "creator_payout", "amount"]) || 0
     );
 
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
-    try {
-      await fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({
-          click_id: clickId,
-          user_code: resolvedUserCode,
-          offer_code: resolvedOfferCode,
-          sub1: sub1 || null,
-          sub2: sub2 || null,
-          payout: payoutVal
-        })
-      });
-    } catch (_) {
-    } finally {
-      clearTimeout(timer);
-    }
+    // Redirect ke liye bilkul wait na karein — background mein click log bhejें
+    fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({
+        click_id: clickId,
+        user_code: resolvedUserCode,
+        offer_code: resolvedOfferCode,
+        sub1: sub1 || null,
+        sub2: sub2 || null,
+        payout: payoutVal
+      })
+    }).catch(() => {});
 
     res.writeHead(302, { Location: finalUrl });
     return res.end();
