@@ -1,0 +1,4791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackLo — Affiliate &amp; Partner Network</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/Ndxpxrq4/1796473787067.png" />
+  <link rel="apple-touch-icon" href="https://i.ibb.co/Ndxpxrq4/1796473787067.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-midnight: #0f0a1f;
+      --bg-navy: #121738;
+      --bg-indigo: #1b113a;
+      --glass-bg: rgba(25, 19, 54, 0.65);
+      --glass-border: rgba(182, 132, 255, 0.24);
+      --purple-glow: 0 12px 36px rgba(139, 92, 246, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --btn-gradient: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+      --btn-gradient-hover: linear-gradient(135deg, #9d72ff 0%, #f45ca8 100%);
+      --text-primary: #f3efff;
+      --text-secondary: #b6add6;
+      --text-muted: #8b80b3;
+      --input-bg: rgba(15, 11, 34, 0.72);
+      --success: #34d399;
+      --danger: #fb7185;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(139, 92, 246, 0.24), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(236, 72, 153, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.14), transparent 45%),
+        linear-gradient(135deg, var(--bg-midnight) 0%, var(--bg-indigo) 48%, var(--bg-navy) 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .svg-eye-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .source-badge {
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: -90px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      padding: 14px 26px;
+      border-radius: 16px;
+      background: rgba(29, 20, 62, 0.96);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      box-shadow: 0 14px 38px rgba(139, 92, 246, 0.38);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: top 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 92vw;
+    }
+
+    .toast-banner.show {
+      top: 22px;
+    }
+
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 12px var(--success);
+      flex-shrink: 0;
+    }
+
+    .toast-banner.error .toast-dot {
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      box-shadow: var(--purple-glow);
+    }
+
+    .btn-gradient {
+      background: var(--btn-gradient);
+      color: #f8f5ff;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-gradient:hover {
+      background: var(--btn-gradient-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(236, 72, 153, 0.38);
+    }
+
+    .btn-gradient:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-subtle {
+      background: rgba(139, 92, 246, 0.16);
+      color: var(--text-primary);
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-subtle:hover {
+      background: rgba(139, 92, 246, 0.28);
+      border-color: rgba(236, 72, 153, 0.45);
+    }
+
+    .btn-subtle.active-filter {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(236, 72, 153, 0.32));
+      border-color: #ec4899;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-danger-sm {
+      background: rgba(251, 113, 133, 0.18);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background: rgba(251, 113, 133, 0.3);
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      border-radius: 11px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input-field, .select-field {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid rgba(167, 139, 250, 0.26);
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-field::placeholder {
+      color: var(--text-muted);
+    }
+
+    .input-field:focus, .select-field:focus {
+      border-color: #d946ef;
+      box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.18);
+    }
+
+    .select-field option {
+      background: #171233;
+      color: var(--text-primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 18, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 2000;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      max-width: 82vw;
+      height: 100vh;
+      background: rgba(20, 14, 45, 0.97);
+      border-right: 1px solid rgba(182, 132, 255, 0.28);
+      box-shadow: 16px 0 40px rgba(8, 4, 22, 0.75);
+      z-index: 2001;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.18);
+    }
+
+    .drawer-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .drawer-nav-btn:hover, .drawer-nav-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(236, 72, 153, 0.22));
+      border-color: rgba(192, 132, 252, 0.35);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .drawer-signout-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 13px;
+      border: 1px solid rgba(251, 113, 133, 0.55);
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.18s ease;
+    }
+
+    .drawer-signout-btn:hover {
+      background: rgba(244, 63, 94, 0.3);
+      color: #ffe4e6;
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      background: rgba(139, 92, 246, 0.16);
+      color: var(--text-primary);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(139, 92, 246, 0.28);
+    }
+
+    .blur-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 5, 20, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .blur-modal-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px 22px;
+      border-radius: 22px;
+      background: rgba(25, 18, 54, 0.96);
+      border: 1px solid rgba(192, 132, 252, 0.38);
+      box-shadow: 0 22px 54px rgba(6, 3, 18, 0.85);
+    }
+
+    .sign-toggle-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sign-box-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      background: rgba(15, 11, 34, 0.72);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .sign-box-btn.active-plus {
+      background: rgba(52, 211, 153, 0.2);
+      border-color: rgba(52, 211, 153, 0.6);
+      color: #a7f3d0;
+    }
+
+    .sign-box-btn.active-minus {
+      background: rgba(251, 113, 133, 0.22);
+      border-color: rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+    }
+
+    .signed-amount-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--input-bg);
+      border: 1px solid rgba(167, 139, 250, 0.32);
+      border-radius: 14px;
+      padding: 0 12px;
+    }
+
+    .signed-prefix {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-right: 8px;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 410px;
+      padding: 28px 26px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #d8b4fe;
+      margin-bottom: 12px;
+    }
+
+    .login-box h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #f5f3ff, #f0abfc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .login-box p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .dashboard-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+    }
+
+    .topbar {
+      padding: 16px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .topbar-left-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-left h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .topbar-right-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-tag {
+      font-size: 0.75rem;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      color: #e9d5ff;
+      font-weight: 500;
+    }
+
+    .offer-id-pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+      font-weight: 700;
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .wallet-border-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+      margin-bottom: 20px;
+    }
+
+    .wallet-border-box {
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(15, 11, 34, 0.78);
+      border: 1.5px solid rgba(192, 132, 252, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .wallet-border-box.accent-green {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .wallet-border-box.accent-amber {
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .wallet-border-box.accent-pink {
+      border-color: rgba(236, 72, 153, 0.55);
+    }
+
+    .stat-card {
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      right: -18px;
+      bottom: -18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.7px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-card {
+      padding: 22px;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 1.06rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 0;
+    }
+
+    .offer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .offer-item {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: rgba(16, 12, 38, 0.68);
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .offer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .offer-title {
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .offer-url {
+      font-size: 0.78rem;
+      color: #e9d5ff;
+      word-break: break-all;
+      margin-top: 4px;
+    }
+
+    .active-link-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(12, 8, 28, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+    }
+
+    .offer-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .type-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: rgba(236, 72, 153, 0.2);
+      border: 1px solid rgba(236, 72, 153, 0.4);
+      color: #fbcfe8;
+    }
+
+    .payout-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+
+    .eye-panel-box {
+      width: 100%;
+      margin-top: 6px;
+      padding: 15px;
+      border-radius: 16px;
+      background: rgba(22, 16, 50, 0.9);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+    }
+
+    .custom-link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .source-pill-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .source-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(167, 139, 250, 0.26);
+      background: rgba(15, 11, 34, 0.72);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .source-chip-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(236, 72, 153, 0.32));
+      border-color: #ec4899;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .eye-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .eye-filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .eye-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(14, 10, 32, 0.75);
+      border: 1px solid rgba(167, 139, 250, 0.16);
+      margin-bottom: 8px;
+    }
+
+    .eye-user-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .eye-user-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .eye-user-email {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .eye-user-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-approved-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+    }
+
+    .status-pending-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(167, 139, 250, 0.14);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      color: var(--text-secondary);
+    }
+
+    .status-suspended-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(251, 113, 133, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(15, 11, 34, 0.7);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .check-pill input[type="checkbox"] {
+      accent-color: #ec4899;
+      width: 15px;
+      height: 15px;
+    }
+
+    .date-filter-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 600;
+    }
+
+    .date-dropdown-wrap {
+      position: relative;
+      z-index: 650;
+    }
+
+    .date-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 195px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(23, 17, 51, 0.98);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(192, 132, 252, 0.36);
+      box-shadow: 0 18px 42px rgba(8, 4, 24, 0.85);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .date-option {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .date-option:hover, .date-option.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(236, 72, 153, 0.28));
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid rgba(167, 139, 250, 0.15);
+    }
+
+    th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .creator-row-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(236, 72, 153, 0.55);
+      text-underline-offset: 3px;
+    }
+
+    .creator-row-btn:hover {
+      color: #f5d0fe;
+    }
+
+    .today-earnings-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 15px;
+      background: rgba(15, 11, 34, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .plus-tag {
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .minus-tag {
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    .chart-shell {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(14, 10, 32, 0.78);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      position: relative;
+      touch-action: pan-y;
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .chart-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-floating-callout {
+      position: absolute;
+      z-index: 25;
+      pointer-events: none;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: rgba(24, 16, 54, 0.97);
+      border: 1px solid rgba(236, 72, 153, 0.75);
+      box-shadow: 0 10px 26px rgba(8, 4, 24, 0.85);
+      font-size: 0.74rem;
+      line-height: 1.38;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transform: translate(-50%, calc(-100% - 14px));
+      transition: left 0.06s ease-out, top 0.06s ease-out;
+    }
+
+    .avatar-circle-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--btn-gradient);
+      color: #ffffff;
+      font-size: 1.65rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(236, 72, 153, 0.35);
+      flex-shrink: 0;
+    }
+
+    .method-tabs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .method-tab-btn {
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      background: rgba(15, 11, 34, 0.72);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .method-tab-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(236, 72, 153, 0.32));
+      border-color: #ec4899;
+      color: #ffffff;
+    }
+
+    .withdraw-locked-banner {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fecdd3;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <svg style="display:none;" aria-hidden="true">
+    <symbol id="icon-theme-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+      <circle cx="12" cy="12" r="3" />
+    </symbol>
+    <symbol id="icon-source-youtube" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.4 3.6-6.4 3.6z" />
+    </symbol>
+    <symbol id="icon-source-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </symbol>
+    <symbol id="icon-source-custom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </symbol>
+  </svg>
+
+  <!-- Top Notification -->
+  <div id="toastBanner" class="toast-banner">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Notification</span>
+  </div>
+
+  <!-- Drawer Backdrop & Side Navigation -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeSideDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="Navigation Menu">
+    <div class="drawer-header">
+      <div>
+        <div style="font-size: 0.95rem; font-weight: 700;">TrackLo</div>
+        <div id="drawerRoleSubtitle" style="font-size: 0.74rem; color: var(--text-secondary);">Menu</div>
+      </div>
+      <button type="button" class="btn-subtle btn-sm" onclick="closeSideDrawer()">✕</button>
+    </div>
+    <div id="drawerNavLinks" style="display:flex; flex-direction:column; gap:6px;"></div>
+    <div id="drawerFooterActions" style="margin-top:auto; padding-top:12px; border-top:1px solid rgba(167,139,250,0.16);"></div>
+  </aside>
+
+  <!-- Corner Add User Modal (Admin & Publisher) -->
+  <div id="addUserModal" class="blur-modal-backdrop hidden">
+    <div class="blur-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="panel-title" style="margin:0;">Add New User</h3>
+        <button type="button" class="btn-subtle btn-sm" onclick="closeAddUserModal()">✕</button>
+      </div>
+      <p class="panel-sub" style="margin-bottom:14px;">User is created with instant Active &amp; Approved status.</p>
+
+      <form id="addUserForm">
+        <div class="form-group">
+          <label for="newUserName">Name</label>
+          <input type="text" id="newUserName" class="input-field" placeholder="Enter user name" required />
+        </div>
+        <div class="form-group">
+          <label for="newUserEmail">Email</label>
+          <input type="email" id="newUserEmail" class="input-field" placeholder="user@example.com" required />
+        </div>
+        <div class="form-group">
+          <label for="newUserPassword">Password</label>
+          <input type="password" id="newUserPassword" class="input-field" placeholder="Minimum 6 characters" minlength="6" required />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="newUserRole">Role</label>
+          <select id="newUserRole" class="select-field">
+            <option value="creator" selected>Creator</option>
+            <option value="publisher">Publisher</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn-subtle" onclick="closeAddUserModal()">Cancel</button>
+          <button type="submit" id="createUserBtn" class="btn-gradient">Create Active User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Blur Background Modal for Payment Adjustment -->
+  <div id="balanceAdjustModal" class="blur-modal-backdrop hidden">
+    <div class="blur-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="panel-title" style="margin:0;">Payment Adjustment</h3>
+        <button type="button" class="btn-subtle btn-sm" onclick="closeBalanceModal()">✕</button>
+      </div>
+      <p id="modalTargetUserLabel" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">User: —</p>
+
+      <div class="sign-toggle-row">
+        <button type="button" id="signBoxPlus" class="sign-box-btn active-plus" onclick="setAdjustSign(1)">+ Plus (Add)</button>
+        <button type="button" id="signBoxMinus" class="sign-box-btn" onclick="setAdjustSign(-1)">- Minus (Deduct)</button>
+      </div>
+
+      <div class="form-group">
+        <label for="modalAdjustAmount">Amount (₹)</label>
+        <div class="signed-amount-wrap">
+          <span id="modalSignPrefix" class="signed-prefix plus-tag">+</span>
+          <input type="number" step="0.01" min="0.01" id="modalAdjustAmount" class="input-field" style="border:none; background:transparent; padding-left:4px;" placeholder="e.g. 5" />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:16px;">
+        <label for="modalAdjustDescription">Description (Purpose / Reason)</label>
+        <input type="text" id="modalAdjustDescription" class="input-field" placeholder="e.g. Bonus or balance adjustment reason" required />
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" onclick="closeBalanceModal()">Cancel</button>
+        <button type="button" class="btn-gradient" onclick="applyModalBalanceAdjust()">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blur Background Modal for Offer Approval (Payout & Cap) -->
+  <div id="offerApproveModal" class="blur-modal-backdrop hidden">
+    <div class="blur-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="panel-title" style="margin:0;">Approve Offer Settings</h3>
+        <button type="button" class="btn-subtle btn-sm" onclick="closeOfferApproveModal()">✕</button>
+      </div>
+      <p id="approveModalMeta" style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">—</p>
+
+      <div class="form-group">
+        <label for="approveModalPayout">Payout (₹)</label>
+        <input type="number" step="0.01" min="0" id="approveModalPayout" class="input-field" placeholder="e.g. 15.00" />
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-primary);">
+          <input type="checkbox" id="approveUnlimitedCapChk" checked onchange="toggleCapInputState()" style="accent-color:#ec4899; width:16px; height:16px;" />
+          <span>Unlimited Cap</span>
+        </label>
+      </div>
+
+      <div id="approveCapValueGroup" class="form-group hidden" style="margin-bottom:16px;">
+        <label for="approveModalCapValue">Conversion Cap Limit</label>
+        <input type="number" min="1" step="1" id="approveModalCapValue" class="input-field" placeholder="e.g. 100 conversions" />
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" onclick="closeOfferApproveModal()">Cancel</button>
+        <button type="button" id="confirmOfferApproveBtn" class="btn-gradient" onclick="confirmOfferApproval()">Confirm Approve</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Shortlink Slug & Status Modal -->
+  <div id="editShortlinkModal" class="blur-modal-backdrop hidden">
+    <div class="blur-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 class="panel-title" style="margin:0;">Edit Shortlink</h3>
+        <button type="button" class="btn-subtle btn-sm" onclick="closeEditShortlinkModal()">✕</button>
+      </div>
+      <p id="editSlMetaLabel" style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:14px;">Update slug or active status</p>
+
+      <div class="form-group">
+        <label for="editSlSlugInput">Shortlink Slug (e.g. yt_promo_01)</label>
+        <input type="text" id="editSlSlugInput" class="input-field" placeholder="Enter unique slug" />
+      </div>
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--text-primary);">
+          <input type="checkbox" id="editSlActiveChk" checked style="accent-color:#ec4899; width:16px; height:16px;" />
+          <span>Active (Redirect Enabled)</span>
+        </label>
+      </div>
+
+      <div id="editSlErrorBox" class="hidden" style="margin-bottom:12px; padding:10px 12px; border-radius:12px; background:rgba(251,113,133,0.16); border:1px solid rgba(251,113,133,0.45); color:#fecdd3; font-size:0.8rem;"></div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" onclick="closeEditShortlinkModal()">Cancel</button>
+        <button type="button" id="saveEditShortlinkBtn" class="btn-gradient" onclick="submitEditShortlink()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tracking Redirect Overlay -->
+  <div id="redirectOverlay" class="login-wrapper hidden">
+    <div class="glass-card login-box" style="text-align:center;">
+      <div class="brand-badge">Secure Tracking Redirect</div>
+      <h1>Redirecting...</h1>
+      <p id="redirectStatus">Validating partner link and recording unique click...</p>
+    </div>
+  </div>
+
+  <!-- 1. SINGLE ROLE-BASED LOGIN PAGE -->
+  <section id="loginSection" class="login-wrapper">
+    <div class="glass-card login-box">
+      <div class="brand-badge">✦ TrackLo Partner Network</div>
+      <h1>Welcome Back</h1>
+      <p>Sign in with your Email &amp; Password to access your dashboard.</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="input-field" placeholder="you@example.com" required />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="input-field" placeholder="••••••••" required />
+        </div>
+        <button type="submit" id="loginBtn" class="btn-gradient btn-sm" style="margin-top:2px;">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. ADMIN / PUBLISHER DASHBOARD -->
+  <section id="adminDashboard" class="dashboard-shell hidden">
+    <header class="glass-card topbar">
+      <div class="topbar-left-group">
+        <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
+        <div class="topbar-left">
+          <h2 id="staffPanelTitle">Control Center</h2>
+          <div class="topbar-meta">
+            <span class="pill-tag" id="adminEmailTag">user@network</span>
+            <span class="pill-tag" id="staffRoleBadge">Role: Publisher</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right-group">
+        <button type="button" class="btn-gradient btn-sm" onclick="openAddUserModal()">+ Add User</button>
+        <button id="adminSignOutBtn" class="btn-subtle btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <div class="date-filter-row">
+      <div class="date-dropdown-wrap">
+        <button type="button" id="staffDateFilterBtn" class="btn-gradient">
+          DATE: <span id="staffSelectedDateLabel">Today</span> ▾
+        </button>
+        <div id="staffDateFilterMenu" class="date-menu hidden">
+          <button type="button" class="date-option active" data-range="today">Today</button>
+          <button type="button" class="date-option" data-range="yesterday">Yesterday</button>
+          <button type="button" class="date-option" data-range="last7">Last 7 Days</button>
+          <button type="button" class="date-option" data-range="lastMonth">Last Month</button>
+          <button type="button" class="date-option" data-range="all">All Time</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="staffTabDashboard" class="staff-tab-pane">
+      <div class="stats-grid-4">
+        <div class="glass-card stat-card">
+          <div class="stat-label">Unique Clicks</div>
+          <div class="stat-value" id="adminUniqueClicks">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Conversions</div>
+          <div class="stat-value" id="adminTotalConversions">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Conversion Rate</div>
+          <div class="stat-value" id="adminConvRate">0.00%</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Total Payout</div>
+          <div class="stat-value" id="adminTotalPayout">₹0.00</div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Offer-Wise Payout</h3>
+        <p class="panel-sub">See how much payment each offer is giving.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Offer ID &amp; Name</th>
+                <th>Offer Rate</th>
+                <th>Conversions</th>
+                <th>Total Payout</th>
+              </tr>
+            </thead>
+            <tbody id="offerWisePayoutBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading offer payouts...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Creators Today Earnings</h3>
+        <p class="panel-sub">Tap any creator to see how much they earned today.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Creator</th>
+                <th>Partner ID</th>
+                <th>Today Payout</th>
+              </tr>
+            </thead>
+            <tbody id="creatorTodayListBody">
+              <tr><td colspan="3" style="color: var(--text-muted);">Loading creators...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="selectedCreatorTodayBox" class="today-earnings-box hidden">
+          <div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Selected Creator Today Earnings</div>
+            <div id="selectedCreatorTodayName" style="font-size:0.95rem; font-weight:600; margin-top:2px;">—</div>
+          </div>
+          <div id="selectedCreatorTodayAmount" style="font-size:1.25rem; font-weight:700; color:#a7f3d0;">₹0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="staffTabUsers" class="staff-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Users List &amp; Account Status</h3>
+            <p class="panel-sub">All newly added users stay Active &amp; Approved automatically.</p>
+          </div>
+          <button type="button" class="btn-gradient btn-sm" onclick="openAddUserModal()">+ Add User</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="usersDirectoryTableBody">
+              <tr><td colspan="5" style="color: var(--text-muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="staffTabOffers" class="staff-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Add New Offer</h3>
+        <p class="panel-sub">Add offer with numeric Offer ID (e.g. 101) and {click_id}, then tap Eye (👁) to approve creators instantly.</p>
+        <form id="addOfferForm">
+          <div class="admin-grid" style="margin-bottom: 0;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="offerName">Offer Name</label>
+              <input type="text" id="offerName" class="input-field" placeholder="e.g. FinApp Android Install" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="offerCodeInput">Offer ID (Numeric Code)</label>
+              <input type="text" id="offerCodeInput" class="input-field" placeholder="e.g. 101" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="offerUrl">Offer URL (use {click_id} macro)</label>
+              <input type="url" id="offerUrl" class="input-field" placeholder="https://tracklo-eight.vercel.app/offer?aff_click_id={click_id}" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="offerPayout">Payout (₹)</label>
+              <input type="number" step="0.01" min="0" id="offerPayout" class="input-field" placeholder="25.00" required />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="offerType">Offer Type</label>
+              <select id="offerType" class="select-field" required>
+                <option value="CPI">CPI</option>
+                <option value="CPR">CPR</option>
+                <option value="CPS">CPS</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" id="addOfferBtn" class="btn-gradient" style="margin-top: 14px;">Add Offer</button>
+        </form>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Offer Management</h3>
+        <p class="panel-sub">Use Eye to approve creators; approved creators get their link immediately.</p>
+        <div id="adminOffersContainer" class="offer-list">
+          <p style="color: var(--text-muted); font-size: 0.88rem;">Loading offers...</p>
+        </div>
+      </div>
+
+      <div id="paymentAdjustmentSection" class="glass-card panel-card">
+        <h3 class="panel-title">Payment Adjustment</h3>
+        <p class="panel-sub">Tap the Eye icon on any user to add or deduct balance with description.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Net Payout</th>
+                <th>Adjust</th>
+              </tr>
+            </thead>
+            <tbody id="paymentAdjustUsersBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 22px;">
+          <h4 class="panel-title" style="font-size: 0.96rem;">Payment Adjustment Log</h4>
+          <p class="panel-sub" style="margin-bottom: 10px;">Details of every plus/minus adjustment and its description.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Description</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="balanceLogsTableBody">
+                <tr><td colspan="5" style="color: var(--text-muted);">No adjustments yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="staffTabAdjustment" class="staff-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Payment Adjustment</h3>
+        <p class="panel-sub">Tap the Eye icon next to any user to adjust balance with description.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Net Payout</th>
+                <th>Adjust</th>
+              </tr>
+            </thead>
+            <tbody id="drawerAdjustUsersBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="staffTabAdjustmentView" class="staff-tab-pane hidden">
+      <div class="stats-grid-4" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+        <div class="glass-card stat-card">
+          <div class="stat-label">Total Adjustments</div>
+          <div class="stat-value" id="adjViewTotalCount">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Plus Added</div>
+          <div class="stat-value plus-tag" id="adjViewPlusTotal">₹0.00</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">Minus Deducted</div>
+          <div class="stat-value minus-tag" id="adjViewMinusTotal">₹0.00</div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Adjustment View — Proof Log</h3>
+        <p class="panel-sub">Complete proof of every balance adjustment with exact date, time (with seconds), user/creator ID, and reason.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Creator / User</th>
+                <th>User ID</th>
+                <th>Action</th>
+                <th>Amount</th>
+                <th>Description / Proof</th>
+                <th>Date &amp; Exact Time</th>
+              </tr>
+            </thead>
+            <tbody id="adjustmentViewProofBody">
+              <tr><td colspan="6" style="color: var(--text-muted);">No adjustment records yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="staffTabWithdrawals" class="staff-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Creator Withdrawals Control</h3>
+            <p class="panel-sub">Turn withdrawals On or Off anytime and set status message for creators.</p>
+          </div>
+          <span id="adminWithdrawStatusBadge" class="status-approved-pill">Withdrawals: OPEN</span>
+        </div>
+
+        <div class="admin-grid" style="margin-bottom: 10px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="adminWithdrawNoteInput">Status / Off Reason Message for Creators</label>
+            <input
+              type="text"
+              id="adminWithdrawNoteInput"
+              class="input-field"
+              value="Withdrawal is currently off"
+              placeholder="e.g. Withdrawal is currently off"
+            />
+          </div>
+          <div class="form-group" style="margin-bottom:0; justify-content:flex-end;">
+            <label>Withdrawal Switch</label>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" id="adminWithdrawOpenBtn" class="btn-gradient btn-sm" onclick="setWithdrawalSystemState(true)">
+                Turn ON
+              </button>
+              <button type="button" id="adminWithdrawOffBtn" class="btn-danger-sm" onclick="setWithdrawalSystemState(false)">
+                Turn OFF
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Withdrawal Requests</h3>
+        <p class="panel-sub">Review UPI, Bank, or uploaded QR requests submitted by creators. Approving updates creator balance &amp; history in real time.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Creator</th>
+                <th>Method</th>
+                <th>Details / QR</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminWithdrawRequestsBody">
+              <tr><td colspan="6" style="color: var(--text-muted);">No withdrawal requests yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CREATOR DASHBOARD -->
+  <section id="creatorDashboard" class="dashboard-shell hidden">
+    <header class="glass-card topbar">
+      <div class="topbar-left-group">
+        <button type="button" class="hamburger-btn" onclick="openSideDrawer()" aria-label="Open Navigation">☰</button>
+        <div class="topbar-left">
+          <h2 id="creatorWelcomeHeading">Welcome Partner</h2>
+          <div class="topbar-meta">
+            <span class="pill-tag" id="creatorPartnerId">ID: PRT-000000</span>
+            <span class="pill-tag" id="creatorEmailTag">creator@network</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right-group">
+        <button type="button" id="creatorTopSignOutBtn" class="btn-subtle btn-sm" onclick="handleSignOut()">Sign Out</button>
+      </div>
+    </header>
+
+    <!-- Shown ONLY on Dashboard & Reports tabs (Default: Today) -->
+    <div id="creatorDateFilterRow" class="date-filter-row">
+      <div class="date-dropdown-wrap">
+        <button type="button" id="dateFilterBtn" class="btn-gradient">
+          DATE: <span id="selectedDateLabel">Today</span> ▾
+        </button>
+        <div id="dateFilterMenu" class="date-menu hidden">
+          <button type="button" class="date-option active" data-range="today">Today</button>
+          <button type="button" class="date-option" data-range="yesterday">Yesterday</button>
+          <button type="button" class="date-option" data-range="last7">Last 7 Days</button>
+          <button type="button" class="date-option" data-range="lastMonth">Last Month</button>
+          <button type="button" class="date-option" data-range="all">All Time</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <div id="creatorTabDashboard" class="creator-tab-pane">
+      <div class="stats-grid-4">
+        <div class="glass-card stat-card">
+          <div class="stat-label">UNIQUE CLICKS</div>
+          <div class="stat-value" id="creatorUniqueClicks">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">CONVERSIONS</div>
+          <div class="stat-value" id="creatorConversions">0</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">CONVERSION RATE</div>
+          <div class="stat-value" id="creatorConvRate">0.00%</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">TOTAL PAYOUT</div>
+          <div class="stat-value" id="creatorTotalPayout">₹0.00</div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Offer-Wise Earnings</h3>
+        <p class="panel-sub">Payout breakdown across your approved offers.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Offer ID &amp; Name</th>
+                <th>Rate</th>
+                <th>Conversions</th>
+                <th>Payout</th>
+              </tr>
+            </thead>
+            <tbody id="creatorOfferEarningsBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">Loading offer earnings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-shell">
+          <div class="chart-header">
+            <div>
+              <div style="font-size:0.88rem; font-weight:600;">Conversions &amp; Clicks (<span id="creatorChartRangeLabel">Today</span>)</div>
+              <div style="font-size:0.74rem; color:var(--text-secondary);">Touch or slide on the graph to view exact time, conversions &amp; clicks.</div>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:#34d399;"></i>Conversions</span>
+              <span><i class="legend-dot" style="background:#a78bfa;"></i>Clicks</span>
+            </div>
+          </div>
+
+          <div class="chart-canvas-wrap" id="creatorChartWrap">
+            <canvas id="creatorActivityCanvas"></canvas>
+            <div id="chartFloatingCallout" class="chart-floating-callout hidden"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFERS TAB -->
+    <div id="creatorTabOffers" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Approved Offers &amp; Tracking Links</h3>
+            <p class="panel-sub">Every offer shows its #offerid. Use Test Link to open in a new tab or Copy Link to copy.</p>
+          </div>
+          <div style="min-width: 220px; flex: 1; max-width: 320px;">
+            <input type="text" id="creatorOfferSearchInput" class="input-field" style="padding:8px 12px; font-size:0.82rem;" placeholder="Search offer name or #101..." />
+          </div>
+        </div>
+        <div id="creatorApprovedLinksList" class="offer-list">
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Loading approved offers...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHORTLINKS / CUSTOM LINK BUILDER TAB -->
+    <div id="creatorTabShortlinks" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">TrackLo Shortlink &amp; Custom Link Builder</h3>
+        <p class="panel-sub">Create clean <strong>/s/slug</strong> shortlinks connected to live click &amp; conversion tracking.</p>
+
+        <div class="source-pill-row" style="margin-top:12px;">
+          <button type="button" id="slModeRunningBtn" class="source-chip-btn active" onclick="setShortlinkBuilderMode('running')">
+            Shortlink (/s/slug)
+          </button>
+          <button type="button" id="slModeCustomOfferBtn" class="source-chip-btn" onclick="setShortlinkBuilderMode('custom')">
+            Custom Destination URL
+          </button>
+        </div>
+
+        <div class="custom-link-grid" style="margin-top:10px;">
+          <div class="form-group">
+            <label for="slDomainInput">Domain (Selected)</label>
+            <input type="text" id="slDomainInput" class="input-field" value="https://tracklo-eight.vercel.app" readonly />
+          </div>
+
+          <div id="slRunningOfferGroup" class="form-group">
+            <label for="slRunningOfferSelect">Select Approved Offer</label>
+            <select id="slRunningOfferSelect" class="select-field" onchange="updateShortlinkBuilderExample()"></select>
+          </div>
+
+          <div id="slCustomOfferGroup" class="form-group hidden">
+            <label for="slCustomUrlInput">Custom Destination URL (Optional Override)</label>
+            <input type="url" id="slCustomUrlInput" class="input-field" placeholder="https://example.com/landing" oninput="updateShortlinkBuilderExample()" />
+          </div>
+
+          <div class="form-group">
+            <label for="slAliasInput">Custom Slug (Required for /s/slug)</label>
+            <input type="text" id="slAliasInput" class="input-field" placeholder="e.g. yt_viral_reel" oninput="updateShortlinkBuilderExample()" />
+          </div>
+        </div>
+
+        <div id="slCreateErrorBox" class="hidden" style="margin-bottom:12px; padding:10px 14px; border-radius:12px; background:rgba(251,113,133,0.16); border:1px solid rgba(251,113,133,0.45); color:#fecdd3; font-size:0.82rem;"></div>
+
+        <div class="active-link-box" style="margin-bottom:14px;">
+          <span style="font-size:0.76rem; color:var(--text-secondary);">Shortlink Preview:</span>
+          <strong id="slGeneratedOutput" style="font-size:0.82rem; color:#a7f3d0; word-break:break-all;">https://tracklo-eight.vercel.app/s/your-slug</strong>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" id="slCreateBtn" class="btn-gradient btn-sm" onclick="saveAndCopyBuilderShortlink()">Create &amp; Copy Shortlink</button>
+          <button type="button" class="btn-subtle btn-sm" onclick="testBuilderShortlink()">Test Link</button>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">My Shortlinks (Live)</h3>
+            <p class="panel-sub">Manage slugs, active/inactive status, and live clicks count.</p>
+          </div>
+          <button type="button" class="btn-subtle btn-sm" onclick="loadCreatorShortlinksFromDb()">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Shortlink (/s/slug)</th>
+                <th>Offer</th>
+                <th>Clicks</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="creatorSavedShortlinksBody">
+              <tr><td colspan="5" style="color: var(--text-muted);">Loading shortlinks...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS TAB -->
+    <div id="creatorTabReports" class="creator-tab-pane hidden">
+      <div class="stats-grid-4">
+        <div class="glass-card stat-card">
+          <div class="stat-label">CLICKS</div>
+          <div class="stat-value" id="reportClicksValue">0</div>
+          <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:4px;">Unique Traffic</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">CONVERSIONS</div>
+          <div class="stat-value" id="reportConversionsValue">0</div>
+          <div style="font-size:0.74rem; color:#34d399; margin-top:4px;" id="reportCrValue">CR: 0.00%</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">REVENUE</div>
+          <div class="stat-value" id="reportRevenueValue">₹0.00</div>
+          <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:4px;">Total Earnings</div>
+        </div>
+        <div class="glass-card stat-card">
+          <div class="stat-label">EPC</div>
+          <div class="stat-value" id="reportEpcValue">₹0.00</div>
+          <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:4px;">Per Click</div>
+        </div>
+      </div>
+
+      <div class="glass-card panel-card">
+        <div class="panel-header-row">
+          <div>
+            <h3 class="panel-title">Offer Performance</h3>
+            <p class="panel-sub">Live clicks, conversions/leads, CR, and revenue per active offer.</p>
+          </div>
+          <span class="pill-tag" id="reportActiveOffersCount">0 Active</span>
+        </div>
+
+        <div id="creatorOfferReportsList" class="offer-list">
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Loading offer performance...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- WITHDRAWALS TAB -->
+    <div id="creatorTabWithdrawals" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Withdrawals &amp; Real-Time Balance</h3>
+        <p class="panel-sub">Minimum withdrawal is ₹500. Balances and approved payments update in real time.</p>
+
+        <div class="wallet-border-grid">
+          <div class="wallet-border-box accent-green">
+            <div class="stat-label">Current Balance</div>
+            <div id="creatorWalletCurrentBalance" style="font-size:1.45rem; font-weight:700; color:#34d399;">₹0.00</div>
+          </div>
+          <div class="wallet-border-box accent-amber">
+            <div class="stat-label">Pending Balance</div>
+            <div id="creatorWalletPendingBalance" style="font-size:1.45rem; font-weight:700; color:#fbbf24;">₹0.00</div>
+          </div>
+          <div class="wallet-border-box">
+            <div class="stat-label">Total Earnings</div>
+            <div id="creatorWalletTotalEarnings" style="font-size:1.45rem; font-weight:700; color:#f3efff;">₹0.00</div>
+          </div>
+          <div class="wallet-border-box accent-pink">
+            <div class="stat-label">Approved Payout</div>
+            <div id="creatorWalletApprovedPayout" style="font-size:1.45rem; font-weight:700; color:#f472b6;">₹0.00</div>
+          </div>
+        </div>
+
+        <div id="creatorWithdrawLockedBox" class="withdraw-locked-banner hidden">
+          <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">🔒 Withdrawals Locked</div>
+          <div id="creatorWithdrawLockedReason" style="font-size:0.84rem;">Withdrawal is currently off</div>
+        </div>
+
+        <form id="creatorWithdrawForm" style="margin-top:8px;">
+          <div class="method-tabs-row">
+            <button type="button" id="methodBtnUpi" class="method-tab-btn active" onclick="selectWithdrawMethod('upi')">UPI</button>
+            <button type="button" id="methodBtnBank" class="method-tab-btn" onclick="selectWithdrawMethod('bank')">Bank</button>
+            <button type="button" id="methodBtnQr" class="method-tab-btn" onclick="selectWithdrawMethod('qr')">Upload QR Code</button>
+          </div>
+
+          <div id="withdrawFieldsUpi">
+            <div class="form-group">
+              <label for="withdrawUpiId">UPI ID</label>
+              <input type="text" id="withdrawUpiId" class="input-field" placeholder="yourname@upi" />
+            </div>
+          </div>
+
+          <div id="withdrawFieldsBank" class="hidden">
+            <div class="admin-grid" style="margin-bottom:0;">
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankHolder">Account Holder Name</label>
+                <input type="text" id="withdrawBankHolder" class="input-field" placeholder="Full Name as on Bank" />
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankAccount">Account Number</label>
+                <input type="text" id="withdrawBankAccount" class="input-field" placeholder="Enter Account Number" />
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankIfsc">IFSC Code</label>
+                <input type="text" id="withdrawBankIfsc" class="input-field" placeholder="e.g. HDFC0001234" />
+              </div>
+              <div class="form-group" style="margin-bottom:10px;">
+                <label for="withdrawBankName">Bank Name</label>
+                <input type="text" id="withdrawBankName" class="input-field" placeholder="e.g. HDFC Bank" />
+              </div>
+            </div>
+          </div>
+
+          <div id="withdrawFieldsQr" class="hidden">
+            <div class="form-group">
+              <label for="withdrawQrFile">Upload QR Code Image</label>
+              <input type="file" id="withdrawQrFile" accept="image/*" class="input-field" onchange="handleQrFileSelection(event)" />
+            </div>
+            <div id="withdrawQrPreviewText" style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:10px;"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="withdrawAmount">Payout Amount (₹) — Minimum ₹500</label>
+            <input type="number" step="0.01" min="500" id="withdrawAmount" class="input-field" placeholder="Minimum ₹500" required />
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(500)">₹500</button>
+              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(1000)">₹1,000</button>
+              <button type="button" class="btn-subtle btn-sm" onclick="setQuickWithdrawAmount(2500)">₹2,500</button>
+            </div>
+          </div>
+
+          <button type="submit" id="creatorWithdrawSubmitBtn" class="btn-gradient">Submit Withdrawal Request</button>
+        </form>
+      </div>
+
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Withdrawal History &amp; Approval Status</h3>
+        <p class="panel-sub">Shows real-time status as soon as admin approves or updates your payment.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Details</th>
+                <th>Amount</th>
+                <th>Status / Approval Note</th>
+              </tr>
+            </thead>
+            <tbody id="creatorWithdrawHistoryBody">
+              <tr><td colspan="4" style="color: var(--text-muted);">No withdrawal requests submitted yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE TAB -->
+    <div id="creatorTabProfile" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Profile</h3>
+        <p class="panel-sub">Update your display name and change your account password.</p>
+
+        <div style="display:flex; align-items:center; gap:16px; margin-top:16px; margin-bottom:20px; flex-wrap:wrap;">
+          <div id="profileInitialAvatar" class="avatar-circle-badge">P</div>
+          <div>
+            <div id="profileDisplayTitle" style="font-size:1.1rem; font-weight:700;">Partner</div>
+            <div id="profileDisplayEmail" style="font-size:0.82rem; color:var(--text-secondary);">creator@network</div>
+          </div>
+        </div>
+
+        <form id="profileNameForm">
+          <div class="form-group">
+            <label for="profileNameInput">Name</label>
+            <input type="text" id="profileNameInput" class="input-field" placeholder="Enter your name" required />
+          </div>
+          <button type="submit" id="saveProfileNameBtn" class="btn-gradient btn-sm">Save Name</button>
+        </form>
+
+        <hr style="border:none; border-top:1px solid rgba(167,139,250,0.18); margin:24px 0;" />
+
+        <h4 class="panel-title" style="font-size:0.98rem; margin-bottom:10px;">Change Password</h4>
+        <form id="profilePasswordForm">
+          <div class="form-group">
+            <label for="currentPasswordInput">Current Password</label>
+            <input type="password" id="currentPasswordInput" class="input-field" placeholder="Enter current password" required />
+          </div>
+          <div class="form-group">
+            <label for="newPasswordInput">New Password</label>
+            <input type="password" id="newPasswordInput" class="input-field" placeholder="Minimum 6 characters" minlength="6" required />
+          </div>
+          <div class="form-group">
+            <label for="confirmPasswordInput">Confirm Password</label>
+            <input type="password" id="confirmPasswordInput" class="input-field" placeholder="Re-enter new password" minlength="6" required />
+          </div>
+          <button type="submit" id="updatePasswordBtn" class="btn-gradient btn-sm">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- SUPPORT TAB -->
+    <div id="creatorTabSupport" class="creator-tab-pane hidden">
+      <div class="glass-card panel-card">
+        <h3 class="panel-title">Support</h3>
+        <p class="panel-sub">Need help with offers, links, or payouts? Reach out directly via email.</p>
+
+        <div class="today-earnings-box" style="margin-top:16px;">
+          <div>
+            <div style="font-size:0.78rem; color:var(--text-secondary);">Official Support Email</div>
+            <div style="font-size:1rem; font-weight:600; color:#f3efff; margin-top:2px;">businessragibgrow09@gmail.com</div>
+          </div>
+          <a href="mailto:businessragibgrow09@gmail.com" class="btn-gradient btn-sm" style="text-decoration:none;">
+            Send Email
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const SUPABASE_URL = 'https://jywfntcndixujkfwricn.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_oyyxjb2AoabxF9cBM3sJ5A_slS-rtol';
+    const API_GO_ENDPOINT = 'https://tracklo-eight.vercel.app/api/go';
+    const TRACKLO_DOMAIN = 'https://tracklo-eight.vercel.app';
+    const MIN_WITHDRAW_AMOUNT = 500;
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderEyeSvg() {
+      return `<svg class="svg-eye-icon" aria-hidden="true"><use href="#icon-theme-eye"></use></svg>`;
+    }
+
+    function renderSourceIcon(sourceKey) {
+      const k = String(sourceKey || 'custom').toLowerCase();
+      if (k === 'youtube') {
+        return `<span class="source-badge" style="color:#fb7185;"><svg width="15" height="15" aria-hidden="true"><use href="#icon-source-youtube"></use></svg></span>`;
+      }
+      if (k === 'instagram') {
+        return `<span class="source-badge" style="color:#f472b6;"><svg width="15" height="15" aria-hidden="true"><use href="#icon-source-instagram"></use></svg></span>`;
+      }
+      return `<span class="source-badge" style="color:#c084fc;"><svg width="15" height="15" aria-hidden="true"><use href="#icon-source-custom"></use></svg></span>`;
+    }
+
+    function isRecordApproved(row) {
+      if (!row) return false;
+      if (row.approved === true) return true;
+      const st = String(row.status || '').trim().toLowerCase();
+      return st === 'approved' || st === 'active';
+    }
+
+    function sanitizeTag(input) {
+      return String(input || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^[-_]+|[-_]+$/g, '')
+        .slice(0, 48);
+    }
+
+    function getOfferNumericId(offer) {
+      if (!offer) return '';
+      if (offer.offer_code !== undefined && offer.offer_code !== null && String(offer.offer_code).trim() !== '') {
+        return String(offer.offer_code).trim();
+      }
+      return String(offer.id || '').trim();
+    }
+
+    function getCreatorPartnerCode(creator) {
+      if (!creator) return '';
+      if (creator.partner_code && String(creator.partner_code).trim() !== '') {
+        return String(creator.partner_code).trim();
+      }
+      return String(creator.id || '').trim();
+    }
+
+    function getCreatorNumericCode(creator) {
+      return getCreatorPartnerCode(creator);
+    }
+
+    function buildShortlinkUrl(slug) {
+      const clean = sanitizeTag(slug);
+      return clean ? `${TRACKLO_DOMAIN}/s/${encodeURIComponent(clean)}` : '';
+    }
+
+    function buildUserOfferLink(partnerCode, offerCode, tagValue) {
+      const p = encodeURIComponent(String(partnerCode || '').trim());
+      const o = encodeURIComponent(String(offerCode || '').trim());
+      const cleanTag = sanitizeTag(tagValue);
+      const base = `${API_GO_ENDPOINT}?partner_code=${p}&offer_code=${o}`;
+      return cleanTag ? `${base}&tag=${encodeURIComponent(cleanTag)}` : base;
+    }
+
+    function openTestUrl(url) {
+      const target = String(url || '').trim();
+      if (!target) {
+        showToast('No test link available', true);
+        return;
+      }
+      window.open(target, '_blank', 'noopener,noreferrer');
+      showToast('Opening test link in new browser tab...');
+    }
+
+    function getSecondaryAuthClient() {
+      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+          detectSessionInUrl: false
+        }
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(message, isError = false) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = message;
+      banner.classList.toggle('error', isError);
+      banner.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove('show'), 3500);
+    }
+
+    function openSideDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('sideDrawer').classList.add('open');
+    }
+
+    function closeSideDrawer() {
+      document.getElementById('sideDrawer').classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+    }
+
+    function getCurrentUrlTab() {
+      const raw = String(window.location.pathname || '').replace(/^\/+|\/+$/g, '').toLowerCase();
+      return raw || 'dashboard';
+    }
+
+    function syncUrlTab(tabName) {
+      const clean = String(tabName || 'dashboard').replace(/^\/+|\/+$/g, '') || 'dashboard';
+      if (window.location.pathname !== '/' + clean) {
+        try {
+          window.history.pushState({ tab: clean }, '', '/' + clean);
+        } catch (_) {}
+      }
+    }
+
+    function buildDrawerMenu(role) {
+      const navContainer = document.getElementById('drawerNavLinks');
+      const footerActions = document.getElementById('drawerFooterActions');
+      const roleSub = document.getElementById('drawerRoleSubtitle');
+      navContainer.innerHTML = '';
+      footerActions.innerHTML = '';
+
+      if (role === 'creator') {
+        roleSub.textContent = 'Creator Menu';
+        navContainer.innerHTML = `
+          <button type="button" class="drawer-signout-btn" style="margin-bottom:6px;" onclick="handleSignOut()">
+            <span>Sign Out</span><span>⎋</span>
+          </button>
+          <button type="button" class="drawer-nav-btn active" data-ctab="dashboard" onclick="switchCreatorTab('dashboard')">
+            <span>Dashboard</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="offers" onclick="switchCreatorTab('offers')">
+            <span>Offers</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="shortlinks" onclick="switchCreatorTab('shortlinks')">
+            <span>Shortlinks</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="reports" onclick="switchCreatorTab('reports')">
+            <span>Reports</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="withdrawals" onclick="switchCreatorTab('withdrawals')">
+            <span>Withdrawals</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="profile" onclick="switchCreatorTab('profile')">
+            <span>Profile</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-ctab="support" onclick="switchCreatorTab('support')">
+            <span>Support</span><span>›</span>
+          </button>
+        `;
+      } else {
+        roleSub.textContent = role === 'admin' ? 'Admin Menu' : 'Publisher Menu';
+        navContainer.innerHTML = `
+          <button type="button" class="drawer-nav-btn active" data-stab="dashboard" onclick="switchStaffTab('dashboard')">
+            <span>Dashboard</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="users" onclick="switchStaffTab('users')">
+            <span>Users</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="offers" onclick="switchStaffTab('offers')">
+            <span>Offers</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="withdrawals" onclick="switchStaffTab('withdrawals')">
+            <span>Withdrawals</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="adjustment" onclick="switchStaffTab('adjustment')">
+            <span>Payment Adjustment</span><span>›</span>
+          </button>
+          <button type="button" class="drawer-nav-btn" data-stab="adjustment_view" onclick="switchStaffTab('adjustment_view')">
+            <span>Adjustment View</span><span>›</span>
+          </button>
+        `;
+      }
+    }
+
+    function switchStaffTab(tabName) {
+      const cleanTab = String(tabName || 'dashboard').toLowerCase();
+      document.querySelectorAll('.staff-tab-pane').forEach((p) => p.classList.add('hidden'));
+      const map = {
+        dashboard: 'staffTabDashboard',
+        users: 'staffTabUsers',
+        offers: 'staffTabOffers',
+        withdrawals: 'staffTabWithdrawals',
+        adjustment: 'staffTabAdjustment',
+        adjustment_view: 'staffTabAdjustmentView'
+      };
+      const resolvedKey = map[cleanTab] ? cleanTab : 'dashboard';
+      const target = document.getElementById(map[resolvedKey]);
+      if (target) target.classList.remove('hidden');
+
+      syncUrlTab(resolvedKey);
+
+      document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.stab === resolvedKey);
+      });
+
+      if (resolvedKey === 'adjustment_view') {
+        renderAdjustmentViewProof();
+      }
+      if (resolvedKey === 'withdrawals') {
+        renderAdminWithdrawalsView();
+      }
+      closeSideDrawer();
+    }
+
+    function switchCreatorTab(tabName) {
+      const cleanTab = String(tabName || 'dashboard').toLowerCase();
+      document.querySelectorAll('.creator-tab-pane').forEach((p) => p.classList.add('hidden'));
+      const map = {
+        dashboard: 'creatorTabDashboard',
+        offers: 'creatorTabOffers',
+        shortlinks: 'creatorTabShortlinks',
+        reports: 'creatorTabReports',
+        withdrawals: 'creatorTabWithdrawals',
+        profile: 'creatorTabProfile',
+        support: 'creatorTabSupport'
+      };
+      const resolvedKey = map[cleanTab] ? cleanTab : 'dashboard';
+      const target = document.getElementById(map[resolvedKey]);
+      if (target) target.classList.remove('hidden');
+
+      syncUrlTab(resolvedKey);
+
+      const dateRow = document.getElementById('creatorDateFilterRow');
+      if (dateRow) {
+        const showDate = resolvedKey === 'dashboard' || resolvedKey === 'reports';
+        dateRow.classList.toggle('hidden', !showDate);
+      }
+
+      document.querySelectorAll('#drawerNavLinks .drawer-nav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.ctab === resolvedKey);
+      });
+
+      if (resolvedKey === 'shortlinks') {
+        populateShortlinkOfferDropdown();
+        updateShortlinkBuilderExample();
+        loadCreatorShortlinksFromDb();
+      }
+      if (resolvedKey === 'dashboard') {
+        requestAnimationFrame(() => drawCreatorActivityChart());
+      }
+      if (resolvedKey === 'withdrawals') {
+        syncCreatorWithdrawalUI();
+        renderCreatorWalletBoxes();
+        renderCreatorWithdrawHistory();
+      }
+      closeSideDrawer();
+    }
+
+    window.addEventListener('popstate', () => {
+      const urlTab = getCurrentUrlTab();
+      if (currentCreatorProfile) {
+        switchCreatorTab(urlTab);
+      } else if (currentStaffProfile) {
+        switchStaffTab(urlTab);
+      }
+    });
+
+    async function handleIncomingPostbackOnly() {
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.get('postback') === '1' && params.get('click_id')) {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('redirectOverlay').classList.remove('hidden');
+        const statusEl = document.getElementById('redirectStatus');
+        statusEl.textContent = 'Processing conversion postback...';
+
+        const clickId = params.get('click_id');
+        const payoutVal = params.get('payout') ? parseFloat(params.get('payout')) : null;
+        const { data, error } = await supabaseClient.rpc('record_postback', {
+          p_click_id: clickId,
+          p_payout: payoutVal
+        });
+
+        statusEl.textContent = error
+          ? 'Postback Error: ' + error.message
+          : 'Postback Recorded: ' + JSON.stringify(data);
+        return true;
+      }
+
+      return false;
+    }
+
+    function getDateBounds(range) {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      switch (range) {
+        case 'today':
+          return { start: startOfToday.toISOString(), end: null };
+        case 'yesterday': {
+          const yStart = new Date(startOfToday);
+          yStart.setDate(yStart.getDate() - 1);
+          return { start: yStart.toISOString(), end: startOfToday.toISOString() };
+        }
+        case 'last7': {
+          const d7 = new Date(startOfToday);
+          d7.setDate(d7.getDate() - 6);
+          return { start: d7.toISOString(), end: null };
+        }
+        case 'lastMonth': {
+          const firstOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+          const firstOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+          return { start: firstOfLastMonth.toISOString(), end: firstOfThisMonth.toISOString() };
+        }
+        case 'all':
+        default:
+          return { start: null, end: null };
+      }
+    }
+
+    function openAddUserModal() {
+      document.getElementById('addUserModal').classList.remove('hidden');
+      document.getElementById('newUserName').focus();
+    }
+
+    function closeAddUserModal() {
+      document.getElementById('addUserModal').classList.add('hidden');
+    }
+
+    const manualPayoutAdjustments = {};
+    const balanceAdjustmentLogs = [];
+    const suspendedUserIds = new Set();
+    const pausedOfferIds = new Set();
+    const archivedOfferIds = new Set();
+    let modalTargetUser = null;
+    let modalSign = 1;
+
+    let withdrawalSystemOpen = true;
+    let withdrawalSystemMessage = 'Withdrawal is currently off';
+    const withdrawalRequestsList = [];
+    let selectedWithdrawMethod = 'upi';
+    let uploadedQrDataUrl = '';
+
+    function formatExactDateAndSeconds(dateObj) {
+      const d = dateObj || new Date();
+      const datePart = d.toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      const timePart = d.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      return `${datePart} • ${timePart}`;
+    }
+
+    function openBalanceModal(userId, userLabel) {
+      modalTargetUser = { id: userId, label: userLabel };
+      document.getElementById('modalTargetUserLabel').textContent = `User: ${userLabel}`;
+      document.getElementById('modalAdjustAmount').value = '';
+      document.getElementById('modalAdjustDescription').value = '';
+      setAdjustSign(1);
+      document.getElementById('balanceAdjustModal').classList.remove('hidden');
+      document.getElementById('modalAdjustAmount').focus();
+    }
+
+    function closeBalanceModal() {
+      modalTargetUser = null;
+      document.getElementById('balanceAdjustModal').classList.add('hidden');
+    }
+
+    function setAdjustSign(sign) {
+      modalSign = sign;
+      const plusBtn = document.getElementById('signBoxPlus');
+      const minusBtn = document.getElementById('signBoxMinus');
+      const prefix = document.getElementById('modalSignPrefix');
+
+      if (sign === 1) {
+        plusBtn.classList.add('active-plus');
+        minusBtn.classList.remove('active-minus');
+        prefix.textContent = '+';
+        prefix.className = 'signed-prefix plus-tag';
+      } else {
+        minusBtn.classList.add('active-minus');
+        plusBtn.classList.remove('active-plus');
+        prefix.textContent = '-';
+        prefix.className = 'signed-prefix minus-tag';
+      }
+    }
+
+    async function applyModalBalanceAdjust() {
+      if (!modalTargetUser) return;
+      const rawAmt = parseFloat(document.getElementById('modalAdjustAmount').value || '0');
+      const descText = document.getElementById('modalAdjustDescription').value.trim();
+
+      if (isNaN(rawAmt) || rawAmt <= 0) {
+        showToast('Enter a valid amount', true);
+        return;
+      }
+      if (!descText) {
+        showToast('Please enter description / purpose', true);
+        return;
+      }
+
+      const nowObj = new Date();
+      const signedChange = modalSign * rawAmt;
+      manualPayoutAdjustments[modalTargetUser.id] = (manualPayoutAdjustments[modalTargetUser.id] || 0) + signedChange;
+
+      balanceAdjustmentLogs.unshift({
+        userId: modalTargetUser.id,
+        userLabel: modalTargetUser.label,
+        type: modalSign === 1 ? 'PLUS (+)' : 'MINUS (-)',
+        isPlus: modalSign === 1,
+        rawAmount: rawAmt,
+        amountText: `${modalSign === 1 ? '+' : '-'}₹${rawAmt.toFixed(2)}`,
+        description: descText,
+        timeText: nowObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        exactDateTime: formatExactDateAndSeconds(nowObj)
+      });
+
+      closeBalanceModal();
+      showToast(modalSign === 1 ? `Added +₹${rawAmt.toFixed(2)}` : `Deducted -₹${rawAmt.toFixed(2)}`);
+      renderBalanceLogsTable();
+      renderAdjustmentViewProof();
+      await refreshStaffData();
+      if (currentCreatorProfile && currentCreatorProfile.id === modalTargetUser.id) {
+        renderCreatorWalletBoxes();
+      }
+    }
+
+    function renderBalanceLogsTable() {
+      const tbody = document.getElementById('balanceLogsTableBody');
+      if (!tbody) return;
+
+      if (balanceAdjustmentLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">No adjustments yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = balanceAdjustmentLogs
+        .map(
+          (log) => `
+          <tr>
+            <td><strong>${escapeHtml(log.userLabel)}</strong></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.type)}</span></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.amountText)}</span></td>
+            <td>${escapeHtml(log.description)}</td>
+            <td style="color:var(--text-secondary);">${escapeHtml(log.timeText)}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    function renderAdjustmentViewProof() {
+      const tbody = document.getElementById('adjustmentViewProofBody');
+      const countEl = document.getElementById('adjViewTotalCount');
+      const plusEl = document.getElementById('adjViewPlusTotal');
+      const minusEl = document.getElementById('adjViewMinusTotal');
+
+      const totalCount = balanceAdjustmentLogs.length;
+      const plusSum = balanceAdjustmentLogs
+        .filter((l) => l.isPlus)
+        .reduce((s, l) => s + Number(l.rawAmount || 0), 0);
+      const minusSum = balanceAdjustmentLogs
+        .filter((l) => !l.isPlus)
+        .reduce((s, l) => s + Number(l.rawAmount || 0), 0);
+
+      if (countEl) countEl.textContent = totalCount.toLocaleString();
+      if (plusEl) plusEl.textContent = `+₹${plusSum.toFixed(2)}`;
+      if (minusEl) minusEl.textContent = `-₹${minusSum.toFixed(2)}`;
+
+      if (!tbody) return;
+
+      if (balanceAdjustmentLogs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted);">No adjustment records yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = balanceAdjustmentLogs
+        .map(
+          (log) => `
+          <tr>
+            <td><strong>${escapeHtml(log.userLabel)}</strong></td>
+            <td style="font-size:0.76rem; color:var(--text-secondary); word-break:break-all;">${escapeHtml(log.userId)}</td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.type)}</span></td>
+            <td><span class="${log.isPlus ? 'plus-tag' : 'minus-tag'}">${escapeHtml(log.amountText)}</span></td>
+            <td>${escapeHtml(log.description)}</td>
+            <td style="color:var(--text-primary); font-weight:500; white-space:nowrap;">${escapeHtml(log.exactDateTime)}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+
+    let currentStaffProfile = null;
+    let staffSelectedRange = 'today';
+    let allPartnerUsersList = [];
+    let allCreatorsList = [];
+    let allOffersList = [];
+    let allApprovalsList = [];
+    let allAssignmentsList = [];
+
+    const offerEyeState = {};
+    let pendingApproveContext = null;
+
+    function normalizeRole(roleVal) {
+      const clean = String(roleVal || '').trim().toLowerCase();
+      if (clean === 'admin') return 'admin';
+      if (clean === 'publisher') return 'publisher';
+      return 'creator';
+    }
+
+    function isAdminRole() {
+      return normalizeRole(currentStaffProfile?.role) === 'admin';
+    }
+
+    function getOfferEye(offerId, defaultApprovedIds) {
+      if (!offerEyeState[offerId]) {
+        offerEyeState[offerId] = {
+          open: false,
+          roleFilter: 'all',
+          selectedIds: new Set(defaultApprovedIds || [])
+        };
+      }
+      return offerEyeState[offerId];
+    }
+
+    async function initStaffDashboard(profile) {
+      currentStaffProfile = profile;
+      const isAdmin = normalizeRole(profile.role) === 'admin';
+
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('creatorDashboard').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.remove('hidden');
+
+      document.getElementById('adminEmailTag').textContent = profile.email;
+      document.getElementById('staffPanelTitle').textContent = isAdmin ? 'Admin Control Center' : 'Publisher Control Center';
+      document.getElementById('staffRoleBadge').textContent = isAdmin ? 'Role: Admin' : 'Role: Publisher';
+
+      buildDrawerMenu(isAdmin ? 'admin' : 'publisher');
+      switchStaffTab(getCurrentUrlTab());
+      renderBalanceLogsTable();
+      renderAdjustmentViewProof();
+      renderAdminWithdrawalsView();
+      await refreshStaffData();
+    }
+
+    async function refreshStaffData() {
+      const { start, end } = getDateBounds(staffSelectedRange);
+
+      let clicksQuery = supabaseClient.from('clicks').select('id, creator_id, offer_id, is_unique, created_at');
+      let convQuery = supabaseClient.from('conversions').select('id, creator_id, offer_id, payout, created_at');
+
+      if (start) {
+        clicksQuery = clicksQuery.gte('created_at', start);
+        convQuery = convQuery.gte('created_at', start);
+      }
+      if (end) {
+        clicksQuery = clicksQuery.lt('created_at', end);
+        convQuery = convQuery.lt('created_at', end);
+      }
+
+      const startOfTodayIso = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).toISOString();
+
+      const [profilesRes, offersRes, approvalsRes, assignmentsRes, clicksRes, convRes, todayConvRes] = await Promise.all([
+        supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('offers').select('*').order('created_at', { ascending: false }),
+        supabaseClient.from('offer_approvals').select('*'),
+        supabaseClient.from('assignments').select('*'),
+        clicksQuery,
+        convQuery,
+        supabaseClient.from('conversions').select('creator_id, payout').gte('created_at', startOfTodayIso)
+      ]);
+
+      if (profilesRes.error) {
+        showToast(profilesRes.error.message, true);
+        return;
+      }
+
+      const profiles = (profilesRes.data || []).map((p) => ({
+        ...p,
+        role: normalizeRole(p.role)
+      }));
+
+      allPartnerUsersList = profiles.filter((p) => p.role === 'creator' || p.role === 'publisher');
+      allCreatorsList = profiles.filter((p) => p.role === 'creator');
+      allOffersList = (offersRes.data || []).filter(
+        (o) => !archivedOfferIds.has(o.id) && o.status !== 'archived' && o.status !== 'deleted'
+      );
+      allApprovalsList = approvalsRes.data || [];
+      allAssignmentsList = assignmentsRes.data || [];
+
+      const clicks = clicksRes.data || [];
+      const uniqueClicks = clicks.filter((c) => c.is_unique !== false).length;
+      const conversions = convRes.data || [];
+      const totalConversions = conversions.length;
+      const convRate = uniqueClicks > 0 ? ((totalConversions / uniqueClicks) * 100).toFixed(2) : '0.00';
+      const totalPayout = conversions.reduce((sum, c) => sum + Number(c.payout || 0), 0);
+
+      document.getElementById('adminUniqueClicks').textContent = uniqueClicks.toLocaleString();
+      document.getElementById('adminTotalConversions').textContent = totalConversions.toLocaleString();
+      document.getElementById('adminConvRate').textContent = `${convRate}%`;
+      document.getElementById('adminTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
+
+      renderOfferWisePayout(conversions);
+      renderCreatorTodayEarnings(todayConvRes.data || []);
+      renderUsersDirectoryTable();
+      renderAdminOffers();
+      renderPaymentAdjustTables(conversions);
+      renderAdjustmentViewProof();
+      renderAdminWithdrawalsView();
+    }
+
+    function renderOfferWisePayout(conversions) {
+      const tbody = document.getElementById('offerWisePayoutBody');
+      tbody.innerHTML = '';
+
+      if (allOffersList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No active offers available.</td></tr>';
+        return;
+      }
+
+      allOffersList.forEach((offer) => {
+        const oConvs = conversions.filter((c) => c.offer_id === offer.id);
+        const oTotal = oConvs.reduce((sum, c) => sum + Number(c.payout || 0), 0);
+        const offerCode = getOfferNumericId(offer);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="offer-id-pill">#${escapeHtml(offerCode)}</span> <strong>${escapeHtml(offer.name)}</strong></td>
+          <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
+          <td>${oConvs.length}</td>
+          <td style="color:#a7f3d0; font-weight:600;">₹${oTotal.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCreatorTodayEarnings(todayConvs) {
+      const tbody = document.getElementById('creatorTodayListBody');
+      tbody.innerHTML = '';
+
+      if (allCreatorsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="color: var(--text-muted);">No creators found.</td></tr>';
+        return;
+      }
+
+      allCreatorsList.forEach((creator) => {
+        const displayName = creator.full_name || creator.name || creator.email;
+        const todaySum = todayConvs
+          .filter((c) => c.creator_id === creator.id)
+          .reduce((sum, c) => sum + Number(c.payout || 0), 0);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <button type="button" class="creator-row-btn" onclick="selectCreatorForToday('${escapeHtml(displayName)}', ${todaySum.toFixed(2)})">
+              ${escapeHtml(displayName)}
+            </button>
+          </td>
+          <td>${escapeHtml(creator.partner_code || '—')}</td>
+          <td style="color:#a7f3d0; font-weight:600;">₹${todaySum.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectCreatorForToday(label, todayAmount) {
+      const box = document.getElementById('selectedCreatorTodayBox');
+      document.getElementById('selectedCreatorTodayName').textContent = label;
+      document.getElementById('selectedCreatorTodayAmount').textContent = `₹${Number(todayAmount).toFixed(2)}`;
+      box.classList.remove('hidden');
+    }
+
+    function isUserSuspended(user) {
+      return suspendedUserIds.has(user.id) || user.is_suspended === true || user.status === 'suspended';
+    }
+
+    function canCurrentStaffSuspend(targetUser) {
+      if (!currentStaffProfile) return false;
+      const myRole = normalizeRole(currentStaffProfile.role);
+      const targetRole = normalizeRole(targetUser.role);
+      if (myRole === 'admin') {
+        return targetRole === 'creator' || targetRole === 'publisher';
+      }
+      if (myRole === 'publisher') {
+        return targetRole === 'creator';
+      }
+      return false;
+    }
+
+    async function toggleSuspendUser(userId, currentlySuspended) {
+      if (currentlySuspended) {
+        suspendedUserIds.delete(userId);
+        await supabaseClient.from('profiles').update({ status: 'active', is_suspended: false }).eq('id', userId);
+        showToast('User Activated');
+      } else {
+        suspendedUserIds.add(userId);
+        await supabaseClient.from('profiles').update({ status: 'suspended', is_suspended: true }).eq('id', userId);
+        showToast('User Suspended');
+      }
+      await refreshStaffData();
+    }
+
+    function renderUsersDirectoryTable() {
+      const tbody = document.getElementById('usersDirectoryTableBody');
+      tbody.innerHTML = '';
+
+      if (allPartnerUsersList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">No users found.</td></tr>';
+        return;
+      }
+
+      allPartnerUsersList.forEach((user) => {
+        const displayName = user.full_name || user.name || 'Partner';
+        const suspended = isUserSuspended(user);
+        const canSuspend = canCurrentStaffSuspend(user);
+
+        const actionBtnHtml = canSuspend
+          ? `<button
+               type="button"
+               class="${suspended ? 'btn-subtle btn-sm' : 'btn-danger-sm'}"
+               onclick="toggleSuspendUser('${escapeHtml(user.id)}', ${suspended})"
+             >
+               ${suspended ? 'Activate' : 'Suspend'}
+             </button>`
+          : '<span style="color:var(--text-muted); font-size:0.76rem;">—</span>';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(displayName)}</strong></td>
+          <td>${escapeHtml(user.email)}</td>
+          <td><span class="pill-tag">${escapeHtml(user.role)}</span></td>
+          <td>
+            <span class="${suspended ? 'status-suspended-pill' : 'status-approved-pill'}">
+              ${suspended ? 'Suspended' : 'Active'}
+            </span>
+          </td>
+          <td>${actionBtnHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPaymentAdjustTables(conversions) {
+      const targets = [
+        document.getElementById('paymentAdjustUsersBody'),
+        document.getElementById('drawerAdjustUsersBody')
+      ];
+
+      targets.forEach((tbody) => {
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (allPartnerUsersList.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No users available.</td></tr>';
+          return;
+        }
+
+        allPartnerUsersList.forEach((u) => {
+          const displayName = u.full_name || u.name || 'Partner';
+          const basePayout = conversions
+            .filter((x) => x.creator_id === u.id)
+            .reduce((sum, x) => sum + Number(x.payout || 0), 0);
+          const adj = manualPayoutAdjustments[u.id] || 0;
+          const netPayout = Math.max(0, basePayout + adj);
+          const safeLabel = (u.full_name || u.email).replace(/'/g, '');
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(displayName)}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
+            <td style="color:#a7f3d0; font-weight:600;">₹${netPayout.toFixed(2)}</td>
+            <td>
+              <button type="button" class="btn-subtle btn-sm" title="Adjust Payment" onclick="openBalanceModal('${escapeHtml(u.id)}', '${escapeHtml(safeLabel)}')">
+                ${renderEyeSvg()} Adjust
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    function setWithdrawalSystemState(isOpen) {
+      const noteInput = document.getElementById('adminWithdrawNoteInput');
+      const customMsg = noteInput ? noteInput.value.trim() : '';
+      withdrawalSystemOpen = !!isOpen;
+      if (!isOpen) {
+        withdrawalSystemMessage = customMsg || 'Withdrawal is currently off';
+      } else {
+        withdrawalSystemMessage = customMsg || 'Withdrawals are open';
+      }
+      renderAdminWithdrawalsView();
+      syncCreatorWithdrawalUI();
+      showToast(withdrawalSystemOpen ? 'Withdrawals Turned ON' : 'Withdrawals Turned OFF');
+    }
+
+    function updateWithdrawalRequestStatus(reqId, nextStatus) {
+      const target = withdrawalRequestsList.find((r) => r.id === reqId);
+      if (!target) return;
+
+      const prevStatus = target.status;
+      target.status = nextStatus;
+      target.updatedAt = formatExactDateAndSeconds(new Date());
+
+      renderAdminWithdrawalsView();
+
+      if (currentCreatorProfile && currentCreatorProfile.id === target.creatorId) {
+        renderCreatorWalletBoxes();
+        renderCreatorWithdrawHistory();
+      }
+
+      if (nextStatus === 'Approved' && prevStatus !== 'Approved') {
+        showToast(`Approved ₹${Number(target.amount).toFixed(2)} — Creator balance & history updated`);
+      } else {
+        showToast(`Request marked as ${nextStatus}`);
+      }
+    }
+
+    function renderAdminWithdrawalsView() {
+      const badge = document.getElementById('adminWithdrawStatusBadge');
+      const tbody = document.getElementById('adminWithdrawRequestsBody');
+
+      if (badge) {
+        badge.textContent = withdrawalSystemOpen ? 'Withdrawals: OPEN' : 'Withdrawals: OFF';
+        badge.className = withdrawalSystemOpen ? 'status-approved-pill' : 'status-suspended-pill';
+      }
+
+      if (!tbody) return;
+      if (withdrawalRequestsList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color: var(--text-muted);">No withdrawal requests yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = withdrawalRequestsList
+        .map((req) => {
+          const qrHtml = req.qrDataUrl
+            ? `<div style="margin-top:4px;"><img src="${escapeHtml(req.qrDataUrl)}" alt="QR Code" style="width:52px; height:52px; border-radius:8px; object-fit:cover; border:1px solid rgba(192,132,252,0.4);" /></div>`
+            : '';
+          return `
+            <tr>
+              <td><strong>${escapeHtml(req.creatorName)}</strong><div style="font-size:0.74rem; color:var(--text-secondary);">${escapeHtml(req.creatorEmail)}</div></td>
+              <td><span class="pill-tag">${escapeHtml(req.method.toUpperCase())}</span></td>
+              <td style="font-size:0.78rem;">${escapeHtml(req.detailsSummary)}${qrHtml}</td>
+              <td style="color:#a7f3d0; font-weight:600;">₹${Number(req.amount).toFixed(2)}</td>
+              <td><span class="${req.status === 'Approved' ? 'status-approved-pill' : req.status === 'Rejected' ? 'status-suspended-pill' : 'status-pending-pill'}">${escapeHtml(req.status)}</span></td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn-subtle btn-sm" onclick="updateWithdrawalRequestStatus('${escapeHtml(req.id)}', 'Approved')">Approve</button>
+                  <button type="button" class="btn-danger-sm" onclick="updateWithdrawalRequestStatus('${escapeHtml(req.id)}', 'Rejected')">Reject</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    const staffDateBtn = document.getElementById('staffDateFilterBtn');
+    const staffDateMenu = document.getElementById('staffDateFilterMenu');
+    staffDateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      staffDateMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => staffDateMenu.classList.add('hidden'));
+
+    document.querySelectorAll('#staffDateFilterMenu .date-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#staffDateFilterMenu .date-option').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        staffSelectedRange = btn.dataset.range;
+        document.getElementById('staffSelectedDateLabel').textContent = btn.textContent;
+        staffDateMenu.classList.add('hidden');
+        refreshStaffData();
+      });
+    });
+
+    async function syncCreatedUserRoleInBackend(userId, email, name, role) {
+      if (!userId) return;
+
+      const partnerCode = 'PRT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const payload = {
+        id: userId,
+        email,
+        full_name: name,
+        name,
+        role,
+        partner_code: partnerCode,
+        status: 'active',
+        is_suspended: false,
+        approved: true
+      };
+
+      const { error: upsertErr } = await supabaseClient
+        .from('profiles')
+        .upsert(payload, { onConflict: 'id' });
+
+      if (upsertErr) {
+        await supabaseClient
+          .from('profiles')
+          .update({ role, full_name: name, name, status: 'active', is_suspended: false })
+          .eq('id', userId);
+      }
+    }
+
+    document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('createUserBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating...';
+
+      const name = document.getElementById('newUserName').value.trim();
+      const email = document.getElementById('newUserEmail').value.trim();
+      const password = document.getElementById('newUserPassword').value;
+      const role = normalizeRole(document.getElementById('newUserRole').value);
+
+      const tempClient = getSecondaryAuthClient();
+      const { data, error } = await tempClient.auth.signUp({
+        email,
+        password,
+        options: { data: { role, full_name: name, name, status: 'active', approved: true } }
+      });
+
+      if (error) {
+        btn.disabled = false;
+        btn.textContent = 'Create Active User';
+        showToast(error.message, true);
+        return;
+      }
+
+      if (data?.user?.id) {
+        await syncCreatedUserRoleInBackend(data.user.id, email, name, role);
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Create Active User';
+      document.getElementById('addUserForm').reset();
+      document.getElementById('newUserRole').value = 'creator';
+      closeAddUserModal();
+      showToast(`${name} (${role}) Active & Ready`);
+
+      setTimeout(async () => {
+        if (data?.user?.id) {
+          await syncCreatedUserRoleInBackend(data.user.id, email, name, role);
+        }
+        await refreshStaffData();
+      }, 650);
+    });
+
+    document.getElementById('addOfferForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('addOfferBtn');
+      btn.disabled = true;
+      btn.textContent = 'Adding...';
+
+      const name = document.getElementById('offerName').value.trim();
+      const offer_code = (document.getElementById('offerCodeInput').value || '').trim() || String(Math.floor(101 + Math.random() * 898));
+      const offer_url = document.getElementById('offerUrl').value.trim();
+      const payout = parseFloat(document.getElementById('offerPayout').value);
+      const offer_type = document.getElementById('offerType').value;
+
+      const { error } = await supabaseClient.from('offers').insert([
+        {
+          name,
+          offer_code,
+          offer_url,
+          payout,
+          offer_type,
+          status: 'active',
+          created_by: currentStaffProfile.id
+        }
+      ]);
+
+      btn.disabled = false;
+      btn.textContent = 'Add Offer';
+
+      if (error) {
+        showToast(error.message, true);
+        return;
+      }
+
+      document.getElementById('addOfferForm').reset();
+      showToast(`Offer #${offer_code} Added — Tap Eye (👁) to Approve Creators`);
+      await refreshStaffData();
+    });
+
+    function isOfferPaused(offer) {
+      return pausedOfferIds.has(offer.id) || offer.status === 'paused' || offer.is_paused === true;
+    }
+
+    async function togglePauseOffer(offerId, currentlyPaused) {
+      if (!isAdminRole()) {
+        showToast('Only Admin can pause/resume offers', true);
+        return;
+      }
+      if (currentlyPaused) {
+        pausedOfferIds.delete(offerId);
+        await supabaseClient.from('offers').update({ status: 'active', is_paused: false }).eq('id', offerId);
+        showToast('Offer Resumed');
+      } else {
+        pausedOfferIds.add(offerId);
+        await supabaseClient.from('offers').update({ status: 'paused', is_paused: true }).eq('id', offerId);
+        showToast('Offer Paused');
+      }
+      await refreshStaffData();
+    }
+
+    async function deleteOfferEverywhere(offerId) {
+      if (!isAdminRole()) {
+        showToast('Only Admin can archive/remove offers', true);
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from('offers')
+        .update({ status: 'archived', is_paused: true })
+        .eq('id', offerId);
+
+      if (error) {
+        showToast(error.message, true);
+        return;
+      }
+
+      archivedOfferIds.add(offerId);
+      delete offerEyeState[offerId];
+      allOffersList = allOffersList.filter((o) => o.id !== offerId);
+      creatorAllOffers = creatorAllOffers.filter((o) => o.id !== offerId);
+
+      showToast('Offer Archived Safely (Clicks & Conversions Preserved)');
+      await refreshStaffData();
+    }
+
+    function getFilteredUsersForEye(roleFilter) {
+      if (roleFilter === 'creator') {
+        return allPartnerUsersList.filter((u) => u.role === 'creator');
+      }
+      if (roleFilter === 'publisher') {
+        return allPartnerUsersList.filter((u) => u.role === 'publisher');
+      }
+      return allPartnerUsersList;
+    }
+
+    function renderAdminOffers() {
+      const container = document.getElementById('adminOffersContainer');
+      container.innerHTML = '';
+
+      if (allOffersList.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.88rem;">No offers created yet.</p>';
+        return;
+      }
+
+      const showAdminOfferControls = isAdminRole();
+      const staffCode = getCreatorNumericCode(currentStaffProfile);
+
+      allOffersList.forEach((offer) => {
+        const approvedRecords = allApprovalsList.filter((a) => a.offer_id === offer.id && isRecordApproved(a));
+        const approvedIdsSet = new Set(approvedRecords.map((a) => a.creator_id));
+        const eye = getOfferEye(offer.id, approvedIdsSet);
+        const paused = isOfferPaused(offer);
+        const offerCode = getOfferNumericId(offer);
+        const sampleTestUrl = buildUserOfferLink(staffCode, offerCode, '');
+
+        const filteredUsers = getFilteredUsersForEye(eye.roleFilter);
+        const allFilteredChecked =
+          filteredUsers.length > 0 && filteredUsers.every((u) => eye.selectedIds.has(u.id));
+        const hasAnySelected = eye.selectedIds.size > 0;
+
+        const userRowsHtml = filteredUsers.length
+          ? filteredUsers
+              .map((u) => {
+                const nameText = u.full_name || u.name || 'Partner';
+                const isChecked = eye.selectedIds.has(u.id);
+                const isApproved = approvedIdsSet.has(u.id);
+                return `
+                  <div class="eye-user-row">
+                    <div class="eye-user-left">
+                      <input
+                        type="checkbox"
+                        style="accent-color:#ec4899; width:16px; height:16px; cursor:pointer;"
+                        ${isChecked ? 'checked' : ''}
+                        onchange="toggleEyeUserSelection('${escapeHtml(offer.id)}', '${escapeHtml(u.id)}', this.checked)"
+                      />
+                      <div>
+                        <div class="eye-user-name">${escapeHtml(nameText)}</div>
+                        <div class="eye-user-email">${escapeHtml(u.email)}</div>
+                      </div>
+                    </div>
+                    <div class="eye-user-right">
+                      <span class="${isApproved ? 'status-approved-pill' : 'status-pending-pill'}">
+                        ${isApproved ? 'Approved' : 'Ready'}
+                      </span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+          : '<p style="color: var(--text-muted); font-size: 0.82rem;">No users in this filter.</p>';
+
+        const adminButtonsHtml = showAdminOfferControls
+          ? `
+            <button type="button" class="btn-subtle btn-sm" onclick="togglePauseOffer('${escapeHtml(offer.id)}', ${paused})">
+              ${paused ? 'Resume' : 'Pause'}
+            </button>
+            <button type="button" class="btn-danger-sm" onclick="deleteOfferEverywhere('${escapeHtml(offer.id)}')">
+              Archive
+            </button>
+          `
+          : '';
+
+        const card = document.createElement('div');
+        card.className = 'offer-item';
+
+        card.innerHTML = `
+          <div class="offer-head">
+            <div>
+              <div class="offer-title">
+                <span class="offer-id-pill">#${escapeHtml(offerCode)}</span>
+                <span>${escapeHtml(offer.name)}</span>
+              </div>
+              <div class="offer-url">${escapeHtml(offer.offer_url)}</div>
+            </div>
+            <div class="offer-badges">
+              <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
+              <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
+              <span class="${paused ? 'status-suspended-pill' : 'pill-tag'}">${paused ? 'Paused' : `Approved: ${approvedIdsSet.size}/${allPartnerUsersList.length}`}</span>
+              <button type="button" class="btn-subtle btn-sm" title="View Users &amp; Approve" onclick="toggleOfferEyePanel('${escapeHtml(offer.id)}')">
+                ${renderEyeSvg()} Details
+              </button>
+              <button type="button" class="btn-gradient btn-sm" onclick="openTestUrl('${escapeHtml(sampleTestUrl)}')">
+                Test Link
+              </button>
+              ${adminButtonsHtml}
+            </div>
+          </div>
+
+          <div id="eyePanel_${escapeHtml(offer.id)}" class="eye-panel-box ${eye.open ? '' : 'hidden'}">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid rgba(167,139,250,0.16);">
+              <div style="font-size:0.8rem; color:var(--text-secondary);">
+                Test URL: <strong style="color:#e9d5ff;">${escapeHtml(sampleTestUrl)}</strong>
+              </div>
+              <button type="button" class="btn-gradient btn-sm" onclick="openTestUrl('${escapeHtml(sampleTestUrl)}')">
+                ↗ Test Link in Browser
+              </button>
+            </div>
+
+            <div class="eye-toolbar">
+              <div class="eye-filter-group">
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'all' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${escapeHtml(offer.id)}', 'all')">
+                  All
+                </button>
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'creator' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${escapeHtml(offer.id)}', 'creator')">
+                  Creator
+                </button>
+                <button type="button" class="btn-subtle btn-sm ${eye.roleFilter === 'publisher' ? 'active-filter' : ''}" onclick="setEyeRoleFilter('${escapeHtml(offer.id)}', 'publisher')">
+                  Publisher
+                </button>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <label class="check-pill" style="margin:0; padding:6px 11px;">
+                  <input
+                    type="checkbox"
+                    ${allFilteredChecked ? 'checked' : ''}
+                    onchange="toggleEyeSelectAll('${escapeHtml(offer.id)}', this.checked)"
+                  />
+                  <span>Select All</span>
+                </label>
+
+                <button
+                  type="button"
+                  id="eyeApproveBtn_${escapeHtml(offer.id)}"
+                  class="btn-gradient btn-sm ${hasAnySelected ? '' : 'hidden'}"
+                  onclick="openOfferApproveModal('${escapeHtml(offer.id)}')"
+                >
+                  Approve (${eye.selectedIds.size})
+                </button>
+              </div>
+            </div>
+
+            <div>
+              ${userRowsHtml}
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function toggleOfferEyePanel(offerId) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      eye.open = !eye.open;
+      renderAdminOffers();
+    }
+
+    function setEyeRoleFilter(offerId, roleFilter) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      eye.roleFilter = roleFilter;
+      renderAdminOffers();
+    }
+
+    function toggleEyeUserSelection(offerId, userId, checked) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      if (checked) {
+        eye.selectedIds.add(userId);
+      } else {
+        eye.selectedIds.delete(userId);
+      }
+      renderAdminOffers();
+    }
+
+    function toggleEyeSelectAll(offerId, checked) {
+      const approvedIds = new Set(
+        allApprovalsList.filter((a) => a.offer_id === offerId && isRecordApproved(a)).map((a) => a.creator_id)
+      );
+      const eye = getOfferEye(offerId, approvedIds);
+      const visibleUsers = getFilteredUsersForEye(eye.roleFilter);
+
+      visibleUsers.forEach((u) => {
+        if (checked) {
+          eye.selectedIds.add(u.id);
+        } else {
+          eye.selectedIds.delete(u.id);
+        }
+      });
+      renderAdminOffers();
+    }
+
+    function openOfferApproveModal(offerId) {
+      const offer = allOffersList.find((o) => o.id === offerId);
+      const eye = getOfferEye(offerId, []);
+      if (!offer || eye.selectedIds.size === 0) {
+        showToast('Select at least one user first', true);
+        return;
+      }
+
+      pendingApproveContext = {
+        offerId,
+        selectedIds: Array.from(eye.selectedIds)
+      };
+
+      document.getElementById('approveModalMeta').textContent =
+        `Offer #${getOfferNumericId(offer)}: ${offer.name} • Selected Users: ${pendingApproveContext.selectedIds.length}`;
+      document.getElementById('approveModalPayout').value = Number(offer.payout || 0).toFixed(2);
+      document.getElementById('approveUnlimitedCapChk').checked = true;
+      document.getElementById('approveModalCapValue').value = '';
+      toggleCapInputState();
+
+      document.getElementById('offerApproveModal').classList.remove('hidden');
+    }
+
+    function closeOfferApproveModal() {
+      pendingApproveContext = null;
+      document.getElementById('offerApproveModal').classList.add('hidden');
+    }
+
+    function toggleCapInputState() {
+      const isUnlimited = document.getElementById('approveUnlimitedCapChk').checked;
+      const capGroup = document.getElementById('approveCapValueGroup');
+      if (isUnlimited) {
+        capGroup.classList.add('hidden');
+      } else {
+        capGroup.classList.remove('hidden');
+      }
+    }
+
+    async function confirmOfferApproval() {
+      if (!pendingApproveContext) return;
+      const { offerId, selectedIds } = pendingApproveContext;
+
+      const payoutVal = parseFloat(document.getElementById('approveModalPayout').value);
+      if (isNaN(payoutVal) || payoutVal < 0) {
+        showToast('Enter a valid payout amount', true);
+        return;
+      }
+
+      const isUnlimited = document.getElementById('approveUnlimitedCapChk').checked;
+      const capVal = isUnlimited ? null : parseInt(document.getElementById('approveModalCapValue').value, 10);
+      if (!isUnlimited && (!capVal || capVal <= 0)) {
+        showToast('Enter a valid conversion cap or select Unlimited Cap', true);
+        return;
+      }
+
+      const btn = document.getElementById('confirmOfferApproveBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      await supabaseClient.from('offers').update({ payout: payoutVal, status: 'active', is_paused: false }).eq('id', offerId);
+
+      const offerObj = allOffersList.find((o) => o.id === offerId);
+      const offerCodeVal = getOfferNumericId(offerObj);
+
+      const rows = selectedIds.map((uid) => {
+        const userObj = allPartnerUsersList.find((u) => u.id === uid);
+        const pCode = getCreatorPartnerCode(userObj);
+        return {
+          offer_id: offerId,
+          creator_id: uid,
+          partner_code: pCode || null,
+          offer_code: offerCodeVal || null,
+          approved: true,
+          status: 'approved'
+        };
+      });
+
+      const { error } = await supabaseClient
+        .from('offer_approvals')
+        .upsert(rows, { onConflict: 'offer_id,creator_id' });
+
+      btn.disabled = false;
+      btn.textContent = 'Confirm Approve';
+
+      if (error) {
+        showToast(error.message, true);
+        return;
+      }
+
+      closeOfferApproveModal();
+      showToast('Approved — Offer Link & Tracking Ready');
+      await refreshStaffData();
+    }
+
+    let currentCreatorProfile = null;
+    let creatorSelectedRange = 'today';
+    let creatorAllOffers = [];
+    let creatorApprovedOfferIdsSet = new Set();
+    let latestCreatorClicks = [];
+    let latestCreatorConversions = [];
+    let creatorLifetimeEarnings = 0;
+    const creatorDetailsOpenState = {};
+    const creatorCustomConfigs = {};
+    const creatorSavedShortlinks = [];
+    let shortlinkBuilderMode = 'running';
+
+    function applyCreatorWelcomeHeader(profile) {
+      const cleanName = String(profile?.full_name || profile?.name || '').trim();
+      const headingEl = document.getElementById('creatorWelcomeHeading');
+      if (headingEl) {
+        headingEl.textContent = cleanName ? `Welcome ${cleanName}` : 'Welcome Partner';
+      }
+      const initialChar = (cleanName || profile?.email || 'P').charAt(0).toUpperCase();
+      const avatarEl = document.getElementById('profileInitialAvatar');
+      if (avatarEl) avatarEl.textContent = initialChar;
+
+      const titleEl = document.getElementById('profileDisplayTitle');
+      if (titleEl) titleEl.textContent = cleanName || 'Partner';
+
+      const emailEl = document.getElementById('profileDisplayEmail');
+      if (emailEl) emailEl.textContent = profile?.email || '';
+
+      const nameInput = document.getElementById('profileNameInput');
+      if (nameInput && document.activeElement !== nameInput) {
+        nameInput.value = cleanName;
+      }
+    }
+
+    function getCreatorCustomConfig(offer) {
+      const offerId = offer.id;
+      const offerCode = getOfferNumericId(offer);
+      const userCode = getCreatorNumericCode(currentCreatorProfile);
+      if (!creatorCustomConfigs[offerId]) {
+        creatorCustomConfigs[offerId] = {
+          source: 'youtube',
+          customName: '',
+          activeLink: buildUserOfferLink(userCode, offerCode, '')
+        };
+      }
+      return creatorCustomConfigs[offerId];
+    }
+
+    async function initCreatorDashboard(profile) {
+      currentCreatorProfile = profile;
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('creatorDashboard').classList.remove('hidden');
+
+      applyCreatorWelcomeHeader(profile);
+      document.getElementById('creatorPartnerId').textContent = `ID: ${getCreatorPartnerCode(profile) || '—'}`;
+      document.getElementById('creatorEmailTag').textContent = profile.email;
+
+      buildDrawerMenu('creator');
+      switchCreatorTab(getCurrentUrlTab());
+      syncCreatorWithdrawalUI();
+      await loadCreatorOffers();
+      await loadCreatorShortlinksFromDb();
+      await loadCreatorStats();
+      await refreshCreatorLifetimeWallet();
+    }
+
+    function toggleCreatorOfferDetails(offerId) {
+      creatorDetailsOpenState[offerId] = !creatorDetailsOpenState[offerId];
+      renderCreatorOffersList();
+    }
+
+    function selectCustomSource(offerId, sourceType) {
+      const offer = creatorAllOffers.find((o) => o.id === offerId);
+      if (!offer) return;
+      const cfg = getCreatorCustomConfig(offer);
+      cfg.source = sourceType;
+      renderCreatorOffersList();
+    }
+
+    function applyCustomLinkIntoOffer(offerId) {
+      const offer = creatorAllOffers.find((o) => o.id === offerId);
+      if (!offer) return;
+      const nameInputEl = document.getElementById(`customNameInput_${offerId}`);
+      const cfg = getCreatorCustomConfig(offer);
+
+      const rawCustomName = (nameInputEl ? nameInputEl.value : '').trim();
+      const cleanCustomPart = sanitizeTag(rawCustomName);
+
+      if (!cleanCustomPart) {
+        showToast('Enter a custom or channel name first', true);
+        return;
+      }
+
+      const prefixMap = {
+        youtube: 'yt',
+        instagram: 'ig',
+        custom: 'tag'
+      };
+      const finalTag = sanitizeTag(`${prefixMap[cfg.source] || 'tag'}_${cleanCustomPart}`);
+      const updatedUrl = buildUserOfferLink(getCreatorNumericCode(currentCreatorProfile), getOfferNumericId(offer), finalTag);
+
+      cfg.customName = rawCustomName;
+      cfg.activeLink = updatedUrl;
+
+      showToast('Custom Link Applied');
+      renderCreatorOffersList();
+    }
+
+    function copyCreatorOfferLink(offerId) {
+      const offer = creatorAllOffers.find((o) => o.id === offerId);
+      if (!offer) return;
+      const cfg = getCreatorCustomConfig(offer);
+      const finalLink = cfg.activeLink || buildUserOfferLink(getCreatorNumericCode(currentCreatorProfile), getOfferNumericId(offer), '');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalLink)
+          .then(() => showToast('Link Copied'))
+          .catch(() => showToast('Could not copy link', true));
+      } else {
+        showToast('Clipboard not supported in this browser', true);
+      }
+    }
+
+    function renderCreatorOffersList() {
+      const linksContainer = document.getElementById('creatorApprovedLinksList');
+      linksContainer.innerHTML = '';
+
+      const q = (document.getElementById('creatorOfferSearchInput')?.value || '').trim().toLowerCase();
+      const filteredOffers = creatorAllOffers.filter((offer) => {
+        if (!q) return true;
+        const oCode = getOfferNumericId(offer).toLowerCase();
+        const oName = String(offer.name || '').toLowerCase();
+        return oName.includes(q) || oCode.includes(q.replace(/^#/, ''));
+      });
+
+      if (filteredOffers.length === 0) {
+        linksContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No matching offers found.</p>';
+        return;
+      }
+
+      const userCode = getCreatorNumericCode(currentCreatorProfile);
+
+      filteredOffers.forEach((offer) => {
+        const offerCode = getOfferNumericId(offer);
+        const cfg = getCreatorCustomConfig(offer);
+        const activeLink = cfg.activeLink || buildUserOfferLink(userCode, offerCode, '');
+        const isDetailsOpen = !!creatorDetailsOpenState[offer.id];
+
+        const item = document.createElement('div');
+        item.className = 'offer-item';
+        item.innerHTML = `
+          <div class="offer-head">
+            <div style="flex:1; min-width:220px;">
+              <div class="offer-title">
+                <span class="offer-id-pill">#${escapeHtml(offerCode)}</span>
+                <span>${escapeHtml(offer.name)}</span>
+              </div>
+              <div class="active-link-box">
+                <span style="font-size:0.74rem; color:var(--text-secondary);">Active Link:</span>
+                <span id="offerLinkText_${escapeHtml(offer.id)}" class="offer-url" style="margin-top:0;">${escapeHtml(activeLink)}</span>
+              </div>
+            </div>
+            <div class="offer-badges">
+              <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
+              <span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span>
+              <button type="button" class="btn-subtle btn-sm" onclick="toggleCreatorOfferDetails('${escapeHtml(offer.id)}')">
+                View Details
+              </button>
+              <button type="button" class="btn-gradient btn-sm" onclick="copyCreatorOfferLink('${escapeHtml(offer.id)}')">
+                Copy Link
+              </button>
+            </div>
+          </div>
+
+          <div id="creatorDetails_${escapeHtml(offer.id)}" class="eye-panel-box ${isDetailsOpen ? '' : 'hidden'}">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <div style="font-size:0.86rem; font-weight:600;">Offer #${escapeHtml(offerCode)} Details &amp; Custom Link</div>
+              <button type="button" class="btn-gradient btn-sm" onclick="openTestUrl('${escapeHtml(activeLink)}')">
+                Test Link
+              </button>
+            </div>
+
+            <div class="source-pill-row">
+              <button
+                type="button"
+                class="source-chip-btn ${cfg.source === 'youtube' ? 'active' : ''}"
+                onclick="selectCustomSource('${escapeHtml(offer.id)}', 'youtube')"
+              >
+                ${renderSourceIcon('youtube')}
+                <span>YouTube</span>
+              </button>
+              <button
+                type="button"
+                class="source-chip-btn ${cfg.source === 'instagram' ? 'active' : ''}"
+                onclick="selectCustomSource('${escapeHtml(offer.id)}', 'instagram')"
+              >
+                ${renderSourceIcon('instagram')}
+                <span>Instagram</span>
+              </button>
+              <button
+                type="button"
+                class="source-chip-btn ${cfg.source === 'custom' ? 'active' : ''}"
+                onclick="selectCustomSource('${escapeHtml(offer.id)}', 'custom')"
+              >
+                ${renderSourceIcon('custom')}
+                <span>Custom</span>
+              </button>
+            </div>
+
+            <div class="custom-link-grid">
+              <div class="form-group" style="margin-bottom:0;">
+                <label for="customNameInput_${escapeHtml(offer.id)}">
+                  ${cfg.source === 'youtube' ? 'YouTube Channel Name' : cfg.source === 'instagram' ? 'Instagram Page Name' : 'Custom Name'}
+                </label>
+                <input
+                  type="text"
+                  id="customNameInput_${escapeHtml(offer.id)}"
+                  class="input-field"
+                  style="padding:9px 12px; font-size:0.82rem;"
+                  placeholder="${cfg.source === 'youtube' ? 'e.g. ragib_gaming_yt' : cfg.source === 'instagram' ? 'e.g. sheru_bhai_ig' : 'e.g. reel_promo_01'}"
+                  value="${escapeHtml(cfg.customName)}"
+                />
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn-gradient btn-sm" onclick="applyCustomLinkIntoOffer('${escapeHtml(offer.id)}')">
+                Update Link
+              </button>
+              <button type="button" class="btn-subtle btn-sm" onclick="copyCreatorOfferLink('${escapeHtml(offer.id)}')">
+                Copy Link
+              </button>
+              <button type="button" class="btn-subtle btn-sm" onclick="openTestUrl('${escapeHtml(activeLink)}')">
+                Test Link
+              </button>
+            </div>
+          </div>
+        `;
+        linksContainer.appendChild(item);
+      });
+    }
+
+    document.getElementById('creatorOfferSearchInput')?.addEventListener('input', renderCreatorOffersList);
+
+    /* Shortlinks / Custom Link Builder Functions (Supabase Connected) */
+    let editingShortlinkRow = null;
+
+    function setShortlinkBuilderMode(mode) {
+      shortlinkBuilderMode = mode === 'custom' ? 'custom' : 'running';
+      document.getElementById('slModeRunningBtn').classList.toggle('active', shortlinkBuilderMode === 'running');
+      document.getElementById('slModeCustomOfferBtn').classList.toggle('active', shortlinkBuilderMode === 'custom');
+      document.getElementById('slRunningOfferGroup').classList.toggle('hidden', shortlinkBuilderMode !== 'running');
+      document.getElementById('slCustomOfferGroup').classList.toggle('hidden', shortlinkBuilderMode !== 'custom');
+      updateShortlinkBuilderExample();
+    }
+
+    function populateShortlinkOfferDropdown() {
+      const sel = document.getElementById('slRunningOfferSelect');
+      if (!sel) return;
+      if (!creatorAllOffers.length) {
+        sel.innerHTML = `<option value="">No approved offers available</option>`;
+        return;
+      }
+      sel.innerHTML = creatorAllOffers
+        .map((o) => {
+          const code = getOfferNumericId(o);
+          return `<option value="${escapeHtml(code)}">#${escapeHtml(code)} — ${escapeHtml(o.name)}</option>`;
+        })
+        .join('');
+    }
+
+    function updateShortlinkBuilderExample() {
+      const outEl = document.getElementById('slGeneratedOutput');
+      const errBox = document.getElementById('slCreateErrorBox');
+      if (errBox) errBox.classList.add('hidden');
+      if (!outEl) return;
+
+      const alias = sanitizeTag(document.getElementById('slAliasInput')?.value || '');
+      if (alias) {
+        outEl.textContent = buildShortlinkUrl(alias);
+      } else {
+        outEl.textContent = `${TRACKLO_DOMAIN}/s/your-slug`;
+      }
+    }
+
+    function showShortlinkCreateError(msg) {
+      const errBox = document.getElementById('slCreateErrorBox');
+      if (errBox) {
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+      showToast(msg, true);
+    }
+
+    async function loadCreatorShortlinksFromDb() {
+      if (!currentCreatorProfile) return;
+      const partnerCode = getCreatorPartnerCode(currentCreatorProfile);
+      if (!partnerCode) return;
+
+      const { data, error } = await supabaseClient
+        .from('shortlinks')
+        .select('*')
+        .eq('partner_code', partnerCode)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.warn('Shortlinks fetch warning:', error.message);
+        renderCreatorSavedShortlinks();
+        return;
+      }
+
+      creatorSavedShortlinks.length = 0;
+      (data || []).forEach((row) => creatorSavedShortlinks.push(row));
+      renderCreatorSavedShortlinks();
+    }
+
+    async function saveAndCopyBuilderShortlink() {
+      if (!currentCreatorProfile) return;
+      const errBox = document.getElementById('slCreateErrorBox');
+      if (errBox) errBox.classList.add('hidden');
+
+      const partnerCode = getCreatorPartnerCode(currentCreatorProfile);
+      const offerCode = (document.getElementById('slRunningOfferSelect')?.value || '').trim();
+      const rawSlug = document.getElementById('slAliasInput')?.value || '';
+      const cleanSlug = sanitizeTag(rawSlug);
+      const customDest = shortlinkBuilderMode === 'custom'
+        ? (document.getElementById('slCustomUrlInput')?.value || '').trim()
+        : '';
+
+      if (!partnerCode) {
+        showShortlinkCreateError('Partner code missing on your profile. Contact admin.');
+        return;
+      }
+      if (!offerCode && !customDest) {
+        showShortlinkCreateError('Please select an approved offer first.');
+        return;
+      }
+      if (!cleanSlug || cleanSlug.length < 2) {
+        showShortlinkCreateError('Please enter a valid slug (at least 2 characters, letters/numbers/-/_).');
+        return;
+      }
+
+      const btn = document.getElementById('slCreateBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Creating...';
+      }
+
+      const insertPayload = {
+        slug: cleanSlug,
+        partner_code: partnerCode,
+        offer_code: offerCode,
+        is_active: true
+      };
+      if (customDest) {
+        insertPayload.destination_url = customDest;
+      }
+
+      let { data, error } = await supabaseClient
+        .from('shortlinks')
+        .insert([insertPayload])
+        .select()
+        .single();
+
+      // Fallback if optional destination_url column doesn't exist in schema
+      if (error && customDest && String(error.message || '').toLowerCase().includes('destination_url')) {
+        delete insertPayload.destination_url;
+        const retryRes = await supabaseClient
+          .from('shortlinks')
+          .insert([insertPayload])
+          .select()
+          .single();
+        data = retryRes.data;
+        error = retryRes.error;
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Create & Copy Shortlink';
+      }
+
+      if (error) {
+        const errMsg = String(error.message || '').toLowerCase();
+        if (error.code === '23505' || errMsg.includes('duplicate') || errMsg.includes('unique')) {
+          showShortlinkCreateError(`Slug "/s/${cleanSlug}" is already taken. Please choose a different slug.`);
+        } else {
+          showShortlinkCreateError(error.message || 'Could not create shortlink.');
+        }
+        return;
+      }
+
+      document.getElementById('slAliasInput').value = '';
+      if (document.getElementById('slCustomUrlInput')) {
+        document.getElementById('slCustomUrlInput').value = '';
+      }
+      updateShortlinkBuilderExample();
+
+      await loadCreatorShortlinksFromDb();
+
+      const shortUrl = buildShortlinkUrl(data?.slug || cleanSlug);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(shortUrl)
+          .then(() => showToast(`Shortlink Created & Copied: /s/${cleanSlug}`))
+          .catch(() => showToast(`Shortlink Created: /s/${cleanSlug}`));
+      } else {
+        showToast(`Shortlink Created: /s/${cleanSlug}`);
+      }
+    }
+
+    function testBuilderShortlink() {
+      const rawSlug = document.getElementById('slAliasInput')?.value || '';
+      const cleanSlug = sanitizeTag(rawSlug);
+      if (!cleanSlug) {
+        showToast('Enter a slug or test one of your created shortlinks below', true);
+        return;
+      }
+      openTestUrl(buildShortlinkUrl(cleanSlug));
+    }
+
+    function copyShortlinkUrl(slug) {
+      const url = buildShortlinkUrl(slug);
+      if (!url) return;
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(url)
+          .then(() => showToast('Shortlink Copied'))
+          .catch(() => showToast('Could not copy shortlink', true));
+      } else {
+        showToast('Clipboard not supported', true);
+      }
+    }
+
+    function openEditShortlinkModal(shortlinkId) {
+      const row = creatorSavedShortlinks.find((r) => String(r.id) === String(shortlinkId));
+      if (!row) return;
+      editingShortlinkRow = row;
+
+      document.getElementById('editSlMetaLabel').textContent = `Offer #${row.offer_code || '—'} • Partner: ${row.partner_code || '—'}`;
+      document.getElementById('editSlSlugInput').value = row.slug || '';
+      document.getElementById('editSlActiveChk').checked = row.is_active !== false;
+      const errBox = document.getElementById('editSlErrorBox');
+      if (errBox) {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+      }
+      document.getElementById('editShortlinkModal').classList.remove('hidden');
+      document.getElementById('editSlSlugInput').focus();
+    }
+
+    function closeEditShortlinkModal() {
+      editingShortlinkRow = null;
+      document.getElementById('editShortlinkModal').classList.add('hidden');
+    }
+
+    async function submitEditShortlink() {
+      if (!editingShortlinkRow) return;
+      const errBox = document.getElementById('editSlErrorBox');
+      if (errBox) errBox.classList.add('hidden');
+
+      const newSlug = sanitizeTag(document.getElementById('editSlSlugInput').value || '');
+      const nextActive = document.getElementById('editSlActiveChk').checked;
+
+      if (!newSlug || newSlug.length < 2) {
+        if (errBox) {
+          errBox.textContent = 'Slug must be at least 2 characters (letters, numbers, - or _).';
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const btn = document.getElementById('saveEditShortlinkBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const { error } = await supabaseClient
+        .from('shortlinks')
+        .update({ slug: newSlug, is_active: nextActive })
+        .eq('id', editingShortlinkRow.id);
+
+      btn.disabled = false;
+      btn.textContent = 'Save Changes';
+
+      if (error) {
+        const errMsg = String(error.message || '').toLowerCase();
+        const friendly = (error.code === '23505' || errMsg.includes('duplicate') || errMsg.includes('unique'))
+          ? `Slug "/s/${newSlug}" is already in use. Choose another slug.`
+          : (error.message || 'Failed to update shortlink.');
+        if (errBox) {
+          errBox.textContent = friendly;
+          errBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      closeEditShortlinkModal();
+      showToast('Shortlink Updated');
+      await loadCreatorShortlinksFromDb();
+    }
+
+    async function toggleShortlinkActiveState(shortlinkId, currentActive) {
+      const nextActive = !currentActive;
+      const { error } = await supabaseClient
+        .from('shortlinks')
+        .update({ is_active: nextActive })
+        .eq('id', shortlinkId);
+
+      if (error) {
+        showToast(error.message || 'Could not update status', true);
+        return;
+      }
+      showToast(nextActive ? 'Shortlink Activated' : 'Shortlink Deactivated');
+      await loadCreatorShortlinksFromDb();
+    }
+
+    function renderCreatorSavedShortlinks() {
+      const tbody = document.getElementById('creatorSavedShortlinksBody');
+      if (!tbody) return;
+      if (!creatorSavedShortlinks.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" style="color: var(--text-muted);">No shortlinks created yet. Enter a slug above to create your first /s/slug link.</td>
+          </tr>`;
+        return;
+      }
+      tbody.innerHTML = creatorSavedShortlinks
+        .map((row) => {
+          const fullUrl = buildShortlinkUrl(row.slug);
+          const isActive = row.is_active !== false;
+          const clicksCount = Number(row.clicks_count || 0);
+          const matchingOffer = creatorAllOffers.find((o) => String(getOfferNumericId(o)) === String(row.offer_code));
+          const offerLabel = matchingOffer ? `#${row.offer_code} ${matchingOffer.name}` : `#${row.offer_code || '—'}`;
+
+          return `
+          <tr>
+            <td style="word-break:break-all;">
+              <strong style="color:#a7f3d0;">/s/${escapeHtml(row.slug)}</strong>
+              <div style="font-size:0.72rem; color:var(--text-secondary);">${escapeHtml(fullUrl)}</div>
+            </td>
+            <td><span class="offer-id-pill">${escapeHtml(offerLabel)}</span></td>
+            <td><strong>${clicksCount.toLocaleString()}</strong></td>
+            <td>
+              <span class="${isActive ? 'status-approved-pill' : 'status-suspended-pill'}">
+                ${isActive ? 'Active' : 'Inactive'}
+              </span>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-gradient btn-sm" onclick="copyShortlinkUrl('${escapeHtml(row.slug)}')">Copy</button>
+                <button type="button" class="btn-subtle btn-sm" onclick="openEditShortlinkModal('${escapeHtml(row.id)}')">Edit</button>
+                <button type="button" class="btn-subtle btn-sm" onclick="toggleShortlinkActiveState('${escapeHtml(row.id)}', ${isActive})">${isActive ? 'Disable' : 'Enable'}</button>
+                <button type="button" class="btn-subtle btn-sm" onclick="openTestUrl('${escapeHtml(fullUrl)}')">Test</button>
+              </div>
+            </td>
+          </tr>`;
+        })
+        .join('');
+    }
+
+    async function loadCreatorOffers() {
+      const partnerCode = getCreatorPartnerCode(currentCreatorProfile);
+      const approvalFilter = partnerCode
+        ? `creator_id.eq.${currentCreatorProfile.id},partner_code.eq.${partnerCode}`
+        : `creator_id.eq.${currentCreatorProfile.id}`;
+
+      const [{ data: offers, error: offerErr }, { data: approvals, error: appErr }, { data: assignments }] = await Promise.all([
+        supabaseClient.from('offers').select('*').order('created_at', { ascending: false }),
+        supabaseClient
+          .from('offer_approvals')
+          .select('*')
+          .or(approvalFilter),
+        supabaseClient.from('assignments').select('*')
+      ]);
+
+      if (offerErr || appErr) {
+        showToast((offerErr || appErr).message, true);
+        return;
+      }
+
+      allAssignmentsList = assignments || [];
+
+      const approvedOfferCodesSet = new Set(
+        (approvals || [])
+          .filter((a) => isRecordApproved(a) && a.offer_code)
+          .map((a) => String(a.offer_code).trim())
+      );
+
+      creatorApprovedOfferIdsSet = new Set(
+        (offers || [])
+          .filter((o) => {
+            const byId = (approvals || []).some((a) => isRecordApproved(a) && a.offer_id === o.id);
+            const byCode = approvedOfferCodesSet.has(getOfferNumericId(o));
+            return byId || byCode;
+          })
+          .map((o) => o.id)
+      );
+
+      creatorAllOffers = (offers || []).filter(
+        (o) =>
+          creatorApprovedOfferIdsSet.has(o.id) &&
+          !archivedOfferIds.has(o.id) &&
+          o.status !== 'archived' &&
+          o.status !== 'deleted' &&
+          !isOfferPaused(o)
+      );
+      renderCreatorOffersList();
+      populateShortlinkOfferDropdown();
+      updateShortlinkBuilderExample();
+    }
+
+    function resolveOfferIdFromRow(row) {
+      if (row?.offer_id) return row.offer_id;
+      if (row?.offer_code) {
+        const match = creatorAllOffers.find((o) => String(getOfferNumericId(o)) === String(row.offer_code).trim());
+        if (match) return match.id;
+      }
+      return null;
+    }
+
+    function resolveRowPayout(row) {
+      if (row?.payout !== undefined && row?.payout !== null && !isNaN(Number(row.payout))) {
+        return Number(row.payout);
+      }
+      const oid = resolveOfferIdFromRow(row);
+      const offer = creatorAllOffers.find((o) => o.id === oid);
+      return offer ? Number(offer.payout || 0) : 0;
+    }
+
+    function filterValidCreatorConversions(rows) {
+      const myPartnerCode = getCreatorPartnerCode(currentCreatorProfile);
+      return (rows || []).filter((r) => {
+        if (!r) return false;
+        const isMine = (r.creator_id && r.creator_id === currentCreatorProfile?.id) ||
+                       (myPartnerCode && r.partner_code && String(r.partner_code).trim() === myPartnerCode);
+        if (!isMine) return false;
+        const resolvedOfferId = resolveOfferIdFromRow(r);
+        if (resolvedOfferId && creatorApprovedOfferIdsSet.size > 0) {
+          return creatorApprovedOfferIdsSet.has(resolvedOfferId);
+        }
+        return true;
+      });
+    }
+
+    async function loadCreatorStats() {
+      const { start, end } = getDateBounds(creatorSelectedRange);
+      const myPartnerCode = getCreatorPartnerCode(currentCreatorProfile);
+      const ownerFilter = myPartnerCode
+        ? `creator_id.eq.${currentCreatorProfile.id},partner_code.eq.${myPartnerCode}`
+        : `creator_id.eq.${currentCreatorProfile.id}`;
+
+      let clicksQuery = supabaseClient
+        .from('clicks')
+        .select('id, is_unique, offer_id, offer_code, partner_code, creator_id, created_at')
+        .or(ownerFilter);
+
+      let convQuery = supabaseClient
+        .from('conversions')
+        .select('id, payout, offer_id, offer_code, partner_code, creator_id, status, created_at')
+        .or(ownerFilter);
+
+      if (start) {
+        clicksQuery = clicksQuery.gte('created_at', start);
+        convQuery = convQuery.gte('created_at', start);
+      }
+      if (end) {
+        clicksQuery = clicksQuery.lt('created_at', end);
+        convQuery = convQuery.lt('created_at', end);
+      }
+
+      const [clicksRes, convRes] = await Promise.all([clicksQuery, convQuery]);
+
+      if (clicksRes.error || convRes.error) {
+        showToast((clicksRes.error || convRes.error).message, true);
+        return;
+      }
+
+      const clicks = (clicksRes.data || [])
+        .filter((c) => c.is_unique !== false)
+        .map((c) => ({ ...c, offer_id: resolveOfferIdFromRow(c) }))
+        .filter((c) => {
+          if (!c.offer_id || creatorApprovedOfferIdsSet.size === 0) return true;
+          return creatorApprovedOfferIdsSet.has(c.offer_id);
+        });
+
+      const uniqueClicks = clicks.length;
+      const convRows = filterValidCreatorConversions(convRes.data || [])
+        .filter((r) => !r.status || String(r.status).toLowerCase() === 'approved')
+        .map((r) => ({
+          ...r,
+          offer_id: resolveOfferIdFromRow(r),
+          payout: resolveRowPayout(r)
+        }));
+      const conversions = convRows.length;
+      const convRate = uniqueClicks > 0 ? ((conversions / uniqueClicks) * 100).toFixed(2) : '0.00';
+      const totalPayout = convRows.reduce((sum, row) => sum + Number(row.payout || 0), 0);
+      const epc = uniqueClicks > 0 ? (totalPayout / uniqueClicks) : 0;
+
+      latestCreatorClicks = clicks;
+      latestCreatorConversions = convRows;
+
+      document.getElementById('creatorUniqueClicks').textContent = uniqueClicks.toLocaleString();
+      document.getElementById('creatorConversions').textContent = conversions.toLocaleString();
+      document.getElementById('creatorConvRate').textContent = `${convRate}%`;
+      document.getElementById('creatorTotalPayout').textContent = `₹${totalPayout.toFixed(2)}`;
+
+      document.getElementById('reportClicksValue').textContent = uniqueClicks.toLocaleString();
+      document.getElementById('reportConversionsValue').textContent = conversions.toLocaleString();
+      document.getElementById('reportCrValue').textContent = `CR: ${convRate}%`;
+      document.getElementById('reportRevenueValue').textContent = `₹${totalPayout.toFixed(2)}`;
+      document.getElementById('reportEpcValue').textContent = `₹${epc.toFixed(2)}`;
+
+      const rangeLabelEl = document.getElementById('creatorChartRangeLabel');
+      const activeRangeBtn = document.querySelector('#dateFilterMenu .date-option.active');
+      if (rangeLabelEl && activeRangeBtn) {
+        rangeLabelEl.textContent = activeRangeBtn.textContent;
+      }
+
+      renderCreatorOfferEarnings(convRows);
+      renderCreatorOfferReports(clicks, convRows);
+      requestAnimationFrame(() => drawCreatorActivityChart());
+    }
+
+    async function refreshCreatorLifetimeWallet() {
+      if (!currentCreatorProfile) return;
+      const myPartnerCode = getCreatorPartnerCode(currentCreatorProfile);
+      const ownerFilter = myPartnerCode
+        ? `creator_id.eq.${currentCreatorProfile.id},partner_code.eq.${myPartnerCode}`
+        : `creator_id.eq.${currentCreatorProfile.id}`;
+
+      const { data, error } = await supabaseClient
+        .from('conversions')
+        .select('id, payout, offer_id, offer_code, partner_code, creator_id, status')
+        .or(ownerFilter);
+
+      if (!error) {
+        const validRows = filterValidCreatorConversions(data || [])
+          .filter((r) => !r.status || String(r.status).toLowerCase() === 'approved');
+        creatorLifetimeEarnings = validRows.reduce((s, r) => s + resolveRowPayout(r), 0);
+      }
+      renderCreatorWalletBoxes();
+      renderCreatorWithdrawHistory();
+    }
+
+    function renderCreatorWalletBoxes() {
+      if (!currentCreatorProfile) return;
+      const cid = currentCreatorProfile.id;
+      const adj = manualPayoutAdjustments[cid] || 0;
+      const totalEarnings = Math.max(0, creatorLifetimeEarnings + adj);
+
+      const mineReqs = withdrawalRequestsList.filter((r) => r.creatorId === cid);
+      const pendingSum = mineReqs
+        .filter((r) => r.status === 'Pending')
+        .reduce((s, r) => s + Number(r.amount || 0), 0);
+      const approvedSum = mineReqs
+        .filter((r) => r.status === 'Approved')
+        .reduce((s, r) => s + Number(r.amount || 0), 0);
+
+      const currentBalance = Math.max(0, totalEarnings - approvedSum - pendingSum);
+
+      const curEl = document.getElementById('creatorWalletCurrentBalance');
+      const penEl = document.getElementById('creatorWalletPendingBalance');
+      const totEl = document.getElementById('creatorWalletTotalEarnings');
+      const appEl = document.getElementById('creatorWalletApprovedPayout');
+
+      if (curEl) curEl.textContent = `₹${currentBalance.toFixed(2)}`;
+      if (penEl) penEl.textContent = `₹${pendingSum.toFixed(2)}`;
+      if (totEl) totEl.textContent = `₹${totalEarnings.toFixed(2)}`;
+      if (appEl) appEl.textContent = `₹${approvedSum.toFixed(2)}`;
+    }
+
+    function renderCreatorOfferEarnings(convRows) {
+      const tbody = document.getElementById('creatorOfferEarningsBody');
+      tbody.innerHTML = '';
+
+      if (creatorAllOffers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No approved offers or earnings yet.</td></tr>';
+        return;
+      }
+
+      creatorAllOffers.forEach((offer) => {
+        const rows = convRows.filter((c) => c.offer_id === offer.id);
+        const sum = rows.reduce((acc, r) => acc + Number(r.payout || 0), 0);
+        const offerCode = getOfferNumericId(offer);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><span class="offer-id-pill">#${escapeHtml(offerCode)}</span> <strong>${escapeHtml(offer.name)}</strong></td>
+          <td><span class="payout-badge">₹${Number(offer.payout).toFixed(2)}</span></td>
+          <td>${rows.length}</td>
+          <td style="color:#a7f3d0; font-weight:600;">₹${sum.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCreatorOfferReports(clicks, convRows) {
+      const container = document.getElementById('creatorOfferReportsList');
+      const countBadge = document.getElementById('reportActiveOffersCount');
+      if (countBadge) countBadge.textContent = `${creatorAllOffers.length} Active`;
+      if (!container) return;
+
+      if (creatorAllOffers.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.86rem;">No active approved offers to report.</p>';
+        return;
+      }
+
+      container.innerHTML = creatorAllOffers
+        .map((offer) => {
+          const oClicks = clicks.filter((c) => c.offer_id === offer.id).length;
+          const oConvs = convRows.filter((c) => c.offer_id === offer.id);
+          const oLeads = oConvs.length;
+          const oRev = oConvs.reduce((s, r) => s + Number(r.payout || 0), 0);
+          const oCr = oClicks > 0 ? ((oLeads / oClicks) * 100).toFixed(2) : '0.00';
+          const offerCode = getOfferNumericId(offer);
+
+          return `
+            <div class="offer-item">
+              <div class="offer-head">
+                <div>
+                  <div class="offer-title"><span class="offer-id-pill">#${escapeHtml(offerCode)}</span> <span>${escapeHtml(offer.name)}</span></div>
+                  <div class="offer-url">Offer ID: #${escapeHtml(offerCode)} • Rate: ₹${Number(offer.payout).toFixed(2)}</div>
+                </div>
+                <span class="type-badge">${escapeHtml(offer.offer_type)}</span>
+              </div>
+              <div class="stats-grid-4" style="margin-bottom:0; gap:10px;">
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">CLICKS</div>
+                  <div style="font-size:1.1rem; font-weight:700;">${oClicks}</div>
+                </div>
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">LEADS</div>
+                  <div style="font-size:1.1rem; font-weight:700;">${oLeads}</div>
+                </div>
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">CR</div>
+                  <div style="font-size:1.1rem; font-weight:700;">${oCr}%</div>
+                </div>
+                <div class="eye-panel-box" style="margin:0; padding:10px 12px;">
+                  <div class="stat-label" style="margin-bottom:2px;">REVENUE</div>
+                  <div style="font-size:1.1rem; font-weight:700; color:#34d399;">₹${oRev.toFixed(2)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    let chartBuckets = [];
+    let chartPoints = [];
+    let activeChartIdx = null;
+
+    function buildChartBuckets(clicks, convs, range) {
+      const buckets = [];
+      const now = new Date();
+
+      if (range === 'today' || range === 'yesterday') {
+        const baseDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (range === 'yesterday') baseDay.setDate(baseDay.getDate() - 1);
+
+        for (let h = 0; h < 24; h += 3) {
+          const startSlot = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate(), h, 0, 0);
+          const endSlot = new Date(baseDay.getFullYear(), baseDay.getMonth(), baseDay.getDate(), h + 3, 0, 0);
+          const label = `${String(h).padStart(2, '0')}:00–${String(h + 3).padStart(2, '0')}:00`;
+
+          const cCount = clicks.filter((item) => {
+            const t = new Date(item.created_at);
+            return t >= startSlot && t < endSlot;
+          }).length;
+
+          const vCount = convs.filter((item) => {
+            const t = new Date(item.created_at);
+            return t >= startSlot && t < endSlot;
+          }).length;
+
+          buckets.push({ label, clicks: cCount, conversions: vCount });
+        }
+        return buckets;
+      }
+
+      const daysCount = range === 'last7' ? 7 : 8;
+      for (let i = daysCount - 1; i >= 0; i--) {
+        const dStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i, 0, 0, 0);
+        const dEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i + 1, 0, 0, 0);
+        const label = dStart.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+
+        const cCount = clicks.filter((item) => {
+          const t = new Date(item.created_at);
+          return t >= dStart && t < dEnd;
+        }).length;
+
+        const vCount = convs.filter((item) => {
+          const t = new Date(item.created_at);
+          return t >= dStart && t < dEnd;
+        }).length;
+
+        buckets.push({ label, clicks: cCount, conversions: vCount });
+      }
+
+      return buckets;
+    }
+
+    function drawCreatorActivityChart() {
+      const canvas = document.getElementById('creatorActivityCanvas');
+      const wrap = document.getElementById('creatorChartWrap');
+      if (!canvas || !wrap) return;
+
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      chartBuckets = buildChartBuckets(latestCreatorClicks, latestCreatorConversions, creatorSelectedRange);
+      chartPoints = [];
+      if (!chartBuckets.length) return;
+
+      const padLeft = 28;
+      const padRight = 16;
+      const padTop = 26;
+      const padBottom = 30;
+      const plotW = Math.max(10, rect.width - padLeft - padRight);
+      const plotH = Math.max(10, rect.height - padTop - padBottom);
+
+      const maxVal = Math.max(
+        1,
+        ...chartBuckets.map((b) => Math.max(b.clicks, b.conversions))
+      );
+
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.14)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padTop + (plotH * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+      }
+
+      const stepX = chartBuckets.length > 1 ? plotW / (chartBuckets.length - 1) : plotW / 2;
+      chartPoints = chartBuckets.map((b, idx) => {
+        const x = chartBuckets.length > 1 ? padLeft + idx * stepX : padLeft + plotW / 2;
+        const yClicks = padTop + plotH - (b.clicks / maxVal) * plotH;
+        const yConvs = padTop + plotH - (b.conversions / maxVal) * plotH;
+        const topPointY = Math.min(yClicks, yConvs);
+        return { x, yClicks, yConvs, topPointY, bucket: b };
+      });
+
+      if (activeChartIdx !== null && chartPoints[activeChartIdx]) {
+        const pt = chartPoints[activeChartIdx];
+        ctx.strokeStyle = 'rgba(236, 72, 153, 0.6)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pt.x, padTop);
+        ctx.lineTo(pt.x, padTop + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      chartPoints.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.yClicks);
+        else ctx.lineTo(p.x, p.yClicks);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      chartPoints.forEach((p, i) => {
+        if (i === 0) ctx.moveTo(p.x, p.yConvs);
+        else ctx.lineTo(p.x, p.yConvs);
+      });
+      ctx.stroke();
+
+      ctx.font = '10px Poppins, sans-serif';
+      ctx.textAlign = 'center';
+
+      chartPoints.forEach((p, i) => {
+        ctx.fillStyle = '#a78bfa';
+        ctx.beginPath();
+        ctx.arc(p.x, p.yClicks, activeChartIdx === i ? 5 : 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(p.x, p.yConvs, activeChartIdx === i ? 6 : 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (i % 2 === 0 || chartPoints.length <= 7) {
+          ctx.fillStyle = '#9e92c9';
+          ctx.fillText(p.bucket.label, p.x, padTop + plotH + 18);
+        }
+      });
+    }
+
+    function positionCalloutAbovePoint(pt, wrapWidth) {
+      const callout = document.getElementById('chartFloatingCallout');
+      if (!callout || !pt) return;
+
+      callout.innerHTML = `
+        <div style="font-weight:600; color:#f3efff;">${escapeHtml(pt.bucket.label)}</div>
+        <div style="color:#34d399; font-weight:600;">Conversions: ${pt.bucket.conversions}</div>
+        <div style="color:#c4b5fd; font-weight:600;">Clicks: ${pt.bucket.clicks}</div>
+      `;
+      callout.classList.remove('hidden');
+
+      const clampedX = Math.max(66, Math.min(wrapWidth - 66, pt.x));
+      const clampedY = Math.max(54, pt.topPointY);
+      callout.style.left = `${clampedX}px`;
+      callout.style.top = `${clampedY}px`;
+    }
+
+    function updateActiveChartFromPointer(clientX) {
+      const wrap = document.getElementById('creatorChartWrap');
+      if (!wrap || !chartPoints.length) return;
+
+      const rect = wrap.getBoundingClientRect();
+      const relX = clientX - rect.left;
+
+      let closestIdx = 0;
+      let minDist = Infinity;
+      chartPoints.forEach((p, idx) => {
+        const dist = Math.abs(p.x - relX);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      activeChartIdx = closestIdx;
+      drawCreatorActivityChart();
+      positionCalloutAbovePoint(chartPoints[closestIdx], rect.width);
+    }
+
+    (function initChartTouchEvents() {
+      const wrap = document.getElementById('creatorChartWrap');
+      if (!wrap) return;
+
+      wrap.addEventListener('mousemove', (e) => {
+        updateActiveChartFromPointer(e.clientX);
+      });
+      wrap.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+          updateActiveChartFromPointer(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      wrap.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          updateActiveChartFromPointer(e.touches[0].clientX);
+        }
+      }, { passive: true });
+      window.addEventListener('resize', () => {
+        if (!document.getElementById('creatorDashboard').classList.contains('hidden')) {
+          drawCreatorActivityChart();
+          if (activeChartIdx !== null && chartPoints[activeChartIdx]) {
+            const rect = wrap.getBoundingClientRect();
+            positionCalloutAbovePoint(chartPoints[activeChartIdx], rect.width);
+          }
+        }
+      });
+    })();
+
+    document.getElementById('profileNameForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentCreatorProfile) return;
+
+      const btn = document.getElementById('saveProfileNameBtn');
+      const newName = document.getElementById('profileNameInput').value.trim();
+      if (!newName) {
+        showToast('Name cannot be empty', true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ full_name: newName, name: newName })
+        .eq('id', currentCreatorProfile.id);
+
+      btn.disabled = false;
+      btn.textContent = 'Save Name';
+
+      if (error) {
+        showToast(error.message, true);
+        return;
+      }
+
+      currentCreatorProfile.full_name = newName;
+      currentCreatorProfile.name = newName;
+      applyCreatorWelcomeHeader(currentCreatorProfile);
+      showToast('Profile Name Updated');
+    });
+
+    document.getElementById('profilePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentCreatorProfile?.email) return;
+
+      const curPass = document.getElementById('currentPasswordInput').value;
+      const newPass = document.getElementById('newPasswordInput').value;
+      const confirmPass = document.getElementById('confirmPasswordInput').value;
+
+      if (newPass !== confirmPass) {
+        showToast('New Password and Confirm Password do not match', true);
+        return;
+      }
+
+      const btn = document.getElementById('updatePasswordBtn');
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+
+      const { error: reauthErr } = await supabaseClient.auth.signInWithPassword({
+        email: currentCreatorProfile.email,
+        password: curPass
+      });
+
+      if (reauthErr) {
+        btn.disabled = false;
+        btn.textContent = 'Update Password';
+        showToast('Current password is incorrect', true);
+        return;
+      }
+
+      const { error: updErr } = await supabaseClient.auth.updateUser({ password: newPass });
+
+      btn.disabled = false;
+      btn.textContent = 'Update Password';
+
+      if (updErr) {
+        showToast(updErr.message, true);
+        return;
+      }
+
+      document.getElementById('profilePasswordForm').reset();
+      showToast('Password Updated Successfully');
+    });
+
+    function selectWithdrawMethod(method) {
+      selectedWithdrawMethod = method;
+      document.getElementById('methodBtnUpi').classList.toggle('active', method === 'upi');
+      document.getElementById('methodBtnBank').classList.toggle('active', method === 'bank');
+      document.getElementById('methodBtnQr').classList.toggle('active', method === 'qr');
+
+      document.getElementById('withdrawFieldsUpi').classList.toggle('hidden', method !== 'upi');
+      document.getElementById('withdrawFieldsBank').classList.toggle('hidden', method !== 'bank');
+      document.getElementById('withdrawFieldsQr').classList.toggle('hidden', method !== 'qr');
+    }
+
+    function setQuickWithdrawAmount(amt) {
+      const inp = document.getElementById('withdrawAmount');
+      if (inp) inp.value = amt;
+    }
+
+    function handleQrFileSelection(event) {
+      const file = event.target.files?.[0];
+      const previewEl = document.getElementById('withdrawQrPreviewText');
+      if (!file) {
+        uploadedQrDataUrl = '';
+        if (previewEl) previewEl.textContent = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedQrDataUrl = String(reader.result || '');
+        if (previewEl) previewEl.textContent = `Selected QR: ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function syncCreatorWithdrawalUI() {
+      const lockedBox = document.getElementById('creatorWithdrawLockedBox');
+      const reasonEl = document.getElementById('creatorWithdrawLockedReason');
+      const formEl = document.getElementById('creatorWithdrawForm');
+
+      if (!withdrawalSystemOpen) {
+        if (lockedBox) lockedBox.classList.remove('hidden');
+        if (reasonEl) reasonEl.textContent = withdrawalSystemMessage || 'Withdrawal is currently off';
+        if (formEl) {
+          formEl.querySelectorAll('input, button').forEach((el) => {
+            el.disabled = true;
+          });
+        }
+      } else {
+        if (lockedBox) lockedBox.classList.add('hidden');
+        if (formEl) {
+          formEl.querySelectorAll('input, button').forEach((el) => {
+            el.disabled = false;
+          });
+        }
+      }
+    }
+
+    document.getElementById('creatorWithdrawForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!withdrawalSystemOpen) {
+        showToast(withdrawalSystemMessage || 'Withdrawal is currently off', true);
+        return;
+      }
+      if (!currentCreatorProfile) return;
+
+      const amountVal = parseFloat(document.getElementById('withdrawAmount').value || '0');
+      if (isNaN(amountVal) || amountVal < MIN_WITHDRAW_AMOUNT) {
+        showToast(`Minimum withdrawal is ₹${MIN_WITHDRAW_AMOUNT}. Request rejected.`, true);
+        return;
+      }
+
+      let detailsSummary = '';
+      if (selectedWithdrawMethod === 'upi') {
+        const upiVal = document.getElementById('withdrawUpiId').value.trim();
+        if (!upiVal) {
+          showToast('Please enter UPI ID', true);
+          return;
+        }
+        detailsSummary = `UPI: ${upiVal}`;
+      } else if (selectedWithdrawMethod === 'bank') {
+        const holder = document.getElementById('withdrawBankHolder').value.trim();
+        const acc = document.getElementById('withdrawBankAccount').value.trim();
+        const ifsc = document.getElementById('withdrawBankIfsc').value.trim();
+        const bankName = document.getElementById('withdrawBankName').value.trim();
+        if (!acc || !ifsc) {
+          showToast('Please enter Bank Account Number and IFSC Code', true);
+          return;
+        }
+        detailsSummary = `${bankName || 'Bank'} • A/C: ${acc} • IFSC: ${ifsc}${holder ? ` (${holder})` : ''}`;
+      } else {
+        if (!uploadedQrDataUrl) {
+          showToast('Please upload a QR code image', true);
+          return;
+        }
+        detailsSummary = 'Uploaded QR Code';
+      }
+
+      const creatorName = currentCreatorProfile.full_name || currentCreatorProfile.name || currentCreatorProfile.email;
+      withdrawalRequestsList.unshift({
+        id: 'WD_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        creatorId: currentCreatorProfile.id,
+        creatorName,
+        creatorEmail: currentCreatorProfile.email,
+        method: selectedWithdrawMethod,
+        detailsSummary,
+        qrDataUrl: selectedWithdrawMethod === 'qr' ? uploadedQrDataUrl : '',
+        amount: amountVal,
+        status: 'Pending',
+        updatedAt: formatExactDateAndSeconds(new Date())
+      });
+
+      document.getElementById('creatorWithdrawForm').reset();
+      uploadedQrDataUrl = '';
+      document.getElementById('withdrawQrPreviewText').textContent = '';
+      showToast('Withdrawal Request Submitted');
+      renderCreatorWalletBoxes();
+      renderCreatorWithdrawHistory();
+      renderAdminWithdrawalsView();
+    });
+
+    function renderCreatorWithdrawHistory() {
+      const tbody = document.getElementById('creatorWithdrawHistoryBody');
+      if (!tbody || !currentCreatorProfile) return;
+
+      const mine = withdrawalRequestsList.filter((r) => r.creatorId === currentCreatorProfile.id);
+      if (mine.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">No withdrawal requests submitted yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = mine
+        .map((r) => {
+          const amtFmt = `₹${Number(r.amount).toFixed(2)}`;
+          const badgeClass =
+            r.status === 'Approved'
+              ? 'status-approved-pill'
+              : r.status === 'Rejected'
+              ? 'status-suspended-pill'
+              : 'status-pending-pill';
+
+          const statusNote =
+            r.status === 'Approved'
+              ? `Approved (${amtFmt} Approved)`
+              : r.status === 'Rejected'
+              ? `Rejected (${amtFmt})`
+              : `Pending (${amtFmt})`;
+
+          return `
+            <tr>
+              <td><span class="pill-tag">${escapeHtml(r.method.toUpperCase())}</span></td>
+              <td style="font-size:0.78rem;">${escapeHtml(r.detailsSummary)}</td>
+              <td style="color:#a7f3d0; font-weight:600;">${escapeHtml(amtFmt)}</td>
+              <td>
+                <span class="${badgeClass}">${escapeHtml(statusNote)}</span>
+                <div style="font-size:0.7rem; color:var(--text-muted); margin-top:3px;">${escapeHtml(r.updatedAt || '')}</div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    const dateFilterBtn = document.getElementById('dateFilterBtn');
+    const dateFilterMenu = document.getElementById('dateFilterMenu');
+    dateFilterBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dateFilterMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => dateFilterMenu.classList.add('hidden'));
+
+    document.querySelectorAll('#dateFilterMenu .date-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dateFilterMenu .date-option').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        creatorSelectedRange = btn.dataset.range;
+        document.getElementById('selectedDateLabel').textContent = btn.textContent;
+        dateFilterMenu.classList.add('hidden');
+        loadCreatorStats();
+      });
+    });
+
+    async function routeAuthenticatedUser(user) {
+      const { data: profiles, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .limit(1);
+
+      if (error) {
+        showToast('DB Error: ' + error.message, true);
+        await supabaseClient.auth.signOut();
+        return;
+      }
+
+      let profile = profiles && profiles[0];
+      if (!profile) {
+        const fallbackRole = normalizeRole(user.user_metadata?.role);
+        const fallbackName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'Partner';
+        await syncCreatedUserRoleInBackend(user.id, user.email, fallbackName, fallbackRole);
+        const generatedCode = 'PRT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        profile = {
+          id: user.id,
+          email: user.email,
+          full_name: fallbackName,
+          role: fallbackRole,
+          partner_code: generatedCode,
+          status: 'active',
+          is_suspended: false
+        };
+      }
+
+      if (isUserSuspended(profile)) {
+        showToast('Account is suspended.', true);
+        await supabaseClient.auth.signOut();
+        return;
+      }
+
+      const resolvedRole = normalizeRole(profile.role || user.user_metadata?.role);
+      const normalizedProfile = { ...profile, role: resolvedRole };
+
+      if (resolvedRole === 'admin' || resolvedRole === 'publisher') {
+        await initStaffDashboard(normalizedProfile);
+      } else {
+        await initCreatorDashboard(normalizedProfile);
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+
+      if (error) {
+        showToast(error.message, true);
+        return;
+      }
+
+      if (data?.user) {
+        await routeAuthenticatedUser(data.user);
+      }
+    });
+
+    async function handleSignOut() {
+      closeSideDrawer();
+      closeAddUserModal();
+      closeBalanceModal();
+      closeOfferApproveModal();
+      await supabaseClient.auth.signOut();
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('creatorDashboard').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      showToast('Signed out successfully');
+    }
+
+    document.getElementById('adminSignOutBtn').addEventListener('click', handleSignOut);
+
+    (async function boot() {
+      const isPostback = await handleIncomingPostbackOnly();
+      if (isPostback) return;
+
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session?.user) {
+        await routeAuthenticatedUser(session.user);
+      }
+    })();
+  </script>
+</body>
+</html>
