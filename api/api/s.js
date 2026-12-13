@@ -62,7 +62,6 @@ export default async function handler(req, res) {
     const clickId = `CLK_${crypto.randomUUID().replace(/-/g, "")}`;
     const currentClicks = Number(link.clicks_count || 0);
 
-    // 1. Shortlink ka click count badhao
     await fetch(`${baseUrl}/rest/v1/shortlinks?id=eq.${encodeURIComponent(link.id)}`, {
       method: "PATCH",
       headers: {
@@ -70,22 +69,6 @@ export default async function handler(req, res) {
         Prefer: "return=minimal"
       },
       body: JSON.stringify({ clicks_count: currentClicks + 1 })
-    });
-
-    // 2. Click ID ko clicks table mein save karo (agar table bani hai)
-    await fetch(`${baseUrl}/rest/v1/clicks`, {
-      method: "POST",
-      headers: {
-        ...headers,
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({
-        click_id: clickId,
-        shortlink_id: link.id,
-        slug: link.slug || slug,
-        partner_code: link.partner_code || null,
-        offer_code: link.offer_code || null
-      })
     });
 
     const offerCode = String(link.offer_code || "").trim();
@@ -101,6 +84,7 @@ export default async function handler(req, res) {
     params.set("slug", link.slug || slug);
     params.set("sub1", link.slug || slug);
     params.set("click_id", clickId);
+    params.set("shortlink_id", String(link.id));
 
     return res.redirect(302, `/api/go?${params.toString()}`);
   } catch (error) {
