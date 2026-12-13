@@ -1,288 +1,232 @@
 const crypto = require("crypto");
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "")
-  .trim()
-  .replace(/\/+$/, "");
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const SUPABASE_KEY = (
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  ""
+).trim();
 
-const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-
-function isUuid(value) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    String(value || "")
+function isUuid(val) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    String(val || "").trim()
   );
 }
 
-function pickFirst(row, keys) {
+function parseJsonSafe(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text };
+  }
+}
+
+async function fetchFirstRow(url, headers) {
+  try {
+    const res = await fetch(url, { headers });
+    if (!res.ok) return null;
+    const data = parseJsonSafe(await res.text());
+    return Array.isArray(data) && data.length > 0 ? data[0] : null;
+  } catch {
+    return null;
+  }
+}
+
+function pickFirst(obj, keys) {
+  if (!obj || typeof obj !== "object") return "";
   for (const key of keys) {
-    const value = row?.[key];
-    if (value !== undefined && value !== null && String(value).trim()) {
-      return String(value).trim();
+    if (obj[key] !== undefined && obj[key] !== null && String(obj[key]).trim() !== "") {
+      return String(obj[key]).trim();
     }
   }
   return "";
 }
 
+function buildRedirectUrl(rawUrl, clickId, sub1, sub2) {
+  let target = String(rawUrl || "").trim();
+  if (!target) return "";
+  if (!/^https?:\/\//i.test(target)) {
+    target = `https://${target}`;
+  }
+
+  target = target
+    .replace(/\{click_id\}/gi, encodeURIComponent(clickId))
+    .replace(/\{aff_click_id\}/gi, encodeURIComponent(clickId))
+    .replace(/\{sub1\}/gi, encodeURIComponent(sub1 || ""))
+    .replace(/\{sub2\}/gi, encodeURIComponent(sub2 || ""));
+
+  try {
+    const parsed = new URL(target);
+    if (!parsed.searchParams.has("aff_click_id") && !parsed.searchParams.has("click_id")) {
+      parsed.searchParams.set("aff_click_id", clickId);
+    }
+    if (sub1 && !parsed.searchParams.has("sub1")) parsed.searchParams.set("sub1", sub1);
+    if (sub2 && !parsed.searchParams.has("sub2")) parsed.searchParams.set("sub2", sub2);
+    return parsed.toString();
+  } catch {
+    const sep = target.includes("?") ? "&" : "?";
+    return `${target}${sep}aff_click_id=${encodeURIComponent(clickId)}`;
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "GET") {
-    return res.status(405).json({
-      success: false,
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ success: false, error: "Method not allowed" });
   }
 
   try {
-    if (!SUPABASE_URL || !SERVICE_KEY) {
-      throw new Error("Missing Supabase server environment");
-    }
-
-    const q = req.query || {};
-
-    const partnerCode = String(q.partner_code || q.u || "").trim();
-    const offerCode = String(q.offer_code || q.o || "").trim();
-    const clickId = String(q.click_id || "").trim() ||
-      `CLK_${crypto.randomUUID().replace(/-/g, "")}`;
-
-    const slug = String(q.slug || q.sub1 || "").trim();
-    const shortlinkId = String(q.shortlink_id || "").trim();
-
-    if (!partnerCode || !offerCode) {
-      return res.status(400).json({
-        success: false,
-        error: "partner_code and offer_code are required"
-      });
+    if (!SUPABASE_URL || !SUPABASE_KEY) {
+      return res.status(500).json({ success: false, error: "Missing Supabase env" });
     }
 
     const headers = {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`,
-      "Content-Type": "application/json"
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      Accept: "application/json"
     };
 
-    async function db(path, options = {}) {
-      const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/${path}`,
-        {
-          ...options,
-          headers: {
-            ...headers,
-            ...(options.headers || {})
-          }
-        }
+    const q = req.query || {};
+    const partnerCodeInput = String(
+      q.partner_code || q.u || q.user || q.user_code || ""
+    ).trim();
+    const offerCodeInput = String(
+      q.offer_code || q.o || q.offer || q.slug || q.id || ""
+    ).trim();
+    const explicitOfferId = String(q.offer_id || "").trim();
+    const explicitCreatorId = String(q.creator_id || "").trim();
+    const shortlinkId = String(q.shortlink_id || "").trim();
+    const slug = String(q.slug || q.sub1 || "").trim();
+    const sub1 = String(q.sub1 || "").trim();
+    const sub2 = String(q.sub2 || "").trim();
+
+    let offerRow = null;
+    if (isUuid(explicitOfferId)) {
+      offerRow = await fetchFirstRow(
+        `${SUPABASE_URL}/rest/v1/offers?id=eq.${encodeURIComponent(explicitOfferId)}&select=*&limit=1`,
+        headers
       );
+    }
 
-      const text = await response.text();
-      let data = null;
-
-      try {
-        data = text ? JSON.parse(text) : null;
-      } catch {
-        data = { message: text };
+    if (!offerRow && offerCodeInput) {
+      const enc = encodeURIComponent(offerCodeInput);
+      const urls = [
+        `${SUPABASE_URL}/rest/v1/offers?offer_code=ilike.${enc}&select=*&limit=1`,
+        `${SUPABASE_URL}/rest/v1/offers?code=ilike.${enc}&select=*&limit=1`,
+        `${SUPABASE_URL}/rest/v1/offers?slug=ilike.${enc}&select=*&limit=1`
+      ];
+      if (isUuid(offerCodeInput)) {
+        urls.unshift(`${SUPABASE_URL}/rest/v1/offers?id=eq.${enc}&select=*&limit=1`);
       }
+      for (const u of urls) {
+        const found = await fetchFirstRow(u, headers);
+        if (found) {
+          offerRow = found;
+          break;
+        }
+      }
+    }
 
-      if (!response.ok) {
-        throw new Error(
-          data?.message || `Supabase error ${response.status}`
+    if (!offerRow && slug) {
+      const slRow = await fetchFirstRow(
+        `${SUPABASE_URL}/rest/v1/shortlinks?slug=ilike.${encodeURIComponent(slug)}&select=offer_code,partner_code&limit=1`,
+        headers
+      );
+      if (slRow?.offer_code) {
+        offerRow = await fetchFirstRow(
+          `${SUPABASE_URL}/rest/v1/offers?offer_code=ilike.${encodeURIComponent(slRow.offer_code)}&select=*&limit=1`,
+          headers
         );
       }
-
-      return data;
     }
 
-    // 1. Find creator in profiles (UUID ID).
-    const profileQuery = new URLSearchParams({
-      select: "id,partner_code,role,status,is_suspended,owner_code",
-      partner_code: `eq.${partnerCode}`,
-      limit: "1"
-    });
-
-    const profiles = await db(`profiles?${profileQuery}`);
-    const creator = profiles?.[0];
-
-    if (!creator || !isUuid(creator.id)) {
-      return res.status(404).json({
-        success: false,
-        error: "Creator profile not found"
-      });
+    if (!offerRow) {
+      offerRow = await fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?select=*&limit=1`, headers);
     }
 
-    if (String(creator.role).toLowerCase() !== "creator") {
-      return res.status(403).json({
-        success: false,
-        error: "Partner code does not belong to a creator"
-      });
+    if (!offerRow) {
+      return res.status(404).json({ success: false, error: "Offer not found" });
     }
 
-    if (
-      creator.is_suspended === true ||
-      String(creator.status || "").toLowerCase() === "suspended"
-    ) {
-      return res.status(403).json({
-        success: false,
-        error: "Creator account is suspended"
-      });
-    }
-
-    // 2. Find offer by offer_code.
-    const offerQuery = new URLSearchParams({
-      select: "*",
-      offer_code: `eq.${offerCode}`,
-      limit: "1"
-    });
-
-    const offers = await db(`offers?${offerQuery}`);
-    const offer = offers?.[0];
-
-    if (!offer || !isUuid(offer.id)) {
-      return res.status(404).json({
-        success: false,
-        error: "Offer not found or offer ID is invalid"
-      });
-    }
-
-    if (
-      String(offer.status || "").toLowerCase() !== "active" ||
-      offer.is_paused === true
-    ) {
-      return res.status(410).json({
-        success: false,
-        error: "Offer is not active"
-      });
-    }
-
-    // 3. Find active assignment for this creator and offer.
-    const assignmentQuery = new URLSearchParams({
-      select: "id,offer_id,creator_id,publisher_id,network_payout,creator_payout,status",
-      offer_id: `eq.${offer.id}`,
-      creator_id: `eq.${creator.id}`,
-      status: "eq.active",
-      limit: "1"
-    });
-
-    const assignments = await db(`assignments?${assignmentQuery}`);
-    const assignment = assignments?.[0];
-
-    if (
-      !assignment ||
-      !isUuid(assignment.id) ||
-      String(assignment.offer_id) !== String(offer.id) ||
-      String(assignment.creator_id) !== String(creator.id)
-    ) {
-      return res.status(403).json({
-        success: false,
-        error: "No active assignment for this creator and offer"
-      });
-    }
-
-    // 4. Resolve destination URL.
-    const destination = pickFirst(offer, [
-      "url",
-      "offer_url",
+    const rawOfferUrl = pickFirst(offerRow, [
       "tracking_url",
-      "destination_url"
+      "offer_url",
+      "url",
+      "target_url",
+      "destination_url",
+      "link"
     ]);
 
-    if (!destination) {
-      return res.status(400).json({
-        success: false,
-        error: "Offer destination URL is missing"
-      });
+    if (!rawOfferUrl) {
+      return res.status(400).json({ success: false, error: "Offer target URL missing" });
     }
 
-    let target;
-
-    try {
-      target = new URL(
-        /^https?:\/\//i.test(destination)
-          ? destination
-          : `https://${destination}`
+    let profileRow = null;
+    if (isUuid(explicitCreatorId)) {
+      profileRow = await fetchFirstRow(
+        `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(explicitCreatorId)}&select=id,partner_code&limit=1`,
+        headers
       );
-    } catch {
-      return res.status(400).json({
-        success: false,
-        error: "Offer destination URL is invalid"
-      });
+    }
+    if (!profileRow && partnerCodeInput) {
+      profileRow = await fetchFirstRow(
+        `${SUPABASE_URL}/rest/v1/profiles?partner_code=ilike.${encodeURIComponent(partnerCodeInput)}&select=id,partner_code&limit=1`,
+        headers
+      );
+    }
+    if (!profileRow) {
+      profileRow = await fetchFirstRow(`${SUPABASE_URL}/rest/v1/profiles?select=id,partner_code&limit=1`, headers);
     }
 
-    // Pass TrackLo click ID to the affiliate network.
-    target.searchParams.set("aff_click_id", clickId);
+    const clickId =
+      String(q.click_id || "").trim() ||
+      `CLK_${Date.now()}_${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
-    // 5. Create a privacy-preserving visitor hash.
-    const forwardedFor = String(req.headers["x-forwarded-for"] || "");
-    const ip = forwardedFor.split(",")[0].trim();
-    const userAgent = String(req.headers["user-agent"] || "");
-
-    const hashSecret =
-      process.env.CLICK_HASH_SECRET || SERVICE_KEY;
-
-    const visitorHash = crypto
-      .createHmac("sha256", hashSecret)
-      .update(`${ip}|${userAgent}`)
-      .digest("hex");
-
-    const visitorQuery = new URLSearchParams({
-      select: "id",
-      offer_id: `eq.${offer.id}`,
-      creator_id: `eq.${creator.id}`,
-      visitor_hash: `eq.${visitorHash}`,
-      created_at: `gte.${new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()}`,
-      limit: "1"
-    });
-
-    const previousClicks = await db(`clicks?${visitorQuery}`);
-    const isUnique = !previousClicks?.length;
-
-    // 6. Insert click using only columns in your supplied clicks schema.
-    const clickPayload = {
-      click_id: clickId,
-      offer_id: offer.id,
-      creator_id: creator.id,
-      assignment_id: assignment.id,
-      visitor_hash: visitorHash,
-      is_unique: isUnique,
-      partner_code: creator.partner_code,
-      offer_code: String(offer.offer_code || offerCode),
-      slug: slug || null,
-      shortlink_id: shortlinkId || null,
-      partner_id: assignment.publisher_id
-        ? String(assignment.publisher_id)
-        : null,
-      payout: Number(assignment.creator_payout || 0)
-    };
-
-    const inserted = await db("clicks?select=id", {
-      method: "POST",
-      headers: {
-        Prefer: "return=representation"
-      },
-      body: JSON.stringify(clickPayload)
-    });
-
-    if (!inserted?.length) {
-      throw new Error("Click insert returned no record");
+    let assignmentRow = null;
+    if (isUuid(offerRow?.id) && isUuid(profileRow?.id)) {
+      assignmentRow = await fetchFirstRow(
+        `${SUPABASE_URL}/rest/v1/assignments?offer_id=eq.${encodeURIComponent(offerRow.id)}&creator_id=eq.${encodeURIComponent(profileRow.id)}&select=id,creator_payout,network_payout&limit=1`,
+        headers
+      );
     }
 
-    // 7. Increment shortlink counter atomically via SQL RPC.
-    if (isUuid(shortlinkId)) {
-      try {
-        await db("rpc/increment_shortlink_clicks", {
-          method: "POST",
-          body: JSON.stringify({
-            p_shortlink_id: shortlinkId
-          })
-        });
-      } catch (error) {
-        console.error("Shortlink counter update failed:", error.message);
-      }
+    if (isUuid(offerRow?.id) && isUuid(profileRow?.id)) {
+      const payoutVal = Number(
+        assignmentRow?.creator_payout ??
+          pickFirst(offerRow, ["creator_payout", "payout", "amount"]) ??
+          0
+      );
+      const resolvedCode = String(profileRow.partner_code || partnerCodeInput || "").trim();
+
+      await fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
+        method: "POST",
+        headers: { ...headers, Prefer: "return=minimal" },
+        body: JSON.stringify({
+          click_id: clickId,
+          offer_id: offerRow.id,
+          creator_id: profileRow.id,
+          assignment_id: isUuid(assignmentRow?.id) ? assignmentRow.id : null,
+          is_unique: true,
+          partner_code: resolvedCode || null,
+          offer_code: pickFirst(offerRow, ["offer_code", "code", "slug"]) || offerCodeInput || null,
+          slug: slug || null,
+          partner_id: resolvedCode || null,
+          user_code: resolvedCode || null,
+          payout: Number.isFinite(payoutVal) ? payoutVal : 0,
+          shortlink_id: shortlinkId || null
+        })
+      }).catch(() => {});
     }
 
-    return res.redirect(302, target.toString());
-  } catch (error) {
-    console.error("TrackLo go error:", error.message);
-
+    const finalRedirectUrl = buildRedirectUrl(rawOfferUrl, clickId, sub1, sub2);
+    res.writeHead(302, { Location: finalRedirectUrl });
+    return res.end();
+  } catch (err) {
     return res.status(500).json({
       success: false,
-      error: "Click tracking failed",
-      details: error.message
+      error: "Redirect failed",
+      details: err && err.message ? err.message : String(err)
     });
   }
 };
