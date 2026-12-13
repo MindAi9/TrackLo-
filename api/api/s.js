@@ -1,98 +1,86 @@
-import crypto from "crypto";
+const crypto = require("crypto");
 
-function parseJsonSafe(text) {
-  if (!text) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return { message: text };
-  }
+const SUPABASE_URL = (process.env.SUPABASE_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
+
+const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+
+function sendError(res, status, error) {
+  return res.status(status).json({
+    success: false,
+    error
+  });
 }
 
-export default async function handler(req, res) {
+module.exports = async (req, res) => {
   if (req.method !== "GET") {
-    return res.status(405).json({ success: false, error: "Method not allowed" });
+    return sendError(res, 405, "Method not allowed");
   }
 
   try {
-    const slug = String(req.query?.slug || "")
-      .trim()
-      .replace(/^\/+/, "");
-
-    if (!slug) {
-      return res.status(400).json({ success: false, error: "Slug is required" });
+    if (!SUPABASE_URL || !SERVICE_KEY) {
+      throw new Error("Missing Supabase server environment");
     }
 
-    const baseUrl = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
-    const key = (
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.SUPABASE_ANON_KEY ||
-      ""
-    ).trim();
+    const slug = String(req.query?.slug || "")
+      .trim()
+      .toLowerCase();
 
-    if (!baseUrl || !key) {
-      throw new Error("Missing Supabase environment");
+    if (!slug || !/^[a-z0-9_-]{2,80}$/.test(slug)) {
+      return sendError(res, 400, "Invalid slug");
     }
 
     const headers = {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json"
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`
     };
 
-    const r = await fetch(
-      `${baseUrl}/rest/v1/shortlinks?select=id,slug,partner_code,offer_code,is_active,clicks_count&slug=ilike.${encodeURIComponent(slug)}&limit=1`,
+    const query = new URLSearchParams({
+      select: "id,slug,partner_code,offer_code,is_active",
+      slug: `eq.${slug}`,
+      limit: "1"
+    });
+
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/shortlinks?${query}`,
       { headers }
     );
 
-    const rows = parseJsonSafe(await r.text());
-    if (!r.ok) {
-      throw new Error(rows?.message || `Database error ${r.status}`);
+    const text = await response.text();
+    const rows = text ? JSON.parse(text) : [];
+
+    if (!response.ok) {
+      throw new Error(rows?.message || "Shortlink lookup failed");
     }
 
     const link = rows?.[0];
+
     if (!link) {
-      return res.status(404).json({ success: false, error: "Short link not found" });
+      return sendError(res, 404, "Short link not found");
     }
 
-    if (link.is_active === false) {
-      return res.status(410).json({ success: false, error: "Short link disabled" });
+    if (link.is_active !== true) {
+      return sendError(res, 410, "Short link is disabled");
+    }
+
+    if (!link.partner_code || !link.offer_code) {
+      return sendError(res, 400, "Shortlink is missing partner or offer code");
     }
 
     const clickId = `CLK_${crypto.randomUUID().replace(/-/g, "")}`;
-    const currentClicks = Number(link.clicks_count || 0);
 
-    await fetch(`${baseUrl}/rest/v1/shortlinks?id=eq.${encodeURIComponent(link.id)}`, {
-      method: "PATCH",
-      headers: {
-        ...headers,
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({ clicks_count: currentClicks + 1 })
+    const params = new URLSearchParams({
+      partner_code: link.partner_code,
+      offer_code: link.offer_code,
+      click_id: clickId,
+      slug: link.slug,
+      shortlink_id: String(link.id)
     });
-
-    const offerCode = String(link.offer_code || "").trim();
-    const partnerCode = String(link.partner_code || "").trim();
-
-    if (!offerCode) {
-      return res.status(404).json({ success: false, error: "Offer code missing on shortlink" });
-    }
-
-    const params = new URLSearchParams();
-    if (partnerCode) params.set("partner_code", partnerCode);
-    params.set("offer_code", offerCode);
-    params.set("slug", link.slug || slug);
-    params.set("sub1", link.slug || slug);
-    params.set("click_id", clickId);
-    params.set("shortlink_id", String(link.id));
 
     return res.redirect(302, `/api/go?${params.toString()}`);
   } catch (error) {
-    console.error("Shortlink error:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Shortlink redirect failed",
-      details: error.message
-    });
+    console.error("TrackLo shortlink error:", error.message);
+    return sendError(res, 500, "Shortlink redirect failed");
   }
-}
+};
