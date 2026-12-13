@@ -133,7 +133,17 @@ module.exports = async (req, res) => {
       });
     }
 
-    const clickId = "CLK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    // Active assignment bhi nikalo taaki postback.js 100% match kare
+    let assignmentRow = null;
+    if (offerRow?.id && userRow?.id) {
+      assignmentRow = await fetchFirstRow(
+        `${SUPABASE_URL}/rest/v1/assignments?offer_id=eq.${encodeURIComponent(offerRow.id)}&creator_id=eq.${encodeURIComponent(userRow.id)}&status=eq.active&select=*&limit=1`
+      );
+    }
+
+    const clickId =
+      String(q.click_id || "").trim() ||
+      "CLK_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8).toUpperCase();
     const finalUrl = buildRedirectUrl(rawOfferUrl, clickId, sub1, sub2);
 
     const resolvedPartnerCode =
@@ -143,7 +153,7 @@ module.exports = async (req, res) => {
     const resolvedOfferCode =
       pickFirst(offerRow, ["offer_code", "code", "slug"]) || o;
     const payoutVal = Number(
-      pickFirst(offerRow, ["payout", "user_payout", "creator_payout", "amount"]) || 0
+      pickFirst(assignmentRow || offerRow, ["creator_payout", "payout", "user_payout", "amount"]) || 0
     );
 
     const clickPayload = {
@@ -155,12 +165,9 @@ module.exports = async (req, res) => {
       payout: Number.isFinite(payoutVal) ? payoutVal : 0
     };
 
-    if (userRow?.id && isUuid(userRow.id)) {
-      clickPayload.creator_id = userRow.id;
-    }
-    if (offerRow?.id && isUuid(offerRow.id)) {
-      clickPayload.offer_id = offerRow.id;
-    }
+    if (userRow?.id) clickPayload.creator_id = String(userRow.id);
+    if (offerRow?.id) clickPayload.offer_id = String(offerRow.id);
+    if (assignmentRow?.id) clickPayload.assignment_id = String(assignmentRow.id);
 
     const insRes = await fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
       method: "POST",
@@ -188,3 +195,4 @@ module.exports = async (req, res) => {
     });
   }
 };
+    
