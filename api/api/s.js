@@ -1,3 +1,5 @@
+import crypto from "crypto";
+
 function parseJsonSafe(text) {
   if (!text) return null;
   try {
@@ -5,12 +7,6 @@ function parseJsonSafe(text) {
   } catch {
     return { message: text };
   }
-}
-
-function isUuid(val) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    String(val || "").trim()
-  );
 }
 
 export default async function handler(req, res) {
@@ -38,15 +34,15 @@ export default async function handler(req, res) {
       throw new Error("Missing Supabase environment");
     }
 
+    const headers = {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json"
+    };
+
     const r = await fetch(
       `${baseUrl}/rest/v1/shortlinks?select=id,slug,partner_code,offer_code,is_active,clicks_count&slug=ilike.${encodeURIComponent(slug)}&limit=1`,
-      {
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json"
-        }
-      }
+      { headers }
     );
 
     const rows = parseJsonSafe(await r.text());
@@ -63,20 +59,34 @@ export default async function handler(req, res) {
       return res.status(410).json({ success: false, error: "Short link disabled" });
     }
 
+    const clickId = `CLK_${crypto.randomUUID().replace(/-/g, "")}`;
     const currentClicks = Number(link.clicks_count || 0);
-    await fetch(
-      `${baseUrl}/rest/v1/shortlinks?id=eq.${encodeURIComponent(link.id)}`,
-      {
-        method: "PATCH",
-        headers: {
-          apikey: key,
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
-        },
-        body: JSON.stringify({ clicks_count: currentClicks + 1 })
-      }
-    ).catch(() => {});
+
+    // 1. Shortlink ka click count badhao
+    await fetch(`${baseUrl}/rest/v1/shortlinks?id=eq.${encodeURIComponent(link.id)}`, {
+      method: "PATCH",
+      headers: {
+        ...headers,
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({ clicks_count: currentClicks + 1 })
+    });
+
+    // 2. Click ID ko clicks table mein save karo (agar table bani hai)
+    await fetch(`${baseUrl}/rest/v1/clicks`, {
+      method: "POST",
+      headers: {
+        ...headers,
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({
+        click_id: clickId,
+        shortlink_id: link.id,
+        slug: link.slug || slug,
+        partner_code: link.partner_code || null,
+        offer_code: link.offer_code || null
+      })
+    });
 
     const offerCode = String(link.offer_code || "").trim();
     const partnerCode = String(link.partner_code || "").trim();
@@ -90,6 +100,7 @@ export default async function handler(req, res) {
     params.set("offer_code", offerCode);
     params.set("slug", link.slug || slug);
     params.set("sub1", link.slug || slug);
+    params.set("click_id", clickId);
 
     return res.redirect(302, `/api/go?${params.toString()}`);
   } catch (error) {
