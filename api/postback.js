@@ -11,7 +11,9 @@ module.exports = async (req, res) => {
       req.method === "POST" && req.body
         ? typeof req.body === "object"
           ? req.body
-          : Object.fromEntries(new URLSearchParams(String(req.body)))
+          : Object.fromEntries(
+              new URLSearchParams(String(req.body))
+            )
         : {};
 
     const getValue = (key) => req.query?.[key] ?? body[key] ?? "";
@@ -26,14 +28,17 @@ module.exports = async (req, res) => {
       .trim()
       .replace(/\/+$/, "");
 
-    const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-    const postbackSecret = (process.env.POSTBACK_SECRET || "").trim();
+    const serviceKey =
+      (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
-    if (!baseUrl || !serviceKey || !postbackSecret) {
+    const expectedSecret =
+      (process.env.POSTBACK_SECRET || "").trim();
+
+    if (!baseUrl || !serviceKey || !expectedSecret) {
       throw new Error("Server environment is incomplete");
     }
 
-    if (!secret || secret !== postbackSecret) {
+    if (!secret || secret !== expectedSecret) {
       return res.status(401).json({
         success: false,
         error: "Invalid postback secret"
@@ -82,23 +87,24 @@ module.exports = async (req, res) => {
       return data;
     }
 
+    // 1. Find original click.
     const clickQuery = new URLSearchParams({
-      select: "id,click_id,offer_id,creator_id,assignment_id",
+      select: "id,click_id,offer_id,creator_id,assignment_id,partner_code,offer_code",
       click_id: `eq.${clickId}`,
       limit: "1"
     });
 
     const clicks = await db(`clicks?${clickQuery}`);
+    const click = clicks?.[0];
 
-    if (!clicks?.length) {
+    if (!click) {
       return res.status(404).json({
         success: false,
         error: "Click not found"
       });
     }
 
-    const click = clicks[0];
-
+    // 2. Avoid recording the same conversion twice.
     const existingQuery = new URLSearchParams({
       select: "id,click_id,status,payout",
       click_id: `eq.${click.click_id}`,
@@ -116,29 +122,22 @@ module.exports = async (req, res) => {
       });
     }
 
-    let assignment = null;
-
-    if (click.assignment_id) {
-      const assignmentQuery = new URLSearchParams({
-        select: "id,offer_id,creator_id,network_payout,creator_payout,status",
-        id: `eq.${click.assignment_id}`,
-        limit: "1"
+    if (!click.assignment_id) {
+      return res.status(403).json({
+        success: false,
+        error: "Click has no assignment ID"
       });
-
-      const rows = await db(`assignments?${assignmentQuery}`);
-      assignment = rows?.[0] || null;
-    } else {
-      const assignmentQuery = new URLSearchParams({
-        select: "id,offer_id,creator_id,network_payout,creator_payout,status",
-        offer_id: `eq.${click.offer_id}`,
-        creator_id: `eq.${click.creator_id}`,
-        status: "eq.active",
-        limit: "1"
-      });
-
-      const rows = await db(`assignments?${assignmentQuery}`);
-      assignment = rows?.[0] || null;
     }
+
+    // 3. Verify the assignment.
+    const assignmentQuery = new URLSearchParams({
+      select: "id,offer_id,creator_id,network_payout,creator_payout,status",
+      id: `eq.${click.assignment_id}`,
+      limit: "1"
+    });
+
+    const assignments = await db(`assignments?${assignmentQuery}`);
+    const assignment = assignments?.[0];
 
     if (
       !assignment ||
@@ -152,52 +151,38 @@ module.exports = async (req, res) => {
       });
     }
 
-    const networkRevenue = Number(assignment.network_payout);
+    const creatorPayout = Number(assignment.creator_payout);
 
-    if (!Number.isFinite(networkRevenue) || networkRevenue <= 0) {
+    if (!Number.isFinite(creatorPayout) || creatorPayout < 0) {
       return res.status(400).json({
         success: false,
-        error: "Valid network payout is not set"
+        error: "Invalid creator payout"
       });
     }
 
-    const creatorEarnings = Number(assignment.creator_payout || 0);
-    const platformProfit = Number(
-      (networkRevenue - creatorEarnings).toFixed(2)
-    );
-
-    const rawParams = {
-      sub_aff_id: String(getValue("sub_aff_id") || ""),
-      offerid: String(getValue("offerid") || ""),
-      event_name: String(getValue("event_name") || ""),
-      ip: String(getValue("ip") || "")
+    // 4. Insert using only columns in your conversions schema.
+    const payload = {
+      click_id: click.click_id,
+      offer_id: click.offer_id,
+      creator_id: click.creator_id,
+      payout: creatorPayout,
+      status: "pending",
+      partner_code: click.partner_code || null,
+      offer_code: click.offer_code || null
     };
 
-    const result = await db("conversions", {
+    const result = await db("conversions?select=id,click_id,status,payout", {
       method: "POST",
-      headers: { Prefer: "return=representation" },
-      body: JSON.stringify({
-        click_id: click.click_id,
-        offer_id: click.offer_id,
-        creator_id: click.creator_id,
-        assignment_id: assignment.id,
-        payout: networkRevenue,
-        status: "pending",
-        raw_params: rawParams
-      })
+      headers: {
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify(payload)
     });
 
     return res.status(200).json({
       success: true,
       duplicate: false,
       message: "Conversion recorded for review",
-      earnings_breakdown: {
-        network_revenue: networkRevenue,
-        creator_earnings: creatorEarnings,
-        platform_profit: platformProfit,
-        confirmed_earnings: 0,
-        status: "pending"
-      },
       conversion: result?.[0] || null
     });
   } catch (error) {
