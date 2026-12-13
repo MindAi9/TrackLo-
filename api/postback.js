@@ -1,208 +1,167 @@
-module.exports = async (req, res) => {
-  if (!["GET", "POST"].includes(req.method)) {
-    return res.status(405).json({
-      success: false,
-      error: "Method not allowed"
-    });
-  }
+const crypto = require("crypto");
 
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+const POSTBACK_SECRET = String(process.env.POSTBACK_SECRET || "").trim();
+
+function parseJsonSafe(text) {
+  if (!text) return null;
   try {
-    const body =
-      req.method === "POST" && req.body
-        ? typeof req.body === "object"
-          ? req.body
-          : Object.fromEntries(
-              new URLSearchParams(String(req.body))
-            )
-        : {};
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
 
-    const getValue = (key) => req.query?.[key] ?? body[key] ?? "";
-
-    const clickId = String(
-      getValue("click_id") || getValue("aff_click_id")
-    ).trim();
-
-    const secret = String(getValue("secret")).trim();
-
-    const baseUrl = (process.env.SUPABASE_URL || "")
-      .trim()
-      .replace(/\/+$/, "");
-
-    const serviceKey =
-      (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-
-    const expectedSecret =
-      (process.env.POSTBACK_SECRET || "").trim();
-
-    if (!baseUrl || !serviceKey || !expectedSecret) {
-      throw new Error("Server environment is incomplete");
+module.exports = async (req, res) => {
+  try {
+    if (!SUPABASE_URL || !SERVICE_KEY) {
+      return res.status(500).json({ success: false, error: "Server Supabase configuration missing" });
     }
 
-    if (!secret || secret !== expectedSecret) {
-      return res.status(401).json({
-        success: false,
-        error: "Invalid postback secret"
-      });
-    }
+    const q = { ...(req.query || {}), ...(typeof req.body === "object" && req.body ? req.body : {}) };
+    const clickId = String(q.click_id || q.aff_click_id || "").trim();
+    const secret = String(q.secret || q.key || q.token || "").trim();
+    const rawPayout = q.payout ?? q.amount ?? q.revenue;
 
     if (!clickId) {
-      return res.status(400).json({
-        success: false,
-        error: "click_id or aff_click_id is required"
-      });
+      return res.status(400).json({ success: false, error: "Missing click_id" });
+    }
+
+    if (POSTBACK_SECRET && secret !== POSTBACK_SECRET) {
+      return res.status(403).json({ success: false, error: "Invalid postback secret" });
     }
 
     const headers = {
-      apikey: serviceKey,
-      Authorization: `Bearer ${serviceKey}`,
-      "Content-Type": "application/json"
+      apikey: SERVICE_KEY,
+      Authorization: `Bearer ${SERVICE_KEY}`,
+      "Content-Type": "application/json",
+      Accept: "application/json"
     };
 
-    async function db(path, options = {}) {
-      const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
-        ...options,
-        headers: {
-          ...headers,
-          ...(options.headers || {})
-        }
-      });
+    // 1. Click ढूँढो
+    const clickRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/clicks?select=*&click_id=eq.${encodeURIComponent(clickId)}&limit=1`,
+      { headers }
+    );
+    const clicks = parseJsonSafe(await clickRes.text());
+    const clickRow = Array.isArray(clicks) ? clicks[0] : null;
 
-      const text = await response.text();
-      let data = null;
-
-      try {
-        data = text ? JSON.parse(text) : null;
-      } catch {
-        data = { message: text };
-      }
-
-      if (!response.ok) {
-        const error = new Error(
-          data?.message || `Supabase error ${response.status}`
-        );
-        error.code = data?.code;
-        throw error;
-      }
-
-      return data;
+    if (!clickRow) {
+      return res.status(404).json({ success: false, error: "Click not found" });
     }
 
-    // 1. Find original click.
-    const clickQuery = new URLSearchParams({
-      select: "id,click_id,offer_id,creator_id,assignment_id,partner_code,offer_code",
-      click_id: `eq.${clickId}`,
-      limit: "1"
-    });
-
-    const clicks = await db(`clicks?${clickQuery}`);
-    const click = clicks?.[0];
-
-    if (!click) {
-      return res.status(404).json({
-        success: false,
-        error: "Click not found"
-      });
-    }
-
-    // 2. Avoid recording the same conversion twice.
-    const existingQuery = new URLSearchParams({
-      select: "id,click_id,status,payout",
-      click_id: `eq.${click.click_id}`,
-      limit: "1"
-    });
-
-    const existing = await db(`conversions?${existingQuery}`);
-
-    if (existing?.length) {
+    // 2. Duplicate conversion चेक करो
+    const existingRes = await fetch(
+      `${SUPABASE_URL}/rest/v1/conversions?select=id&click_id=eq.${encodeURIComponent(clickId)}&limit=1`,
+      { headers }
+    );
+    const existingRows = parseJsonSafe(await existingRes.text());
+    if (Array.isArray(existingRows) && existingRows.length > 0) {
       return res.status(200).json({
         success: true,
         duplicate: true,
-        message: "Conversion already recorded",
-        conversion: existing[0]
+        click_id: clickId,
+        conversion_id: existingRows[0].id
       });
     }
 
-    if (!click.assignment_id) {
-      return res.status(403).json({
-        success: false,
-        error: "Click has no assignment ID"
-      });
+    // 3. Assignment ढूँढो (अगर clickRow में assignment_id नहीं है तो offer_id + creator_id से निकालो)
+    let assignmentId = clickRow.assignment_id || null;
+    let assignmentRow = null;
+
+    if (assignmentId) {
+      const aRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/assignments?select=*&id=eq.${encodeURIComponent(assignmentId)}&limit=1`,
+        { headers }
+      );
+      const aRows = parseJsonSafe(await aRes.text());
+      assignmentRow = Array.isArray(aRows) ? aRows[0] : null;
+    } else if (clickRow.offer_id && clickRow.creator_id) {
+      const aRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/assignments?select=*&offer_id=eq.${encodeURIComponent(clickRow.offer_id)}&creator_id=eq.${encodeURIComponent(clickRow.creator_id)}&limit=1`,
+        { headers }
+      );
+      const aRows = parseJsonSafe(await aRes.text());
+      assignmentRow = Array.isArray(aRows) ? aRows[0] : null;
+      if (assignmentRow?.id) {
+        assignmentId = assignmentRow.id;
+      }
     }
 
-    // 3. Verify the assignment.
-    const assignmentQuery = new URLSearchParams({
-      select: "id,offer_id,creator_id,network_payout,creator_payout,status",
-      id: `eq.${click.assignment_id}`,
-      limit: "1"
-    });
+    const finalPayout = Number.isFinite(Number(rawPayout)) && String(rawPayout).trim() !== ""
+      ? Number(rawPayout)
+      : Number(assignmentRow?.creator_payout ?? clickRow.payout ?? 0);
 
-    const assignments = await db(`assignments?${assignmentQuery}`);
-    const assignment = assignments?.[0];
+    const conversionId = `CNV_${Date.now()}_${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
-    if (
-      !assignment ||
-      String(assignment.offer_id) !== String(click.offer_id) ||
-      String(assignment.creator_id) !== String(click.creator_id) ||
-      String(assignment.status).toLowerCase() !== "active"
-    ) {
-      return res.status(403).json({
-        success: false,
-        error: "No matching active assignment"
-      });
-    }
-
-    const creatorPayout = Number(assignment.creator_payout);
-
-    if (!Number.isFinite(creatorPayout) || creatorPayout < 0) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid creator payout"
-      });
-    }
-
-    // 4. Insert using only columns in your conversions schema.
-    const payload = {
-      click_id: click.click_id,
-      offer_id: click.offer_id,
-      creator_id: click.creator_id,
-      payout: creatorPayout,
-      status: "pending",
-      partner_code: click.partner_code || null,
-      offer_code: click.offer_code || null
+    const insertPayload = {
+      id: conversionId,
+      click_id: clickId,
+      offer_id: clickRow.offer_id,
+      creator_id: clickRow.creator_id,
+      assignment_id: assignmentId || null,
+      payout: Number.isFinite(finalPayout) ? finalPayout : 0,
+      status: "approved",
+      partner_code: clickRow.partner_code || null,
+      offer_code: clickRow.offer_code || null
     };
 
-    const result = await db("conversions?select=id,click_id,status,payout", {
+    const insRes = await fetch(`${SUPABASE_URL}/rest/v1/conversions`, {
       method: "POST",
       headers: {
+        ...headers,
         Prefer: "return=representation"
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(insertPayload)
     });
+
+    const insText = await insRes.text();
+    const insData = parseJsonSafe(insText);
+
+    if (!insRes.ok) {
+      // अगर conversions में कोई extra column match न हो तो minimal payload से try करो
+      const fallbackRes = await fetch(`${SUPABASE_URL}/rest/v1/conversions`, {
+        method: "POST",
+        headers: {
+          ...headers,
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          id: conversionId,
+          click_id: clickId,
+          offer_id: clickRow.offer_id,
+          creator_id: clickRow.creator_id,
+          payout: Number.isFinite(finalPayout) ? finalPayout : 0,
+          status: "approved"
+        })
+      });
+
+      const fallbackData = parseJsonSafe(await fallbackRes.text());
+      if (!fallbackRes.ok) {
+        return res.status(500).json({
+          success: false,
+          error: fallbackData?.message || insData?.message || "Failed to record conversion"
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        click_id: clickId,
+        conversion: Array.isArray(fallbackData) ? fallbackData[0] : fallbackData
+      });
+    }
 
     return res.status(200).json({
       success: true,
-      duplicate: false,
-      message: "Conversion recorded for review",
-      conversion: result?.[0] || null
+      click_id: clickId,
+      conversion: Array.isArray(insData) ? insData[0] : insData
     });
-  } catch (error) {
-    if (
-      error.code === "23505" ||
-      /duplicate key|unique constraint/i.test(error.message || "")
-    ) {
-      return res.status(200).json({
-        success: true,
-        duplicate: true,
-        message: "Conversion already recorded"
-      });
-    }
-
-    console.error("TrackLo postback error:", error.message);
-
+  } catch (err) {
     return res.status(500).json({
       success: false,
-      error: "Postback processing failed",
-      details: error.message
+      error: "Postback error",
+      details: err && err.message ? err.message : String(err)
     });
   }
 };
