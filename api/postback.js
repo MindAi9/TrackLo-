@@ -39,7 +39,6 @@ module.exports = async (req, res) => {
       Accept: "application/json"
     };
 
-    // 1. Click ढूँढो
     const clickRes = await fetch(
       `${SUPABASE_URL}/rest/v1/clicks?select=*&click_id=eq.${encodeURIComponent(clickId)}&limit=1`,
       { headers }
@@ -51,7 +50,6 @@ module.exports = async (req, res) => {
       return res.status(404).json({ success: false, error: "Click not found" });
     }
 
-    // 2. Duplicate conversion चेक करो
     const existingRes = await fetch(
       `${SUPABASE_URL}/rest/v1/conversions?select=id&click_id=eq.${encodeURIComponent(clickId)}&limit=1`,
       { headers }
@@ -66,7 +64,6 @@ module.exports = async (req, res) => {
       });
     }
 
-    // 3. Assignment ढूँढो (अगर clickRow में assignment_id नहीं है तो offer_id + creator_id से निकालो)
     let assignmentId = clickRow.assignment_id || null;
     let assignmentRow = null;
 
@@ -89,11 +86,12 @@ module.exports = async (req, res) => {
       }
     }
 
-    const finalPayout = Number.isFinite(Number(rawPayout)) && String(rawPayout).trim() !== ""
-      ? Number(rawPayout)
-      : Number(assignmentRow?.creator_payout ?? clickRow.payout ?? 0);
+    const finalPayout =
+      Number.isFinite(Number(rawPayout)) && String(rawPayout).trim() !== ""
+        ? Number(rawPayout)
+        : Number(assignmentRow?.creator_payout ?? clickRow.payout ?? 0);
 
-    const conversionId = `CNV_${Date.now()}_${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
+    const conversionId = crypto.randomUUID();
 
     const insertPayload = {
       id: conversionId,
@@ -116,11 +114,9 @@ module.exports = async (req, res) => {
       body: JSON.stringify(insertPayload)
     });
 
-    const insText = await insRes.text();
-    const insData = parseJsonSafe(insText);
+    const insData = parseJsonSafe(await insRes.text());
 
     if (!insRes.ok) {
-      // अगर conversions में कोई extra column match न हो तो minimal payload से try करो
       const fallbackRes = await fetch(`${SUPABASE_URL}/rest/v1/conversions`, {
         method: "POST",
         headers: {
@@ -128,7 +124,7 @@ module.exports = async (req, res) => {
           Prefer: "return=representation"
         },
         body: JSON.stringify({
-          id: conversionId,
+          id: crypto.randomUUID(),
           click_id: clickId,
           offer_id: clickRow.offer_id,
           creator_id: clickRow.creator_id,
