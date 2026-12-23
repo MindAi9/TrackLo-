@@ -1,10 +1,12 @@
 {
   "rewrites": [
-    { "source": "/s/:slug*", "destination": "/api/s?slug=:slug*" },
-    { "source": "/api/s", "destination": "/api/s" },
-    { "source": "/api/go", "destination": "/api/go" },
-    { "source": "/api/postback", "destination": "/api/postback" },
-    { "source": "/api/withdrawals", "destination": "/api/withdrawals" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/s/:slug",
+      "destination": "/api/s?slug=:slug"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
