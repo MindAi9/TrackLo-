@@ -7,6 +7,9 @@ const SUPABASE_KEY = (
   ""
 ).trim();
 
+const BOT_UA_RE =
+  /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|linkedinbot|embedly|headless/i;
+
 function isUuid(val) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     String(val || "").trim()
@@ -85,21 +88,25 @@ module.exports = async (req, res) => {
 
   const q = req.query || {};
   const partnerCode = String(q.partner_code || q.u || q.user_code || "").trim();
-  const offerCode = String(q.offer_code || q.o || q.offer || q.slug || "").trim();
+  const offerCode = String(q.offer_code || q.o || q.offer || "").trim();
   const explicitOfferId = String(q.offer_id || "").trim();
   const explicitCreatorId = String(q.creator_id || "").trim();
   const slug = String(q.slug || q.sub1 || "").trim();
+  const ua = String(req.headers["user-agent"] || "");
+  const isPreview = String(q.preview || "") === "1" || BOT_UA_RE.test(ua);
 
-  // 1. Shortlink से offer_code / partner_code निकालो (अगर मिला तो)
   let resolvedOfferCode = offerCode;
   let resolvedPartnerCode = partnerCode;
   let shortlinkRow = null;
 
   if (slug) {
     shortlinkRow = await fetchFirstRow(
-      `${SUPABASE_URL}/rest/v1/shortlinks?select=id,slug,partner_code,offer_code,clicks_count&slug=ilike.${encodeURIComponent(slug)}&limit=1`,
+      `${SUPABASE_URL}/rest/v1/shortlinks?select=id,slug,partner_code,offer_code,is_active&slug=ilike.${encodeURIComponent(slug)}&limit=1`,
       headers
     );
+    if (shortlinkRow && shortlinkRow.is_active === false) {
+      return res.status(410).json({ success: false, error: "Shortlink is inactive" });
+    }
     if (shortlinkRow) {
       if (!resolvedOfferCode && shortlinkRow.offer_code) {
         resolvedOfferCode = String(shortlinkRow.offer_code).trim();
@@ -107,19 +114,9 @@ module.exports = async (req, res) => {
       if (!resolvedPartnerCode && shortlinkRow.partner_code) {
         resolvedPartnerCode = String(shortlinkRow.partner_code).trim();
       }
-      const nextCount = Number(shortlinkRow.clicks_count || 0) + 1;
-      await fetch(
-        `${SUPABASE_URL}/rest/v1/shortlinks?id=eq.${encodeURIComponent(shortlinkRow.id)}`,
-        {
-          method: "PATCH",
-          headers: { ...headers, Prefer: "return=minimal" },
-          body: JSON.stringify({ clicks_count: nextCount })
-        }
-      ).catch(() => {});
     }
   }
 
-  // 2. Offer ढूँढो
   let offerRow = null;
   if (isUuid(explicitOfferId)) {
     offerRow = await fetchFirstRow(
@@ -138,9 +135,6 @@ module.exports = async (req, res) => {
       if (offerRow) break;
     }
   }
-  if (!offerRow) {
-    offerRow = await fetchFirstRow(`${SUPABASE_URL}/rest/v1/offers?select=*&limit=1`, headers);
-  }
 
   const targetUrl = pickFirst(offerRow, [
     "tracking_url",
@@ -151,11 +145,10 @@ module.exports = async (req, res) => {
     "link"
   ]);
 
-  if (!targetUrl) {
-    return res.status(404).json({ success: false, error: "Offer URL not found" });
+  if (!offerRow || !targetUrl) {
+    return res.status(404).json({ success: false, error: "Offer not found or inactive" });
   }
 
-  // 3. Creator profile ढूँढो (clicks में creator_id NOT NULL है)
   let profileRow = null;
   if (isUuid(explicitCreatorId)) {
     profileRow = await fetchFirstRow(
@@ -169,20 +162,31 @@ module.exports = async (req, res) => {
       headers
     );
   }
-  if (!profileRow) {
-    profileRow = await fetchFirstRow(`${SUPABASE_URL}/rest/v1/profiles?select=id,partner_code&limit=1`, headers);
-  }
 
   const clickId =
     String(q.click_id || "").trim() ||
     `CLK_${Date.now()}_${crypto.randomBytes(4).toString("hex").toUpperCase()}`;
 
-  // 4. Click insert करो (assignment न भी मिले तो भी click मिस न हो)
-  if (isUuid(offerRow?.id) && isUuid(profileRow?.id)) {
+  if (!isPreview && isUuid(offerRow?.id) && isUuid(profileRow?.id)) {
     const assignmentRow = await fetchFirstRow(
-      `${SUPABASE_URL}/rest/v1/assignments?offer_id=eq.${encodeURIComponent(offerRow.id)}&creator_id=eq.${encodeURIComponent(profileRow.id)}&select=id,creator_payout,network_payout&limit=1`,
+      `${SUPABASE_URL}/rest/v1/assignments?offer_id=eq.${encodeURIComponent(offerRow.id)}&creator_id=eq.${encodeURIComponent(profileRow.id)}&select=id,creator_payout,network_payout,status&limit=1`,
       headers
     );
+
+    const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "")
+      .split(",")[0]
+      .trim();
+    const visitorHash = crypto
+      .createHash("sha256")
+      .update(`${ip}|${ua}|${offerRow.id}|${profileRow.id}`)
+      .digest("hex")
+      .slice(0, 32);
+
+    const existingVisitor = await fetchFirstRow(
+      `${SUPABASE_URL}/rest/v1/clicks?visitor_hash=eq.${encodeURIComponent(visitorHash)}&offer_id=eq.${encodeURIComponent(offerRow.id)}&select=id&limit=1`,
+      headers
+    );
+
     const payoutNum = Number(
       assignmentRow?.creator_payout ??
         pickFirst(offerRow, ["creator_payout", "payout", "amount"]) ??
@@ -190,15 +194,19 @@ module.exports = async (req, res) => {
     );
     const finalPartnerCode = String(profileRow.partner_code || resolvedPartnerCode || "").trim();
 
-    await fetch(`${SUPABASE_URL}/rest/v1/clicks`, {
+    await fetch(`${SUPABASE_URL}/rest/v1/clicks?on_conflict=click_id`, {
       method: "POST",
-      headers: { ...headers, Prefer: "return=minimal" },
+      headers: {
+        ...headers,
+        Prefer: "resolution=ignore-duplicates,return=minimal"
+      },
       body: JSON.stringify({
         click_id: clickId,
         offer_id: offerRow.id,
         creator_id: profileRow.id,
         assignment_id: isUuid(assignmentRow?.id) ? assignmentRow.id : null,
-        is_unique: true,
+        visitor_hash: visitorHash,
+        is_unique: !existingVisitor,
         partner_code: finalPartnerCode || null,
         offer_code: pickFirst(offerRow, ["offer_code", "code", "slug"]) || resolvedOfferCode || null,
         slug: slug || null,
@@ -211,7 +219,7 @@ module.exports = async (req, res) => {
   }
 
   const redirectTo = attachClickId(targetUrl, clickId, slug || resolvedOfferCode);
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   res.writeHead(302, { Location: redirectTo });
   return res.end();
 };
-      
