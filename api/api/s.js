@@ -7,6 +7,9 @@ const SUPABASE_KEY = (
   ""
 ).trim();
 
+const BOT_UA_RE =
+  /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|linkedinbot|embedly|headless/i;
+
 function parseJsonSafe(text) {
   if (!text) return null;
   try {
@@ -27,7 +30,7 @@ function cleanSlug(raw) {
 }
 
 module.exports = async (req, res) => {
-  if (req.method !== "GET") {
+  if (req.method !== "GET" && req.method !== "HEAD") {
     return res.status(405).json({ success: false, error: "Method not allowed" });
   }
 
@@ -52,7 +55,7 @@ module.exports = async (req, res) => {
 
     for (const cand of candidates) {
       const r = await fetch(
-        `${SUPABASE_URL}/rest/v1/shortlinks?select=id,slug,partner_code,offer_code,is_active,clicks_count&slug=ilike.${encodeURIComponent(cand)}&limit=1`,
+        `${SUPABASE_URL}/rest/v1/shortlinks?select=id,slug,partner_code,offer_code,is_active&slug=ilike.${encodeURIComponent(cand)}&limit=1`,
         { headers }
       ).catch(() => null);
 
@@ -65,22 +68,17 @@ module.exports = async (req, res) => {
       }
     }
 
-    if (matched) {
-      if (matched.is_active === false) {
-        return res.status(410).json({ success: false, error: "Shortlink is inactive" });
-      }
+    if (!matched) {
+      return res.status(404).json({ success: false, error: "Shortlink not found" });
+    }
 
-      const nextClicks = Number(matched.clicks_count || 0) + 1;
-      await fetch(
-        `${SUPABASE_URL}/rest/v1/shortlinks?id=eq.${encodeURIComponent(matched.id)}`,
-        {
-          method: "PATCH",
-          headers: { ...headers, Prefer: "return=minimal" },
-          body: JSON.stringify({ clicks_count: nextClicks })
-        }
-      ).catch(() => {});
+    if (matched.is_active === false) {
+      return res.status(410).json({ success: false, error: "Shortlink is inactive" });
     }
   }
+
+  const ua = String(req.headers["user-agent"] || "");
+  const isPreviewBot = req.method === "HEAD" || BOT_UA_RE.test(ua);
 
   const finalSlug = matched?.slug || parts[parts.length - 1] || slug;
   const params = new URLSearchParams();
@@ -88,17 +86,16 @@ module.exports = async (req, res) => {
   params.set("slug", String(finalSlug));
   params.set("sub1", String(finalSlug));
 
+  if (isPreviewBot) {
+    params.set("preview", "1");
+  }
   if (matched?.id) {
     params.set("shortlink_id", String(matched.id));
   }
   if (matched?.offer_code) {
     params.set("o", String(matched.offer_code));
     params.set("offer_code", String(matched.offer_code));
-  } else {
-    params.set("o", String(finalSlug));
-    params.set("offer_code", String(finalSlug));
   }
-
   if (matched?.partner_code) {
     params.set("u", String(matched.partner_code));
     params.set("partner_code", String(matched.partner_code));
@@ -107,6 +104,7 @@ module.exports = async (req, res) => {
     if (req.query?.partner_code) params.set("partner_code", String(req.query.partner_code));
   }
 
+  res.setHeader("Cache-Control", "no-store, max-age=0");
   res.writeHead(302, { Location: `/api/go?${params.toString()}` });
   return res.end();
 };
