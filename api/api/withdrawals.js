@@ -94,6 +94,10 @@ module.exports = async (req, res) => {
     const actor = auth.profile;
     const role = String(actor.role || "").toLowerCase();
 
+    if (actor.is_suspended || String(actor.status || "").toLowerCase() === "suspended") {
+      return res.status(403).json({ success: false, error: "Account is suspended" });
+    }
+
     if (req.method === "GET") {
       const listRes = await fetch(
         `${SUPABASE_URL}/rest/v1/balance_adjustments?select=*&reason=like.withdrawal:*&order=created_at.desc`,
@@ -120,7 +124,11 @@ module.exports = async (req, res) => {
 
       const filtered = rows.filter((r) => {
         if (role === "admin") return true;
-        if (role === "publisher") return teamCodes && teamCodes.has(String(r.user_code || "").trim());
+        if (role === "publisher") {
+          const isOwn = String(r.user_id || "") === String(actor.id);
+          const isTeam = teamCodes && teamCodes.has(String(r.user_code || "").trim());
+          return isOwn || isTeam;
+        }
         return String(r.user_id || "") === String(actor.id);
       });
 
@@ -143,8 +151,8 @@ module.exports = async (req, res) => {
     }
 
     if (req.method === "POST") {
-      if (role !== "creator") {
-        return res.status(403).json({ success: false, error: "Only creators can request withdrawal" });
+      if (!["creator", "publisher"].includes(role)) {
+        return res.status(403).json({ success: false, error: "Only creators or publishers can request withdrawal" });
       }
 
       const body = typeof req.body === "string" ? parseJsonSafe(req.body) : req.body || {};
@@ -156,7 +164,21 @@ module.exports = async (req, res) => {
         });
       }
 
-      const safeId = Number(`${String(Date.now()).slice(-8)}${Math.floor(Math.random() * 90 + 10)}`);
+      // Block duplicate pending requests for the same user
+      const existingRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/balance_adjustments?select=id,reason&user_id=eq.${encodeURIComponent(String(actor.id))}&reason=like.withdrawal:pending*&limit=1`,
+        { headers }
+      );
+      const existingRows = parseJsonSafe(await existingRes.text());
+      if (Array.isArray(existingRows) && existingRows.length > 0) {
+        return res.status(409).json({
+          success: false,
+          error: "You already have a pending withdrawal request"
+        });
+      }
+
+      const randomTail = crypto.randomInt(1000, 9999);
+      const safeId = Number(`${Date.now()}${randomTail}`.slice(-15));
 
       const createRes = await fetch(`${SUPABASE_URL}/rest/v1/balance_adjustments`, {
         method: "POST",
