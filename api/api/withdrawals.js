@@ -1,162 +1,203 @@
 const crypto = require("crypto");
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const SUPABASE_URL = (process.env.SUPABASE_URL || "")
+  .trim()
+  .replace(/\/+$/, "");
+
 const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const MIN_WITHDRAWAL = 1000;
 
-function parseJsonSafe(text) {
-  if (!text) return null;
+function json(text) {
   try {
     return JSON.parse(text);
   } catch {
-    return { message: text };
+    return null;
   }
 }
 
-async function getAuthenticatedProfile(req, headers) {
-  const authHeader = String(req.headers?.authorization || "").trim();
-  const token = authHeader.toLowerCase().startsWith("bearer ")
-    ? authHeader.slice(7).trim()
-    : "";
+function apiHeaders() {
+  return {
+    apikey: SERVICE_KEY,
+    Authorization: `Bearer ${SERVICE_KEY}`,
+    "Content-Type": "application/json",
+    Accept: "application/json"
+  };
+}
 
-  if (!token) {
-    return { error: { status: 401, message: "Missing bearer token" } };
+async function db(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...apiHeaders(),
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+  const data = json(text);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || data?.hint || `Database error ${response.status}`
+    );
   }
 
-  const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  return data;
+}
+
+function clean(value, max = 500) {
+  return String(value || "").trim().slice(0, max);
+}
+
+function safeUrl(value) {
+  const url = clean(value, 1000);
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    return ["http:", "https:"].includes(parsed.protocol) ? parsed.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function makeId() {
+  return Number(`${Date.now()}${crypto.randomInt(1000, 9999)}`.slice(-15));
+}
+
+function formatWithdrawal(r) {
+  return {
+    id: r.id,
+    creator_id: r.user_id,
+    partner_code: r.user_code || "",
+    username: r.username || "",
+    amount: Number(r.amount || 0),
+    payment_method: r.method || "UPI",
+    payment_details: r.payment_details || "",
+    upi_id: r.upi_id || "",
+    qr_url: r.qr_url || "",
+    status: r.status || "pending",
+    note: r.note || "",
+    created_at: r.created_at,
+    updated_at: r.updated_at
+  };
+}
+
+async function authenticate(req) {
+  const auth = String(req.headers.authorization || "");
+  const token = auth.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
+
+  if (!token) {
+    return { error: [401, "Missing bearer token"] };
+  }
+
+  const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: {
       apikey: SERVICE_KEY,
       Authorization: `Bearer ${token}`
     }
   });
 
-  if (!userRes.ok) {
-    return { error: { status: 401, message: "Invalid session" } };
+  if (!userResponse.ok) {
+    return { error: [401, "Invalid session"] };
   }
 
-  const authUser = parseJsonSafe(await userRes.text());
-  if (!authUser?.id) {
-    return { error: { status: 401, message: "User not found" } };
+  const user = json(await userResponse.text());
+  if (!user?.id) {
+    return { error: [401, "User not found"] };
   }
 
-  const profileRes = await fetch(
-    `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(authUser.id)}&select=id,email,partner_code,role,owner_code,status,is_suspended&limit=1`,
-    { headers }
+  const profiles = await db(
+    `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=id,email,partner_code,role,owner_code,status,is_suspended&limit=1`
   );
-  const profiles = parseJsonSafe(await profileRes.text());
-  const profile = Array.isArray(profiles) ? profiles[0] : null;
 
-  if (!profile) {
-    return { error: { status: 404, message: "Profile not found" } };
+  if (!Array.isArray(profiles) || !profiles[0]) {
+    return { error: [404, "Profile not found"] };
   }
 
-  return { profile };
-}
-
-function encodeReason(status, method, details) {
-  return `withdrawal:${status}|method:${encodeURIComponent(method || "UPI")}|details:${encodeURIComponent(details || "")}`;
-}
-
-function decodeReason(reason) {
-  const raw = String(reason || "");
-  if (!raw.startsWith("withdrawal:")) {
-    return { status: "pending", payment_method: "UPI", payment_details: raw };
-  }
-  const parts = raw.split("|");
-  const status = (parts[0] || "").replace("withdrawal:", "").trim() || "pending";
-  let payment_method = "UPI";
-  let payment_details = "";
-  for (const p of parts.slice(1)) {
-    if (p.startsWith("method:")) payment_method = decodeURIComponent(p.slice(7));
-    else if (p.startsWith("details:")) payment_details = decodeURIComponent(p.slice(8));
-  }
-  return { status, payment_method, payment_details };
+  return { profile: profiles[0] };
 }
 
 module.exports = async (req, res) => {
   try {
     if (!SUPABASE_URL || !SERVICE_KEY) {
-      return res.status(500).json({ success: false, error: "Missing env config" });
+      return res.status(500).json({
+        success: false,
+        error: "Missing Supabase environment variables"
+      });
     }
 
-    const headers = {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`,
-      "Content-Type": "application/json",
-      Accept: "application/json"
-    };
+    if (!["GET", "POST", "PATCH"].includes(req.method)) {
+      return res.status(405).json({
+        success: false,
+        error: "Method not allowed"
+      });
+    }
 
-    const auth = await getAuthenticatedProfile(req, headers);
+    const auth = await authenticate(req);
     if (auth.error) {
-      return res.status(auth.error.status).json({ success: false, error: auth.error.message });
+      return res.status(auth.error[0]).json({
+        success: false,
+        error: auth.error[1]
+      });
     }
 
     const actor = auth.profile;
-    const role = String(actor.role || "").toLowerCase();
+    const role = clean(actor.role).toLowerCase();
 
-    if (actor.is_suspended || String(actor.status || "").toLowerCase() === "suspended") {
-      return res.status(403).json({ success: false, error: "Account is suspended" });
+    if (actor.is_suspended || clean(actor.status).toLowerCase() === "suspended") {
+      return res.status(403).json({
+        success: false,
+        error: "Account is suspended"
+      });
     }
 
+    const base = `${SUPABASE_URL}/rest/v1/withdrawals`;
+
     if (req.method === "GET") {
-      const listRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/balance_adjustments?select=*&reason=like.withdrawal:*&order=created_at.desc`,
-        { headers }
-      );
-      const allRows = parseJsonSafe(await listRes.text());
+      let rows;
 
-      if (!listRes.ok) {
-        return res.status(502).json({ success: false, error: allRows?.message || "Load failed" });
-      }
-
-      const rows = Array.isArray(allRows) ? allRows : [];
-      let teamCodes = null;
-      if (role === "publisher") {
-        const teamRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/profiles?select=partner_code&owner_code=eq.${encodeURIComponent(String(actor.partner_code || "").trim())}`,
-          { headers }
+      if (role === "admin") {
+        rows = await db(`${base}?select=*&order=created_at.desc`);
+      } else if (role === "publisher") {
+        const team = await db(
+          `${SUPABASE_URL}/rest/v1/profiles?select=partner_code&id=neq.${encodeURIComponent(actor.id)}&owner_code=eq.${encodeURIComponent(clean(actor.partner_code))}`
         );
-        const teamRows = parseJsonSafe(await teamRes.text());
-        teamCodes = new Set(
-          (Array.isArray(teamRows) ? teamRows : []).map((t) => String(t.partner_code || "").trim())
-        );
-      }
 
-      const filtered = rows.filter((r) => {
-        if (role === "admin") return true;
-        if (role === "publisher") {
-          const isOwn = String(r.user_id || "") === String(actor.id);
-          const isTeam = teamCodes && teamCodes.has(String(r.user_code || "").trim());
-          return isOwn || isTeam;
+        const codes = [
+          clean(actor.partner_code),
+          ...(Array.isArray(team) ? team.map(x => clean(x.partner_code)) : [])
+        ].filter(Boolean);
+
+        if (!codes.length) {
+          return res.status(200).json({ success: true, withdrawals: [] });
         }
-        return String(r.user_id || "") === String(actor.id);
-      });
 
-      const withdrawals = filtered.map((r) => {
-        const meta = decodeReason(r.reason);
-        return {
-          id: r.id,
-          creator_id: r.user_id,
-          partner_code: r.user_code,
-          owner_code: actor.owner_code || null,
-          amount: Math.abs(Number(r.delta_amount || 0)),
-          payment_method: meta.payment_method,
-          payment_details: meta.payment_details,
-          status: meta.status,
-          created_at: r.created_at
-        };
-      });
+        const inClause = codes.map(c => `"${c.replace(/"/g, "")}"`).join(",");
+        rows = await db(
+          `${base}?select=*&user_code=in.(${encodeURIComponent(inClause)})&order=created_at.desc`
+        );
+      } else {
+        rows = await db(
+          `${base}?select=*&user_id=eq.${encodeURIComponent(actor.id)}&order=created_at.desc`
+        );
+      }
 
+      const withdrawals = (Array.isArray(rows) ? rows : []).map(formatWithdrawal);
       return res.status(200).json({ success: true, withdrawals });
     }
 
+    const body = typeof req.body === "string" ? json(req.body) || {} : req.body || {};
+
     if (req.method === "POST") {
       if (!["creator", "publisher"].includes(role)) {
-        return res.status(403).json({ success: false, error: "Only creators or publishers can request withdrawal" });
+        return res.status(403).json({
+          success: false,
+          error: "Only creators and publishers can request withdrawals"
+        });
       }
 
-      const body = typeof req.body === "string" ? parseJsonSafe(req.body) : req.body || {};
-      const amount = Number(body?.amount);
+      const amount = Math.round(Number(body.amount) * 100) / 100;
+
       if (!Number.isFinite(amount) || amount < MIN_WITHDRAWAL) {
         return res.status(400).json({
           success: false,
@@ -164,100 +205,117 @@ module.exports = async (req, res) => {
         });
       }
 
-      // Block duplicate pending requests for the same user
-      const existingRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/balance_adjustments?select=id,reason&user_id=eq.${encodeURIComponent(String(actor.id))}&reason=like.withdrawal:pending*&limit=1`,
-        { headers }
+      if (amount > 10000000) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid withdrawal amount"
+        });
+      }
+
+      const method = clean(body.payment_method || body.method || "UPI", 40);
+      const upiId = clean(body.upi_id, 150);
+      const qrUrl = safeUrl(body.qr_url);
+      const paymentDetails = clean(
+        body.payment_details || body.account_details || upiId || qrUrl,
+        1000
       );
-      const existingRows = parseJsonSafe(await existingRes.text());
-      if (Array.isArray(existingRows) && existingRows.length > 0) {
+
+      if (!paymentDetails) {
+        return res.status(400).json({
+          success: false,
+          error: "Payment details are required"
+        });
+      }
+
+      const existing = await db(
+        `${base}?select=id&user_id=eq.${encodeURIComponent(actor.id)}&status=eq.pending&limit=1`
+      );
+
+      if (Array.isArray(existing) && existing.length > 0) {
         return res.status(409).json({
           success: false,
-          error: "You already have a pending withdrawal request"
+          error: "You already have a pending withdrawal"
         });
       }
 
-      const randomTail = crypto.randomInt(1000, 9999);
-      const safeId = Number(`${Date.now()}${randomTail}`.slice(-15));
+      const payload = {
+        id: makeId(),
+        user_id: String(actor.id),
+        user_code: clean(actor.partner_code, 100),
+        username: clean(actor.email, 200),
+        amount,
+        method,
+        upi_id: upiId || null,
+        qr_url: qrUrl || null,
+        payment_details: paymentDetails,
+        status: "pending",
+        note: clean(body.note, 500)
+      };
 
-      const createRes = await fetch(`${SUPABASE_URL}/rest/v1/balance_adjustments`, {
+      const created = await db(base, {
         method: "POST",
-        headers: { ...headers, Prefer: "return=representation" },
-        body: JSON.stringify({
-          id: safeId,
-          user_id: String(actor.id),
-          user_code: String(actor.partner_code || "").trim(),
-          username: String(actor.email || "").trim(),
-          delta_amount: -Math.abs(amount),
-          reason: encodeReason(
-            "pending",
-            String(body?.payment_method || "UPI").trim(),
-            String(body?.payment_details || "").trim()
-          ),
-          adjusted_by: crypto.randomUUID()
-        })
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(payload)
       });
 
-      const created = parseJsonSafe(await createRes.text());
-      if (!createRes.ok) {
-        return res.status(500).json({
-          success: false,
-          error: created?.message || "Failed to save withdrawal"
-        });
-      }
-
-      return res.status(201).json({ success: true, withdrawal: created });
+      const row = Array.isArray(created) ? created[0] : created;
+      return res.status(201).json({
+        success: true,
+        withdrawal: row ? formatWithdrawal(row) : null
+      });
     }
 
     if (req.method === "PATCH") {
       if (role !== "admin") {
-        return res.status(403).json({ success: false, error: "Only admin can update status" });
+        return res.status(403).json({
+          success: false,
+          error: "Only admin can update withdrawals"
+        });
       }
 
-      const body = typeof req.body === "string" ? parseJsonSafe(req.body) : req.body || {};
-      const id = String(body?.id || "").trim();
-      const nextStatus = String(body?.status || "").trim().toLowerCase();
+      const id = clean(body.id);
+      const status = clean(body.status).toLowerCase();
 
-      if (!id || !["pending", "approved", "paid", "rejected"].includes(nextStatus)) {
-        return res.status(400).json({ success: false, error: "Invalid id or status" });
+      if (!id || !["pending", "approved", "paid", "rejected"].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          error: "Invalid withdrawal ID or status"
+        });
       }
 
-      const curRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/balance_adjustments?select=id,reason&id=eq.${encodeURIComponent(id)}&limit=1`,
-        { headers }
-      );
-      const curRows = parseJsonSafe(await curRes.text());
-      const curRow = Array.isArray(curRows) ? curRows[0] : null;
-      if (!curRow) {
-        return res.status(404).json({ success: false, error: "Withdrawal not found" });
+      const updatePayload = {
+        status,
+        updated_at: new Date().toISOString()
+      };
+
+      if (body.note !== undefined) {
+        updatePayload.note = clean(body.note, 500);
       }
 
-      const meta = decodeReason(curRow.reason);
-      const patchRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/balance_adjustments?id=eq.${encodeURIComponent(id)}`,
-        {
-          method: "PATCH",
-          headers: { ...headers, Prefer: "return=representation" },
-          body: JSON.stringify({
-            reason: encodeReason(nextStatus, meta.payment_method, meta.payment_details)
-          })
-        }
-      );
+      const updated = await db(`${base}?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(updatePayload)
+      });
 
-      const updated = parseJsonSafe(await patchRes.text());
-      if (!patchRes.ok) {
-        return res.status(500).json({ success: false, error: updated?.message || "Update failed" });
+      if (!Array.isArray(updated) || !updated.length) {
+        return res.status(404).json({
+          success: false,
+          error: "Withdrawal not found"
+        });
       }
 
-      return res.status(200).json({ success: true, withdrawal: updated });
+      return res.status(200).json({
+        success: true,
+        withdrawal: formatWithdrawal(updated[0])
+      });
     }
-
-    return res.status(405).json({ success: false, error: "Method not allowed" });
-  } catch (err) {
+  } catch (error) {
+    console.error("Withdrawal API:", error);
     return res.status(500).json({
       success: false,
-      error: "Withdrawals error",
-      details: err && err.message ? err.message : String(err)
+      error: "Withdrawal operation failed",
+      details: error.message
     });
   }
 };
