@@ -1,155 +1,116 @@
 const crypto = require("crypto");
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "")
-  .trim()
-  .replace(/\/+$/, "");
+const URL_BASE = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+const BOT_RE = /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegram|discord|linkedin|embedly|headless/i;
 
-const SUPABASE_KEY = (
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.SUPABASE_ANON_KEY ||
-  ""
-).trim();
+const enc = encodeURIComponent;
+const one = (v) => String((Array.isArray(v) ? v[0] : v) || "").trim();
 
-const BOT_UA_RE =
-  /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegrambot|discordbot|linkedinbot|embedly|headless/i;
-
-function parseJson(text) {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
+async function db(path, options = {}) {
+  const res = await fetch(`${URL_BASE}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: KEY,
+      Authorization: `Bearer ${KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    }
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(text);
+  return text ? JSON.parse(text) : [];
 }
 
-function cleanSlug(value) {
-  let slug = Array.isArray(value) ? value.join("/") : String(value || "");
+const first = async (path) => (await db(path))[0];
 
-  try {
-    slug = decodeURIComponent(slug);
-  } catch {
-    // Keep original slug if decoding fails.
+async function countClick(link) {
+  let current = link.clicks_count;
+  for (let i = 0; i < 3; i++) {
+    const updated = await db(`shortlinks?id=eq.${link.id}&clicks_count=eq.${current}`, {
+      method: "PATCH",
+      body: JSON.stringify({ clicks_count: Number(current) + 1 })
+    });
+    if (updated.length) return;
+    current = (await first(`shortlinks?select=clicks_count&id=eq.${link.id}`)).clicks_count;
   }
-
-  return slug
-    .trim()
-    .replace(/^\/+/, "")
-    .replace(/^(s|h)\//i, "")
-    .replace(/\/+$/, "");
-}
-
-function extractSlugFromReq(req) {
-  if (req.query?.slug) {
-    return cleanSlug(req.query.slug);
-  }
-
-  const rawPath = String(req.url || "").split("?")[0];
-  return cleanSlug(rawPath.replace(/^\/api\/s\/?/i, ""));
 }
 
 module.exports = async (req, res) => {
+  const fail = (code, error) => res.status(code).json({ success: false, error });
+  res.setHeader("Cache-Control", "no-store");
+
   try {
-    if (!["GET", "HEAD"].includes(req.method)) {
-      return res.status(405).json({
-        success: false,
-        error: "Method not allowed"
-      });
+    if (!["GET", "HEAD"].includes(req.method)) return fail(405, "Method not allowed");
+    if (!URL_BASE || !KEY) return fail(500, "Missing server configuration");
+
+    const slug = one(req.query.slug).replace(/^\/+|\/+$/g, "");
+    let partnerCode = one(req.query.partner_code);
+    let offerCode = one(req.query.offer_code);
+    let link = null;
+
+    if (slug) {
+      link = await first(`shortlinks?select=*&slug=eq.${enc(slug)}&limit=1`);
+      if (!link) return fail(404, "Shortlink not found");
+      if (!link.is_active) return fail(410, "This link is inactive");
+      partnerCode = link.partner_code;
+      offerCode = link.offer_code;
     }
+    if (!partnerCode || !offerCode) return fail(400, "Invalid link");
 
-    if (!SUPABASE_URL || !SUPABASE_KEY) {
-      return res.status(500).json({
-        success: false,
-        error: "Missing Supabase configuration"
-      });
-    }
+    const profile = await first(`profiles?select=id,is_suspended&partner_code=eq.${enc(partnerCode)}&limit=1`);
+    if (!profile || profile.is_suspended) return fail(403, "Link unavailable");
 
-    const slug = extractSlugFromReq(req);
+    const offer = await first(`offers?select=*&offer_code=eq.${enc(offerCode)}&limit=1`);
+    if (!offer || offer.is_paused || offer.status !== "active") return fail(410, "Offer is not active");
 
-    if (!slug || slug.length > 150) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid slug"
-      });
-    }
-
-    const headers = {
-      apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${SUPABASE_KEY}`,
-      Accept: "application/json"
-    };
-
-    const lookup = await fetch(
-      `${SUPABASE_URL}/rest/v1/shortlinks?select=id,slug,partner_code,offer_code,is_active&slug=eq.${encodeURIComponent(slug)}&limit=1`,
-      { headers }
+    const approval = await first(
+      `offer_approvals?select=payout&offer_id=eq.${offer.id}&creator_id=eq.${profile.id}&approved=is.true&order=created_at.desc&limit=1`
     );
+    if (!approval) return fail(403, "Offer not approved");
 
-    const lookupText = await lookup.text();
-    const rows = parseJson(lookupText);
-
-    if (!lookup.ok) {
-      console.error("Shortlink lookup failed:", lookupText);
-      return res.status(502).json({
-        success: false,
-        error: "Shortlink database lookup failed"
-      });
-    }
-
-    const matched = Array.isArray(rows) ? rows[0] : null;
-
-    if (!matched) {
-      return res.status(404).json({
-        success: false,
-        error: "Shortlink not found"
-      });
-    }
-
-    if (matched.is_active !== true) {
-      return res.status(410).json({
-        success: false,
-        error: "This shortlink is inactive"
-      });
-    }
-
-    if (!matched.partner_code || !matched.offer_code) {
-      return res.status(422).json({
-        success: false,
-        error: "Shortlink is missing partner or offer code"
-      });
+    const clickId = "CLK_" + crypto.randomUUID().replace(/-/g, "");
+    let target = offer.offer_url.trim();
+    if (target.includes("{click_id}")) {
+      target = target.split("{click_id}").join(clickId);
+    } else {
+      const u = new URL(target);
+      u.searchParams.set("click_id", clickId);
+      target = u.toString();
     }
 
     const ua = String(req.headers["user-agent"] || "");
-    const isPreview = req.method === "HEAD" || BOT_UA_RE.test(ua);
+    if (req.method === "GET" && !BOT_RE.test(ua)) {
+      const ip = one(req.headers["x-forwarded-for"]).split(",")[0];
+      const visitor = crypto.createHash("sha256").update(`${ip}|${ua}`).digest("hex");
+      const since = new Date(Date.now() - 86400000).toISOString();
+      const seen = await first(
+        `clicks?select=id&offer_id=eq.${offer.id}&creator_id=eq.${profile.id}&visitor_hash=eq.${visitor}&created_at=gte.${since}&limit=1`
+      );
 
-    const clickId = `CLK_${Date.now()}_${crypto
-      .randomBytes(5)
-      .toString("hex")
-      .toUpperCase()}`;
+      await db("clicks", {
+        method: "POST",
+        body: JSON.stringify({
+          click_id: clickId,
+          offer_id: offer.id,
+          creator_id: profile.id,
+          partner_code: partnerCode,
+          offer_code: offerCode,
+          slug: link ? link.slug : null,
+          shortlink_id: link ? String(link.id) : null,
+          visitor_hash: visitor,
+          is_unique: !seen,
+          payout: approval.payout ?? offer.payout ?? 0
+        })
+      });
 
-    const params = new URLSearchParams();
-    params.set("click_id", clickId);
-    params.set("slug", matched.slug);
-    params.set("sub1", matched.slug);
-    params.set("u", matched.partner_code);
-    params.set("partner_code", matched.partner_code);
-    params.set("o", matched.offer_code);
-    params.set("offer_code", matched.offer_code);
-    params.set("shortlink_id", String(matched.id));
-
-    if (isPreview) {
-      params.set("preview", "1");
+      if (link) await countClick(link).catch((e) => console.error("Count:", e.message));
     }
 
-    const redirectUrl = `/api/go?${params.toString()}`;
-
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-    res.setHeader("Pragma", "no-cache");
-    res.writeHead(302, { Location: redirectUrl });
+    res.writeHead(302, { Location: target });
     return res.end();
   } catch (error) {
-    console.error("Shortlink API:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Shortlink redirect failed",
-      details: error.message
-    });
+    console.error("Redirect:", error.message);
+    return fail(500, "Redirect failed");
   }
 };
