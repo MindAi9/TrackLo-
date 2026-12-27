@@ -1,163 +1,75 @@
 const crypto = require("crypto");
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
-const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-const POSTBACK_SECRET = String(process.env.POSTBACK_SECRET || "").trim();
+const URL_BASE = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+const SECRET = String(process.env.POSTBACK_SECRET || "").trim();
+const enc = encodeURIComponent;
 
-function parseJsonSafe(text) {
-  if (!text) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return null;
-  }
+async function db(path, options = {}) {
+  const res = await fetch(`${URL_BASE}/rest/v1/${path}`, {
+    ...options,
+    headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", Prefer: "return=representation" }
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.message || "Database error");
+  return data || [];
 }
 
 module.exports = async (req, res) => {
+  const reply = (code, body) => res.status(code).json(body);
   try {
-    if (!SUPABASE_URL || !SERVICE_KEY) {
-      return res.status(500).json({ success: false, error: "Server Supabase configuration missing" });
-    }
+    if (!["GET", "POST"].includes(req.method)) return reply(405, { success: false, error: "Method not allowed" });
+    if (!URL_BASE || !KEY || !SECRET) return reply(500, { success: false, error: "Missing server configuration" });
 
     const q = { ...(req.query || {}), ...(typeof req.body === "object" && req.body ? req.body : {}) };
     const clickId = String(q.click_id || q.aff_click_id || "").trim();
-    const secret = String(q.secret || q.key || q.token || "").trim();
-    const rawPayout = q.payout ?? q.amount ?? q.revenue;
+    if (!clickId) return reply(400, { success: false, error: "Missing click_id" });
 
-    if (!clickId) {
-      return res.status(400).json({ success: false, error: "Missing click_id" });
+    const given = Buffer.from(String(q.secret || q.key || q.token || ""));
+    const real = Buffer.from(SECRET);
+    if (given.length !== real.length || !crypto.timingSafeEqual(given, real)) {
+      return reply(403, { success: false, error: "Invalid postback secret" });
     }
 
-    if (POSTBACK_SECRET && secret !== POSTBACK_SECRET) {
-      return res.status(403).json({ success: false, error: "Invalid postback secret" });
+    const [click] = await db(`clicks?select=*&click_id=eq.${enc(clickId)}&limit=1`);
+    if (!click) return reply(404, { success: false, error: "Click not found" });
+
+    const [old] = await db(`conversions?select=id&click_id=eq.${enc(clickId)}&limit=1`);
+    if (old) return reply(200, { success: true, duplicate: true, conversion_id: old.id });
+
+    // Payout always comes from our own records, never from the partner URL.
+    let payout = Number(click.payout || 0);
+    if (!payout) {
+      const [offer] = await db(`offers?select=payout&id=eq.${enc(click.offer_id)}&limit=1`);
+      payout = Number(offer?.payout || 0);
     }
 
-    const headers = {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`,
-      "Content-Type": "application/json",
-      Accept: "application/json"
-    };
-
-    const clickRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/clicks?select=*&click_id=eq.${encodeURIComponent(clickId)}&limit=1`,
-      { headers }
-    );
-    const clicks = parseJsonSafe(await clickRes.text());
-    const clickRow = Array.isArray(clicks) ? clicks[0] : null;
-
-    if (!clickRow) {
-      return res.status(404).json({ success: false, error: "Click not found" });
-    }
-
-    const existingRes = await fetch(
-      `${SUPABASE_URL}/rest/v1/conversions?select=id&click_id=eq.${encodeURIComponent(clickId)}&limit=1`,
-      { headers }
-    );
-    const existingRows = parseJsonSafe(await existingRes.text());
-    if (Array.isArray(existingRows) && existingRows.length > 0) {
-      return res.status(200).json({
-        success: true,
-        duplicate: true,
-        click_id: clickId,
-        conversion_id: existingRows[0].id
-      });
-    }
-
-    let assignmentId = clickRow.assignment_id || null;
-    let assignmentRow = null;
-
-    if (assignmentId) {
-      const aRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/assignments?select=*&id=eq.${encodeURIComponent(assignmentId)}&limit=1`,
-        { headers }
-      );
-      const aRows = parseJsonSafe(await aRes.text());
-      assignmentRow = Array.isArray(aRows) ? aRows[0] : null;
-    } else if (clickRow.offer_id && clickRow.creator_id) {
-      const aRes = await fetch(
-        `${SUPABASE_URL}/rest/v1/assignments?select=*&offer_id=eq.${encodeURIComponent(clickRow.offer_id)}&creator_id=eq.${encodeURIComponent(clickRow.creator_id)}&limit=1`,
-        { headers }
-      );
-      const aRows = parseJsonSafe(await aRes.text());
-      assignmentRow = Array.isArray(aRows) ? aRows[0] : null;
-      if (assignmentRow?.id) {
-        assignmentId = assignmentRow.id;
-      }
-    }
-
-    const finalPayout =
-      Number.isFinite(Number(rawPayout)) && String(rawPayout).trim() !== ""
-        ? Number(rawPayout)
-        : Number(assignmentRow?.creator_payout ?? clickRow.payout ?? 0);
-
-    const conversionId = crypto.randomUUID();
-
-    const insertPayload = {
-      id: conversionId,
-      click_id: clickId,
-      offer_id: clickRow.offer_id,
-      creator_id: clickRow.creator_id,
-      assignment_id: assignmentId || null,
-      payout: Number.isFinite(finalPayout) ? finalPayout : 0,
-      status: "approved",
-      partner_code: clickRow.partner_code || null,
-      offer_code: clickRow.offer_code || null
-    };
-
-    const insRes = await fetch(`${SUPABASE_URL}/rest/v1/conversions`, {
+    const [conversion] = await db("conversions", {
       method: "POST",
-      headers: {
-        ...headers,
-        Prefer: "return=representation"
-      },
-      body: JSON.stringify(insertPayload)
+      body: JSON.stringify({
+        id: crypto.randomUUID(),
+        click_id: clickId,
+        offer_id: click.offer_id,
+        creator_id: click.creator_id,
+        partner_code: click.partner_code || null,
+        offer_code: click.offer_code || null,
+        payout,
+        status: "approved"
+      })
     });
 
-    const insData = parseJsonSafe(await insRes.text());
-
-    if (!insRes.ok) {
-      const fallbackRes = await fetch(`${SUPABASE_URL}/rest/v1/conversions`, {
+    const hook = process.env.SLACK_WEBHOOK_URL;
+    if (hook) {
+      await fetch(hook, {
         method: "POST",
-        headers: {
-          ...headers,
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify({
-          id: crypto.randomUUID(),
-          click_id: clickId,
-          offer_id: clickRow.offer_id,
-          creator_id: clickRow.creator_id,
-          payout: Number.isFinite(finalPayout) ? finalPayout : 0,
-          status: "approved"
-        })
-      });
-
-      const fallbackData = parseJsonSafe(await fallbackRes.text());
-      if (!fallbackRes.ok) {
-        return res.status(500).json({
-          success: false,
-          error: fallbackData?.message || insData?.message || "Failed to record conversion"
-        });
-      }
-
-      return res.status(200).json({
-        success: true,
-        click_id: clickId,
-        conversion: Array.isArray(fallbackData) ? fallbackData[0] : fallbackData
-      });
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: `New conversion: offer ${click.offer_code}, partner ${click.partner_code}, ₹${payout}` })
+      }).catch((e) => console.error("Slack:", e.message));
     }
 
-    return res.status(200).json({
-      success: true,
-      click_id: clickId,
-      conversion: Array.isArray(insData) ? insData[0] : insData
-    });
-  } catch (err) {
-    return res.status(500).json({
-      success: false,
-      error: "Postback error",
-      details: err && err.message ? err.message : String(err)
-    });
+    return reply(200, { success: true, click_id: clickId, conversion_id: conversion.id });
+  } catch (error) {
+    console.error("Postback:", error.message);
+    return reply(500, { success: false, error: error.message });
   }
 };
