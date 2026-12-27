@@ -1,196 +1,126 @@
-
 const crypto = require("crypto");
+const postback = require("./postback");
 
-const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
-const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-const POSTBACK_SECRET = String(process.env.POSTBACK_SECRET || "").trim();
+const URL_BASE = (process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+const BOT_RE = /bot|crawler|spider|slurp|facebookexternalhit|whatsapp|telegram|discord|linkedin|embedly|headless/i;
 
-function safeJson(text) {
-  try {
-    return text ? JSON.parse(text) : null;
-  } catch {
-    return null;
+const enc = encodeURIComponent;
+const one = (v) => String((Array.isArray(v) ? v[0] : v) || "").trim();
+
+async function db(path, options = {}) {
+  const res = await fetch(`${URL_BASE}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: KEY,
+      Authorization: `Bearer ${KEY}`,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    }
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(text);
+  return text ? JSON.parse(text) : [];
+}
+
+const first = async (path) => (await db(path))[0];
+
+async function countClick(link) {
+  let current = link.clicks_count;
+  for (let i = 0; i < 3; i++) {
+    const updated = await db(`shortlinks?id=eq.${link.id}&clicks_count=eq.${current}`, {
+      method: "PATCH",
+      body: JSON.stringify({ clicks_count: Number(current) + 1 })
+    });
+    if (updated.length) return;
+    current = (await first(`shortlinks?select=clicks_count&id=eq.${link.id}`)).clicks_count;
   }
 }
 
-const headers = {
-  apikey: SERVICE_KEY,
-  Authorization: `Bearer ${SERVICE_KEY}`,
-  "Content-Type": "application/json",
-  Accept: "application/json"
-};
+async function redirect(req, res) {
+  const fail = (code, error) => res.status(code).json({ success: false, error });
+  res.setHeader("Cache-Control", "no-store");
 
-async function getRows(path) {
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/${path}`,
-    { headers }
-  );
-
-  const data = safeJson(await response.text());
-
-  if (!response.ok) {
-    throw new Error(data?.message || "Database read failed");
-  }
-
-  return Array.isArray(data) ? data : [];
-}
-
-module.exports = async (req, res) => {
   try {
-    if (!["GET", "POST"].includes(req.method)) {
-      return res.status(405).json({
-        success: false,
-        error: "Method not allowed"
-      });
+    if (!["GET", "HEAD"].includes(req.method)) return fail(405, "Method not allowed");
+    if (!URL_BASE || !KEY) return fail(500, "Missing server configuration");
+
+    const slug = one(req.query.slug).replace(/^\/+|\/+$/g, "");
+    let partnerCode = one(req.query.partner_code);
+    let offerCode = one(req.query.offer_code);
+    let link = null;
+
+    if (slug) {
+      link = await first(`shortlinks?select=*&slug=eq.${enc(slug)}&limit=1`);
+      if (!link) return fail(404, "Shortlink not found");
+      if (!link.is_active) return fail(410, "This link is inactive");
+      partnerCode = link.partner_code;
+      offerCode = link.offer_code;
     }
+    if (!partnerCode || !offerCode) return fail(400, "Invalid link");
 
-    if (!SUPABASE_URL || !SERVICE_KEY || !POSTBACK_SECRET) {
-      return res.status(500).json({
-        success: false,
-        error: "Missing server configuration"
-      });
-    }
+    const profile = await first(`profiles?select=id,is_suspended&partner_code=eq.${enc(partnerCode)}&limit=1`);
+    if (!profile || profile.is_suspended) return fail(403, "Link unavailable");
 
-    const body =
-      typeof req.body === "string"
-        ? safeJson(req.body) || {}
-        : req.body || {};
+    const offer = await first(`offers?select=*&offer_code=eq.${enc(offerCode)}&limit=1`);
+    if (!offer || offer.is_paused || offer.status !== "active") return fail(410, "Offer is not active");
 
-    const q = { ...req.query, ...body };
-
-    const clickId = String(
-      q.click_id || q.aff_click_id || ""
-    ).trim();
-
-    const secret = String(
-      q.secret || q.key || q.token || ""
-    ).trim();
-
-    if (!clickId) {
-      return res.status(400).json({
-        success: false,
-        error: "Missing click_id"
-      });
-    }
-
-    const a = Buffer.from(secret);
-    const b = Buffer.from(POSTBACK_SECRET);
-
-    if (
-      a.length !== b.length ||
-      !crypto.timingSafeEqual(a, b)
-    ) {
-      return res.status(403).json({
-        success: false,
-        error: "Invalid postback secret"
-      });
-    }
-
-    const clicks = await getRows(
-      `clicks?select=*&click_id=eq.${encodeURIComponent(clickId)}&limit=1`
+    const approval = await first(
+      `offer_approvals?select=payout&offer_id=eq.${offer.id}&creator_id=eq.${profile.id}&approved=is.true&order=created_at.desc&limit=1`
     );
+    if (!approval) return fail(403, "Offer not approved");
 
-    const click = clicks[0];
-
-    if (!click) {
-      return res.status(404).json({
-        success: false,
-        error: "Click not found"
-      });
+    const clickId = "CLK_" + crypto.randomUUID().replace(/-/g, "");
+    let target = offer.offer_url.trim();
+    if (target.includes("{click_id}")) {
+      target = target.split("{click_id}").join(clickId);
+    } else {
+      const u = new URL(target);
+      u.searchParams.set("click_id", clickId);
+      target = u.toString();
     }
 
-    const existing = await getRows(
-      `conversions?select=id,status&click_id=eq.${encodeURIComponent(clickId)}&limit=1`
-    );
+    const ua = String(req.headers["user-agent"] || "");
+    if (req.method === "GET" && !BOT_RE.test(ua)) {
+      const ip = one(req.headers["x-forwarded-for"]).split(",")[0];
+      const visitor = crypto.createHash("sha256").update(`${ip}|${ua}`).digest("hex");
+      const since = new Date(Date.now() - 86400000).toISOString();
+      const seen = await first(
+        `clicks?select=id&offer_id=eq.${offer.id}&creator_id=eq.${profile.id}&visitor_hash=eq.${visitor}&created_at=gte.${since}&limit=1`
+      );
 
-    if (existing[0]) {
-      return res.status(200).json({
-        success: true,
-        duplicate: true,
-        conversion_id: existing[0].id
-      });
-    }
-
-    if (!click.assignment_id) {
-      return res.status(403).json({
-        success: false,
-        error: "Click has no verified assignment"
-      });
-    }
-
-    const assignments = await getRows(
-      `assignments?select=id,creator_payout,status&id=eq.${encodeURIComponent(click.assignment_id)}&limit=1`
-    );
-
-    const assignment = assignments[0];
-
-    if (
-      !assignment ||
-      ["paused", "inactive", "disabled", "rejected"].includes(
-        String(assignment.status || "").toLowerCase()
-      )
-    ) {
-      return res.status(403).json({
-        success: false,
-        error: "Valid assignment not found"
-      });
-    }
-
-    // Use the payout saved with the click, not an untrusted partner payout.
-    const payout = Number(
-      click.payout ?? assignment.creator_payout ?? 0
-    );
-
-    if (!Number.isFinite(payout) || payout < 0) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid payout"
-      });
-    }
-
-    const payload = {
-      id: crypto.randomUUID(),
-      click_id: clickId,
-      offer_id: click.offer_id,
-      creator_id: click.creator_id,
-      payout,
-      status: "pending",
-      partner_code: click.partner_code || null,
-      offer_code: click.offer_code || null
-    };
-
-    const insert = await fetch(
-      `${SUPABASE_URL}/rest/v1/conversions`,
-      {
+      await db("clicks", {
         method: "POST",
-        headers: {
-          ...headers,
-          Prefer: "return=representation"
-        },
-        body: JSON.stringify(payload)
-      }
-    );
-
-    const result = safeJson(await insert.text());
-
-    if (!insert.ok) {
-      return res.status(500).json({
-        success: false,
-        error: result?.message || "Conversion insert failed"
+        body: JSON.stringify({
+          click_id: clickId,
+          offer_id: offer.id,
+          creator_id: profile.id,
+          partner_code: partnerCode,
+          offer_code: offerCode,
+          slug: link ? link.slug : null,
+          shortlink_id: link ? String(link.id) : null,
+          visitor_hash: visitor,
+          is_unique: !seen,
+          payout: approval.payout ?? offer.payout ?? 0
+        })
       });
+
+      if (link) await countClick(link).catch((e) => console.error("Count:", e.message));
     }
 
-    return res.status(201).json({
-      success: true,
-      click_id: clickId,
-      conversion: Array.isArray(result) ? result[0] : result
-    });
-
+    res.writeHead(302, { Location: target });
+    return res.end();
   } catch (error) {
-    return res.status(500).json({
-      success: false,
-      error: "Postback error",
-      details: error.message
-    });
+    console.error("Redirect:", error.message);
+    return fail(500, "Redirect failed");
   }
+}
+
+// Shortlinks (/s/<slug>) and long tracking links redirect; anything with a click_id is a postback.
+module.exports = (req, res) => {
+  const q = req.query || {};
+  if (q.slug || (q.partner_code && q.offer_code && !q.click_id && !q.aff_click_id)) {
+    return redirect(req, res);
+  }
+  return postback(req, res);
 };
