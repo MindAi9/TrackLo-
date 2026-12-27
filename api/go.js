@@ -81,9 +81,14 @@ async function redirect(req, res) {
     }
 
     const ua = String(req.headers["user-agent"] || "");
-    if (req.method === "GET" && !BOT_RE.test(ua)) {
+    const prefetch = /prefetch|preview/i.test(`${req.headers["sec-purpose"] || ""} ${req.headers.purpose || ""}`);
+    if (req.method === "GET" && !prefetch && !BOT_RE.test(ua)) {
       const ip = one(req.headers["x-forwarded-for"]).split(",")[0];
       const visitor = crypto.createHash("sha256").update(`${ip}|${ua}`).digest("hex");
+      // The cookie catches the same browser even after its network address changes.
+      const mark = `tl_${offer.id}_${profile.id}`.replace(/-/g, "");
+      const returning = String(req.headers.cookie || "").includes(`${mark}=1`);
+      if (!returning) res.setHeader("Set-Cookie", `${mark}=1; Max-Age=86400; Path=/; HttpOnly; Secure; SameSite=Lax`);
       const since = new Date(Date.now() - 86400000).toISOString();
       const seen = await first(
         `clicks?select=id&offer_id=eq.${offer.id}&creator_id=eq.${profile.id}&visitor_hash=eq.${visitor}&created_at=gte.${since}&limit=1`
@@ -100,7 +105,7 @@ async function redirect(req, res) {
           slug: link ? link.slug : null,
           shortlink_id: link ? String(link.id) : null,
           visitor_hash: visitor,
-          is_unique: !seen,
+          is_unique: !seen && !returning,
           payout: approval.payout ?? offer.payout ?? 0
         })
       });
