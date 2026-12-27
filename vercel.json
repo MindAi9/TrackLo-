@@ -1,6 +1,7 @@
 {
   "rewrites": [
-    { "source": "/s/(.*)", "destination": "/api/s?slug=$1" },
+    { "source": "/s/(.*)", "destination": "/api/go?slug=$1" },
+    { "source": "/api/s", "destination": "/api/go" },
     { "source": "/((?!api/|s/).*)", "destination": "/index.html" }
   ]
 }
